@@ -30,6 +30,7 @@ const geometry = z.discriminatedUnion("type", [
 const layer = z.object({
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64),
   title: z.string().trim().min(1).max(100),
+  source: z.enum(["openstreetmap", "county-gis"]).optional(),
   data: z.object({
     type: z.literal("FeatureCollection"),
     features: z.array(

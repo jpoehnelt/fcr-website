@@ -6,6 +6,7 @@ const fixture = {
   layers: [{
     id: "trails",
     title: "Trails",
+    source: "openstreetmap",
     data: {
       type: "FeatureCollection",
       features: [{
@@ -34,6 +35,7 @@ test("member maps read only the selected release and discard feature attributes"
     layers: [{
       id: "trails",
       title: "Trails",
+      source: "openstreetmap",
       data: {
         type: "FeatureCollection",
         features: [{
