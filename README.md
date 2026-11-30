@@ -75,3 +75,40 @@ Run commands from the repository root:
 | `pnpm deploy` | Build and deploy with Wrangler |
 
 Copy `.dev.vars.example` to `.dev.vars` to configure local authentication and external services. Production secrets are managed in Cloudflare.
+
+### Member maps
+
+The Maps tab in the member area reads a single published release from a
+dedicated private R2 bucket. Until it has a release, the page shows an empty
+state. When the layers are approved, bind the private bucket as `MEMBER_MAPS`
+in `wrangler.jsonc` and `wrangler.svelte.jsonc`. Keep public access disabled.
+
+Export just the approved layer geometries from QGIS as WGS 84 GeoJSON. Upload
+`member-map.json` with this structure, using the selected layer name and the
+contents of its exported FeatureCollection.
+
+```json
+{
+  "layers": [
+    {
+      "id": "layer-id",
+      "title": "Layer title",
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "geometry": { "type": "Point", "coordinates": [0, 0] },
+            "properties": {}
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+The release can contain up to 12 layers and 2 MiB. Use it for selected
+geometries and layer titles. The server strips feature properties before
+returning the map and requires the existing member session on the page and its
+data response.
