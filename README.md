@@ -75,3 +75,44 @@ Run commands from the repository root:
 | `pnpm deploy` | Build and deploy with Wrangler |
 
 Copy `.dev.vars.example` to `.dev.vars` to configure local authentication and external services. Production secrets are managed in Cloudflare.
+
+### Member maps
+
+The Maps tab in the member area reads a single published release from a
+private `fcr-member-maps` R2 bucket, bound as `MEMBER_MAPS`. It shows the
+county common-property outline and surrounding OpenStreetMap layers over a
+toggleable USGS Topo basemap. Keep bucket public access disabled. The page
+shows an empty state if the bucket has no release.
+
+Export just the approved layer geometries from QGIS as WGS 84 GeoJSON. Upload
+`member-map.json` with this structure, using the selected layer name and the
+contents of its exported FeatureCollection.
+
+```json
+{
+  "layers": [
+    {
+      "id": "layer-id",
+      "title": "Layer title",
+      "source": "openstreetmap",
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "geometry": { "type": "Point", "coordinates": [0, 0] },
+            "properties": {}
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+The release can contain up to 12 layers and 2 MiB. The optional `source`
+field shows the matching credit for `openstreetmap` or `county-gis`. Use
+geometry cleared for member sharing. Activity tracks ingested through the
+Strava API belong in the activity owner's private project. The server strips feature properties before
+returning the map and requires the existing member session on the page and its
+data response.
