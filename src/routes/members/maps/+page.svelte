@@ -16,17 +16,6 @@
   <MemberPageHeader email={data.email} title="Ranch maps" lede="Explore the map layers available to Ranch members." />
 
   <MemberSectionTabs active="maps">
-    {#if data.publication.state === "available" || data.qgisLayers.length}
-      <MemberMap
-        layers={data.publication.state === "available" ? data.publication.layers : []}
-        qgisLayers={data.qgisLayers}
-      />
-    {:else}
-      <p class="p-4 border border-border bg-card text-muted-foreground">
-        {data.publication.state === "unpublished"
-          ? "No map layers have been published for members yet."
-          : "Ranch maps are temporarily unavailable."}
-      </p>
-    {/if}
+    <MemberMap qgisLayers={data.qgisLayers} />
   </MemberSectionTabs>
 </div>

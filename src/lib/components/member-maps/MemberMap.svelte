@@ -3,168 +3,89 @@
   // MapLibre resolves its worker relative to its own module, which a bundle
   // breaks; give it the URL of the emitted worker file instead.
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-  import type {
-    ExpressionSpecification,
-    LayerSpecification,
-    LngLatBoundsLike,
-    Map as MapLibreMap,
-    SourceSpecification,
-  } from "maplibre-gl";
+  import type { LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
   import { untrack } from "svelte";
-  import type { MemberMapLayer } from "$lib/server/member-map";
 
-  type Basemap = "topo" | "imagery" | "none";
-  type Bounds = [[number, number], [number, number]];
-  type Position = number[];
+  type Basemap = "imagery" | "topo" | "none";
+  type OverlayId = "public-lands" | "contours" | "parcels";
+  type Overlay = {
+    id: OverlayId;
+    title: string;
+    layer: string;
+    credit: string;
+    // Zoom at which the county starts drawing the layer.
+    minzoom: number;
+    visible: boolean;
+  };
 
-  let { layers, qgisLayers = [] }: { layers: MemberMapLayer[]; qgisLayers?: string[] } = $props();
+  let { qgisLayers = [] }: { qgisLayers?: string[] } = $props();
 
   let frame = $state<HTMLDivElement>();
   let target = $state<HTMLDivElement>();
   let map = $state.raw<MapLibreMap>();
   let ready = $state(false);
   let failed = $state<string>();
+  let zoom = $state(0);
   let basemap = $state<Basemap>("imagery");
-  let showParcels = $state(true);
-  let hidden = $state<string[]>(["osm-roads", "osm-water"]);
   let qgisHidden = $state<number[]>([]);
 
-  const ranchId = "ranch-common-land";
-  // Basemaps cached for the Ranch area by the site's public WMTS
-  // (https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml): USGS
-  // Topo through zoom 16 and La Plata County's 2025 aerial from zoom 11 to 20.
+  // Every layer comes from the Ranch's public WMTS, which caches USGS and
+  // La Plata County data for the Ranch area:
+  // https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml
   // TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
   const wmts = "https://ogc.fallscreekranch.org/wmts";
-  const topoTiles = `${wmts}/ranch-topo-v1/webmercator/{z}/{x}/{y}.png`;
-  const aerialTiles = `${wmts}/county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg`;
-  const parcelTiles = `${wmts}/county-parcel-outlines-v1/webmercator-overlay/{z}/{x}/{y}.png`;
-  const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
-  // The county common-property parcel, used to frame the map when no
-  // published geometry is available.
-  const ranchFallback: Bounds = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
-  const fallbackColors = ["--fcr-creek-deep", "--fcr-cliff-deep", "--fcr-ponderosa", "--fcr-charcoal-soft"];
-  const colorByLayer = new Map([
-    ["ranch-common-land", "--fcr-ponderosa"],
-    ["osm-nearby-paths", "--fcr-map-trail"],
-    ["osm-restricted-paths", "--fcr-cliff-deep"],
-    ["osm-roads", "--fcr-charcoal-soft"],
-    ["osm-water", "--fcr-creek"],
+  const extent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
+  // The Ranch's common property, where the map opens.
+  const ranch: [[number, number], [number, number]] = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
+  const county = (name: string) => `<a href="https://gis.lpcgov.org/">La Plata County ${name}</a>`;
+  const basemaps: [Basemap, string][] = [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]];
+
+  // Drawn bottom to top; listed in the panel top to bottom.
+  let overlays = $state<Overlay[]>([
+    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", credit: county("public lands"), minzoom: 0, visible: false },
+    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", credit: county("contours"), minzoom: 15.5, visible: false },
+    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", credit: county("parcels"), minzoom: 0, visible: true },
   ]);
-  const lineWidths = new Map([
-    ["osm-nearby-paths", 3],
-    ["osm-restricted-paths", 3],
-    ["osm-roads", 2.5],
-    ["osm-water", 2],
-  ]);
-  const credits = {
-    usgs: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>',
-    openstreetmap: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
-    "county-gis": '<a href="https://gis.lpcgov.org/">La Plata County GIS</a>',
-    aerial: '<a href="https://gis.lpcgov.org/">La Plata County 2025 aerial</a>',
-    parcels: '<a href="https://gis.lpcgov.org/">La Plata County parcels</a>',
-  };
-
-  function colorToken(id: string, index: number) {
-    return colorByLayer.get(id) ?? fallbackColors[index % fallbackColors.length];
-  }
-
-  function isArea(layer: MemberMapLayer) {
-    return layer.data.features.every(({ geometry }) => geometry.type.endsWith("Polygon"));
-  }
-
-  function isDashed(layer: MemberMapLayer) {
-    return layer.id === "osm-restricted-paths";
-  }
-
-  function outerRings(layer: MemberMapLayer): Position[][] {
-    return layer.data.features.flatMap(({ geometry }) => {
-      if (geometry.type === "Polygon") return [geometry.coordinates[0]];
-      if (geometry.type === "MultiPolygon") return geometry.coordinates.map((polygon) => polygon[0]);
-      return [];
-    });
-  }
-
-  function extent(layerList: MemberMapLayer[]): Bounds | undefined {
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    const visit = (value: unknown): void => {
-      if (!Array.isArray(value)) return;
-      if (typeof value[0] === "number") {
-        const [x, y] = value as number[];
-        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
-        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
-      } else value.forEach(visit);
-    };
-    for (const layer of layerList) for (const { geometry } of layer.data.features) visit(geometry.coordinates);
-    return Number.isFinite(minX) ? [[minX, minY], [maxX, maxY]] : undefined;
-  }
-
-  // The map opens on the Ranch. Streams and roads can run for miles, so other
-  // layers frame the view only when the Ranch boundary is missing.
-  function ranchBounds(): LngLatBoundsLike {
-    const ranch = layers.find(({ id }) => id === ranchId);
-    return (ranch && extent([ranch])) ?? extent(layers) ?? ranchFallback;
-  }
 
   const visibility = (visible: boolean) => (visible ? "visible" : "none");
-  const width = (base: number): ExpressionSpecification =>
-    ["interpolate", ["linear"], ["zoom"], 11, base * 0.55, 15, base, 18, base * 1.6];
-  const notPoints: ExpressionSpecification = ["!", ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]]];
-  const points: ExpressionSpecification = ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]];
-
-  // Topo has nothing finer than zoom 16; the aerial and parcels go further.
+  // Topo has nothing finer than zoom 16; the aerial and overlays go further.
   const maxZoomFor = (choice: Basemap) => (choice === "topo" ? 17 : 19);
+  // County parcel lines are black; over the aerial they are drawn white.
   const parcelPaint = (choice: Basemap) => ({
     "raster-brightness-min": choice === "imagery" ? 1 : 0,
     "raster-opacity": choice === "imagery" ? 0.75 : 0.55,
   });
 
-  function buildStyle(styles: CSSStyleDeclaration, origin: string, initialBasemap: Basemap) {
-    const token = (name: string) => styles.getPropertyValue(name).trim();
-    const halo = token("--fcr-snow");
-    // Both basemaps are 256 px tiles at 96 dpi. On high-density screens, draw
-    // each at half size so the next zoom level fills the pixels: lines, labels,
-    // and photo detail stay sharp instead of being stretched twice over.
-    const basemapTile = devicePixelRatio >= 1.5 ? 128 : 256;
+  function buildStyle(styles: CSSStyleDeclaration, origin: string, initial: Basemap) {
+    // WMTS tiles are 256 px at 96 dpi. On high-density screens, draw each at
+    // half size so the next zoom level fills the pixels: lines, labels, and
+    // photo detail stay sharp instead of being stretched twice over.
+    const tileSize = devicePixelRatio >= 1.5 ? 128 : 256;
+    const raster = (path: string, minzoom: number, maxzoom: number, attribution: string): SourceSpecification =>
+      ({ type: "raster", tiles: [`${wmts}/${path}`], tileSize, bounds: extent, minzoom, maxzoom, attribution });
+
     const sources: Record<string, SourceSpecification> = {
-      topo: {
-        type: "raster",
-        tiles: [topoTiles],
-        tileSize: basemapTile,
-        bounds: topoExtent,
-        minzoom: 10,
-        maxzoom: 16,
-        attribution: credits.usgs,
-      },
-      imagery: {
-        type: "raster",
-        tiles: [aerialTiles],
-        tileSize: basemapTile,
-        bounds: topoExtent,
-        minzoom: 11,
-        maxzoom: 20,
-        attribution: credits.aerial,
-      },
-      parcels: {
-        type: "raster",
-        tiles: [parcelTiles],
-        tileSize: basemapTile,
-        bounds: topoExtent,
-        maxzoom: 19,
-        attribution: credits.parcels,
-      },
+      topo: raster("ranch-topo-v1/webmercator/{z}/{x}/{y}.png", 10, 16,
+        '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'),
+      imagery: raster("county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg", 11, 20, county("2025 aerial")),
     };
-    const style: LayerSpecification[] = [
-      { id: "background", type: "background", paint: { "background-color": token("--fcr-aspen") } },
-      { id: "topo", type: "raster", source: "topo", layout: { visibility: visibility(initialBasemap === "topo") } },
-      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: visibility(initialBasemap === "imagery") } },
-      // County parcel lines are black; over the aerial they are drawn white.
-      {
-        id: "parcels",
-        type: "raster",
-        source: "parcels",
-        paint: parcelPaint(initialBasemap),
-      },
+    const layers: LayerSpecification[] = [
+      { id: "background", type: "background", paint: { "background-color": styles.getPropertyValue("--fcr-aspen").trim() } },
+      { id: "topo", type: "raster", source: "topo", layout: { visibility: visibility(initial === "topo") } },
+      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: visibility(initial === "imagery") } },
     ];
+    for (const overlay of overlays) {
+      sources[overlay.id] = raster(`${overlay.layer}/webmercator-overlay/{z}/{x}/{y}.png`, Math.floor(overlay.minzoom), 19, overlay.credit);
+      layers.push({
+        id: overlay.id,
+        type: "raster",
+        source: overlay.id,
+        layout: { visibility: visibility(overlay.visible) },
+        ...(overlay.id === "parcels" ? { paint: parcelPaint(initial) } : {}),
+        // The county's public-land fill is opaque enough to hide the aerial.
+        ...(overlay.id === "public-lands" ? { paint: { "raster-opacity": 0.6 } } : {}),
+      });
+    }
 
     // QGIS layers, drawn in the approved order, tiled by the Worker.
     qgisLayers.forEach((_name, index) => {
@@ -175,48 +96,10 @@
         minzoom: 10,
         maxzoom: 19,
       };
-      style.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
+      layers.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
     });
 
-    const fills: LayerSpecification[] = [];
-    const casings: LayerSpecification[] = [];
-    const lines: LayerSpecification[] = [];
-    const outlines: LayerSpecification[] = [];
-
-    layers.forEach((layer, index) => {
-      const color = token(colorToken(layer.id, index));
-      const attribution = layer.source ? credits[layer.source] : undefined;
-      sources[layer.id] = { type: "geojson", data: layer.data, attribution };
-
-      if (isArea(layer)) {
-        const outline = { type: "MultiLineString" as const, coordinates: outerRings(layer) };
-        sources[`${layer.id}-outline`] = { type: "geojson", data: outline };
-        if (layer.id === ranchId) {
-          // Soften everything outside the Ranch so its boundary leads.
-          const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
-          sources["ranch-mask"] = { type: "geojson", data: { type: "Polygon", coordinates: [world, ...outline.coordinates] } };
-          fills.push({ id: "ranch-mask", type: "fill", source: "ranch-mask", metadata: { owner: layer.id }, paint: { "fill-color": halo, "fill-opacity": 0.5 } });
-        }
-        // Fill respects holes such as private lots; only the outer boundary
-        // is stroked so the holes do not read as features.
-        fills.push({ id: `${layer.id}-fill`, type: "fill", source: layer.id, metadata: { owner: layer.id }, paint: { "fill-color": color, "fill-opacity": 0.06 } });
-        outlines.push(
-          { id: `${layer.id}-casing`, type: "line", source: `${layer.id}-outline`, metadata: { owner: layer.id }, layout: { "line-join": "round" }, paint: { "line-color": halo, "line-width": width(6), "line-opacity": 0.9 } },
-          { id: `${layer.id}-line`, type: "line", source: `${layer.id}-outline`, metadata: { owner: layer.id }, layout: { "line-join": "round" }, paint: { "line-color": color, "line-width": width(3) } },
-        );
-        return;
-      }
-
-      const base = lineWidths.get(layer.id) ?? 3;
-      // A light casing keeps lines legible over contours, hillshade, and imagery.
-      casings.push({ id: `${layer.id}-casing`, type: "line", source: layer.id, filter: notPoints, metadata: { owner: layer.id }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": halo, "line-width": width(base + 3), "line-opacity": 0.9 } });
-      lines.push(
-        { id: `${layer.id}-line`, type: "line", source: layer.id, filter: notPoints, metadata: { owner: layer.id }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": width(base), ...(isDashed(layer) ? { "line-dasharray": [0.1, 2] } : {}) } },
-        { id: `${layer.id}-point`, type: "circle", source: layer.id, filter: points, metadata: { owner: layer.id }, paint: { "circle-color": color, "circle-radius": 6, "circle-stroke-color": halo, "circle-stroke-width": 2 } },
-      );
-    });
-
-    return { version: 8 as const, sources, layers: [...style, ...fills, ...casings, ...lines, ...outlines] };
+    return { version: 8 as const, sources, layers };
   }
 
   $effect(() => {
@@ -232,13 +115,13 @@
       const created = new maplibre.Map({
         container,
         style: untrack(() => buildStyle(getComputedStyle(container), location.origin, basemap)),
-        bounds: untrack(ranchBounds),
+        bounds: ranch,
         fitBoundsOptions: { padding: 40, maxZoom: 17 },
-        // The cached basemaps cover the Ranch and its surroundings; the county
+        // The cached layers cover the Ranch and its surroundings; the county
         // aerial starts at zoom 11.
         minZoom: 11,
         maxZoom: untrack(() => maxZoomFor(basemap)),
-        maxBounds: [[topoExtent[0], topoExtent[1]], [topoExtent[2], topoExtent[3]]],
+        maxBounds: [[extent[0], extent[1]], [extent[2], extent[3]]],
         maxPitch: 0,
         // Page scrolling stays normal; zoom needs Ctrl/⌘ + scroll or two fingers.
         cooperativeGestures: true,
@@ -255,6 +138,7 @@
       const compact = container.clientWidth < 640;
       created.addControl(new maplibre.AttributionControl({ compact }), "bottom-right");
       created.addControl(new maplibre.ScaleControl({ unit: "imperial", maxWidth: 120 }), "bottom-left");
+      created.on("zoomend", () => (zoom = created.getZoom()));
       created.on("load", () => {
         if (disposed) return;
         // Folded credits start closed instead of covering the scale bar
@@ -264,6 +148,7 @@
           credits?.classList.remove("maplibregl-compact-show");
           credits?.removeAttribute("open");
         }
+        zoom = created.getZoom();
         map = created;
         ready = true;
       });
@@ -281,42 +166,27 @@
     };
   });
 
-  // Keep layer visibility and the mask in step with the controls.
+  // Keep the map in step with the basemap choice and layer toggles.
   $effect(() => {
     if (!map || !ready) return;
     const instance = map;
     instance.setLayoutProperty("topo", "visibility", visibility(basemap === "topo"));
     instance.setLayoutProperty("imagery", "visibility", visibility(basemap === "imagery"));
-    instance.setLayoutProperty("parcels", "visibility", visibility(showParcels));
+    for (const overlay of overlays) instance.setLayoutProperty(overlay.id, "visibility", visibility(overlay.visible));
     const parcels = parcelPaint(basemap);
     instance.setPaintProperty("parcels", "raster-brightness-min", parcels["raster-brightness-min"]);
     instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
-    instance.setMaxZoom(maxZoomFor(basemap));
-    // The zoom buttons refresh only on a move, so nudge one in place.
-    instance.jumpTo({ zoom: instance.getZoom() });
     qgisLayers.forEach((_name, index) => {
       instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
     });
-    for (const layer of instance.getStyle().layers) {
-      const owner = (layer.metadata as { owner?: string } | undefined)?.owner;
-      if (owner) instance.setLayoutProperty(layer.id, "visibility", visibility(!hidden.includes(owner)));
-    }
-    if (instance.getLayer("ranch-mask")) {
-      // Over imagery, darken rather than whiten the land outside the Ranch,
-      // and switch the boundary to a light color that reads on dark ground.
-      const imagery = basemap === "imagery";
-      const token = (name: string) => getComputedStyle(instance.getContainer()).getPropertyValue(name).trim();
-      instance.setPaintProperty("ranch-mask", "fill-color", imagery ? "#000000" : token("--fcr-snow"));
-      instance.setPaintProperty("ranch-mask", "fill-opacity", imagery ? 0.35 : 0.5);
-      instance.setPaintProperty(`${ranchId}-line`, "line-color", token(imagery ? "--fcr-meadow" : "--fcr-ponderosa"));
-      instance.setPaintProperty(`${ranchId}-casing`, "line-color", imagery ? "#000000" : token("--fcr-snow"));
-      instance.setPaintProperty(`${ranchId}-casing`, "line-opacity", imagery ? 0.45 : 0.9);
-    }
   });
 
-  function toggle(list: string[], id: string, visible: boolean) {
-    return visible ? list.filter((value) => value !== id) : [...list, id];
-  }
+  $effect(() => {
+    if (!map || !ready) return;
+    map.setMaxZoom(maxZoomFor(basemap));
+    // The zoom buttons refresh only on a move, so nudge one in place.
+    untrack(() => map?.jumpTo({ zoom: map.getZoom() }));
+  });
 
   function toggleQgis(index: number, visible: boolean) {
     qgisHidden = visible ? qgisHidden.filter((value) => value !== index) : [...qgisHidden, index];
@@ -347,7 +217,7 @@
         <fieldset class="basemaps" disabled={!ready}>
           <legend>Basemap</legend>
           <div class="segmented">
-            {#each [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]] as [value, label] (value)}
+            {#each basemaps as [value, label] (value)}
               <label>
                 <input type="radio" name="basemap" {value} bind:group={basemap} />
                 <span>{label}</span>
@@ -359,32 +229,18 @@
         <fieldset disabled={!ready}>
           <legend>Layers</legend>
           <ul>
-            {#each layers as layer, index (layer.id)}
+            {#each overlays.toReversed() as overlay (overlay.id)}
               <li>
                 <label class="layer">
-                  <input
-                    type="checkbox"
-                    checked={!hidden.includes(layer.id)}
-                    onchange={(event) => (hidden = toggle(hidden, layer.id, event.currentTarget.checked))}
-                  />
-                  <span
-                    class="swatch"
-                    class:area={isArea(layer)}
-                    class:dashed={isDashed(layer)}
-                    style:color={`var(${colorToken(layer.id, index)})`}
-                    aria-hidden="true"
-                  ></span>
-                  <span class="name">{layer.title}</span>
+                  <input type="checkbox" bind:checked={overlay.visible} />
+                  <span class="swatch {overlay.id}" aria-hidden="true"></span>
+                  <span class="name">{overlay.title}</span>
+                  {#if overlay.visible && ready && zoom < overlay.minzoom}
+                    <span class="hint">Zoom in to see</span>
+                  {/if}
                 </label>
               </li>
             {/each}
-            <li>
-              <label class="layer">
-                <input type="checkbox" bind:checked={showParcels} />
-                <span class="swatch parcel" aria-hidden="true"></span>
-                <span class="name">Parcel lines</span>
-              </label>
-            </li>
             {#each qgisLayers as name, index (index)}
               <li>
                 <label class="layer">
@@ -664,29 +520,35 @@
     accent-color: var(--primary);
   }
 
+  /* Swatches echo how the county draws each layer. */
   .swatch {
     width: 1.375rem;
+    height: 0.875rem;
     flex: none;
-    border-top: 3px solid currentColor;
     border-radius: 2px;
   }
 
-  .swatch.dashed {
-    border-top-style: dotted;
-  }
-
-  .swatch.area {
-    height: 0.875rem;
-    border: 2px solid currentColor;
-    background: color-mix(in srgb, currentColor 18%, transparent);
-  }
-
-  /* Thin lot lines: a hairline grid like the county's parcel map. */
-  .swatch.parcel {
-    height: 0.875rem;
+  .swatch.parcels {
     border: 1px solid var(--fcr-charcoal-soft);
+    background: linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 45% 0 / 1px 100% no-repeat;
+  }
+
+  .swatch.contours {
     background:
-      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 45% 0 / 1px 100% no-repeat;
+      linear-gradient(#ffaa00, #ffaa00) 0 25% / 100% 1.5px no-repeat,
+      linear-gradient(#ffaa00, #ffaa00) 0 75% / 100% 1.5px no-repeat;
+  }
+
+  .swatch.public-lands {
+    border: 1px solid rgb(113 168 0);
+    background: rgb(113 168 0 / 0.4);
+  }
+
+  .hint {
+    margin-left: auto;
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
+    white-space: nowrap;
   }
 
   .legend-image {
