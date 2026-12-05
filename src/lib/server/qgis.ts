@@ -1,9 +1,11 @@
 /**
  * Member map tiles rendered by QGIS Server.
  *
- * The browser asks for `/members/maps/tiles/{z}/{x}/{y}.png`; this module turns
- * that into one fixed WMS GetMap request. Clients never choose the service,
- * request type, layers, or other WMS parameters, so they cannot reach
+ * The browser asks for `/members/maps/tiles/{layer}/{z}/{x}/{y}.png` and
+ * `/members/maps/legend/{layer}.png`, where `{layer}` is a position in the
+ * approved `QGIS_SERVER_LAYERS` list. This module turns those into fixed WMS
+ * GetMap and GetLegendGraphic requests. Clients never choose the service,
+ * request type, layer names, or other WMS parameters, so they cannot reach
  * GetFeatureInfo, GetCapabilities, or layers that were not approved for members.
  *
  * QGIS Server stays private behind a Cloudflare Tunnel protected by Cloudflare
@@ -27,7 +29,7 @@ export type QgisConfig = {
 export const QGIS_MIN_ZOOM = 10;
 export const QGIS_MAX_ZOOM = 19;
 // Tiles are drawn at twice the displayed size so labels stay sharp on
-// high-density screens; Leaflet shows them at 256 CSS pixels.
+// high-density screens; the map shows them at 256 CSS pixels.
 const TILE_PIXELS = 512;
 const TILE_DPI = 192;
 const EARTH_HALF_CIRCUMFERENCE = 20037508.342789244;
@@ -72,6 +74,13 @@ export function qgisConfig(env: QgisEnv | undefined): QgisConfig | null {
   };
 }
 
+/** Parses a route parameter into a position in the approved layer list. */
+export function parseLayer(config: QgisConfig | null, value: string) {
+  if (!config || !/^\d{1,2}$/.test(value)) return null;
+  const index = Number(value);
+  return index < config.layers.length ? index : null;
+}
+
 /** Parses route parameters into a tile address inside the allowed zoom range. */
 export function parseTile(z: string, x: string, y: string) {
   if (![z, x, y].every((value) => /^\d{1,7}$/.test(value))) return null;
@@ -89,13 +98,18 @@ export function tileBounds({ z, x, y }: { z: number; x: number; y: number }) {
   return [minX, maxY - size, minX + size, maxY];
 }
 
-export function getMapUrl(config: QgisConfig, tile: { z: number; x: number; y: number }) {
+function wmsUrl(config: QgisConfig, params: Record<string, string>) {
   const url = new URL(config.endpoint);
-  const params = {
-    SERVICE: "WMS",
-    VERSION: "1.3.0",
+  for (const [key, value] of Object.entries({ SERVICE: "WMS", VERSION: "1.3.0", ...params })) {
+    url.searchParams.set(key, value);
+  }
+  return url;
+}
+
+export function getMapUrl(config: QgisConfig, layer: number, tile: { z: number; x: number; y: number }) {
+  return wmsUrl(config, {
     REQUEST: "GetMap",
-    LAYERS: config.layers.join(","),
+    LAYERS: config.layers[layer],
     STYLES: "",
     CRS: "EPSG:3857",
     BBOX: tileBounds(tile).map((value) => value.toFixed(3)).join(","),
@@ -104,29 +118,36 @@ export function getMapUrl(config: QgisConfig, tile: { z: number; x: number; y: n
     DPI: String(TILE_DPI),
     FORMAT: "image/png",
     TRANSPARENT: "TRUE",
-  };
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
-  return url;
+  });
+}
+
+/** Symbols for one layer, without its title; rule labels only when there are several. */
+export function legendUrl(config: QgisConfig, layer: number) {
+  return wmsUrl(config, {
+    REQUEST: "GetLegendGraphic",
+    LAYERS: config.layers[layer],
+    SLD_VERSION: "1.1.0",
+    FORMAT: "image/png",
+    TRANSPARENT: "TRUE",
+    LAYERTITLE: "FALSE",
+    RULELABEL: "AUTO",
+    // Millimetres of margin around the symbols; QGIS's default is generous.
+    BOXSPACE: "0.5",
+    DPI: String(TILE_DPI),
+  });
 }
 
 const failure = (status: number, reason: string) =>
   new Response(null, {
     status,
-    headers: { "Cache-Control": "private, no-store", "X-Map-Tile-Status": reason },
+    headers: { "Cache-Control": "private, no-store", "X-Map-Image-Status": reason },
   });
 
 /**
- * Fetches one rendered tile. Upstream bodies are forwarded only when they are
+ * Fetches one rendered image. Upstream bodies are forwarded only when they are
  * PNG images; WMS exceptions and Access login pages never reach the browser.
  */
-export async function qgisTile(
-  config: QgisConfig | null,
-  tile: { z: number; x: number; y: number } | null,
-  fetcher: typeof fetch = fetch,
-): Promise<Response> {
-  if (!config) return failure(404, "unconfigured");
-  if (!tile) return failure(404, "out-of-range");
-
+async function qgisImage(config: QgisConfig, url: URL, fetcher: typeof fetch): Promise<Response> {
   const headers: Record<string, string> = { Accept: "image/png" };
   if (config.accessClientId && config.accessClientSecret) {
     headers["CF-Access-Client-Id"] = config.accessClientId;
@@ -135,7 +156,7 @@ export async function qgisTile(
 
   let upstream: Response;
   try {
-    upstream = await fetcher(getMapUrl(config, tile), {
+    upstream = await fetcher(url, {
       headers,
       signal: AbortSignal.timeout(15_000),
       // Workers does not implement redirect: "error". An Access login redirect
@@ -143,7 +164,7 @@ export async function qgisTile(
       redirect: "manual",
     });
   } catch {
-    console.error("QGIS Server tile request failed");
+    console.error("QGIS Server request failed");
     return failure(502, "unreachable");
   }
 
@@ -157,10 +178,33 @@ export async function qgisTile(
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "image/png",
-      // Member-only imagery: browsers may reuse a tile briefly, shared caches may not.
+      // Member-only imagery: browsers may reuse it briefly, shared caches may not.
       "Cache-Control": "private, max-age=300",
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow",
     },
   });
+}
+
+/** One map tile for one approved layer. */
+export async function qgisTile(
+  config: QgisConfig | null,
+  layer: number | null,
+  tile: { z: number; x: number; y: number } | null,
+  fetcher: typeof fetch = fetch,
+): Promise<Response> {
+  if (!config) return failure(404, "unconfigured");
+  if (layer === null || !tile) return failure(404, "out-of-range");
+  return qgisImage(config, getMapUrl(config, layer, tile), fetcher);
+}
+
+/** The legend image for one approved layer. */
+export async function qgisLegend(
+  config: QgisConfig | null,
+  layer: number | null,
+  fetcher: typeof fetch = fetch,
+): Promise<Response> {
+  if (!config) return failure(404, "unconfigured");
+  if (layer === null) return failure(404, "out-of-range");
+  return qgisImage(config, legendUrl(config, layer), fetcher);
 }

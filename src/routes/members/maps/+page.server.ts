@@ -14,7 +14,8 @@ export const load: PageServerLoad = async ({ locals, platform, setHeaders }) => 
   return {
     email: locals.user.email,
     publication: await readMemberMap(platform?.env.MEMBER_MAPS),
-    // Only a flag reaches the page; the QGIS Server address and credentials stay on the server.
-    qgisTiles: qgisConfig(platform?.env) !== null,
+    // Only the approved layer names reach the page; the QGIS Server address
+    // and credentials stay on the server.
+    qgisLayers: qgisConfig(platform?.env)?.layers ?? [],
   };
 };

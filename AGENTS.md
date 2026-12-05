@@ -136,13 +136,18 @@ it. Keep the route authenticated, `private, no-store`, and `noindex`.
 
 ## Member maps and QGIS Server
 
-`/members/maps/` draws approved GeoJSON from the private `MEMBER_MAPS` R2
-bucket (`src/lib/server/member-map.ts`) and, when configured, a layer rendered
-by QGIS Server from a Mergin Maps project (`src/lib/server/qgis.ts`).
+`/members/maps/` uses MapLibre GL JS (`src/lib/components/member-maps/`). It
+draws approved GeoJSON from the private `MEMBER_MAPS` R2 bucket
+(`src/lib/server/member-map.ts`) over the public USGS Topo cache at
+`ogc.fallscreekranch.org` (WMTS layer `ranch-topo-v1`, zoom 10–16), and, when
+configured, layers rendered by QGIS Server from a Mergin Maps project
+(`src/lib/server/qgis.ts`).
 
-- The browser requests `/members/maps/tiles/{z}/{x}/{y}.png`; the Worker
-  rechecks `locals.user` and sends one fixed WMS `GetMap` with the layers in
-  `QGIS_SERVER_LAYERS`. Never pass client-supplied WMS parameters upstream.
+- The browser requests `/members/maps/tiles/{layer}/{z}/{x}/{y}.png` and
+  `/members/maps/legend/{layer}.png`, where `{layer}` is a position in
+  `QGIS_SERVER_LAYERS`. The Worker rechecks `locals.user` and sends one fixed
+  WMS `GetMap` or `GetLegendGraphic` for that one layer. Never pass
+  client-supplied WMS parameters upstream.
 - QGIS Server is private behind a Cloudflare Tunnel and Access. The Worker
   authenticates with an Access service token; never expose its address or
   credentials to client code, and never forward QGIS error bodies.

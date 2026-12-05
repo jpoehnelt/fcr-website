@@ -12,15 +12,16 @@ Mergin Maps project ──► mergin-sync ──► ./data ──► qgis-server
                                                                        ▼
                                           Cloudflare Access (service token only)
                                                                        │
-Member's browser ──► /members/maps/tiles/{z}/{x}/{y}.png ──► Worker ───┘
-                     (signed-in members only)                (fixed WMS GetMap)
+Member's browser ──► /members/maps/tiles/{layer}/{z}/{x}/{y}.png ──► Worker ───┘
+                     /members/maps/legend/{layer}.png       (fixed WMS GetMap,
+                     (signed-in members only)                GetLegendGraphic)
 ```
 
 - QGIS Server publishes no ports. It is reachable only through the tunnel, and
   Cloudflare Access admits only requests carrying the Worker's service token.
-- The browser never talks to QGIS Server. It requests XYZ tiles from the Worker,
-  which checks the member session and sends one fixed WMS `GetMap` request with
-  the approved layers. GetFeatureInfo, GetCapabilities, other layers, and WFS
+- The browser never talks to QGIS Server. It requests XYZ tiles and legend
+  images from the Worker, which checks the member session and sends one fixed
+  WMS `GetMap` or `GetLegendGraphic` request for one approved layer. GetFeatureInfo, GetCapabilities, other layers, and WFS
   are never requested on a member's behalf, and QGIS error bodies are not
   forwarded.
 - Tiles are `Cache-Control: private, max-age=300`: a member's browser may reuse
@@ -94,8 +95,8 @@ Set these as Cloudflare Workers secrets with `wrangler secret put <NAME>`:
 | `QGIS_ACCESS_CLIENT_ID` | Access service token client ID |
 | `QGIS_ACCESS_CLIENT_SECRET` | Access service token client secret |
 
-The Maps page shows a **Ranch map (QGIS)** layer once `QGIS_SERVER_URL` and
-`QGIS_SERVER_LAYERS` are set. Tiles are available from zoom 10 to 19.
+Once `QGIS_SERVER_URL` and `QGIS_SERVER_LAYERS` are set, the Maps page lists
+each layer with its own toggle and its QGIS legend. Tiles are available from zoom 10 to 19.
 
 For local development, run only QGIS Server and point `.dev.vars` at it.
 Plain `http` is accepted only for `localhost`:

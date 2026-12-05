@@ -1,25 +1,45 @@
 <script lang="ts">
-  import type { FeatureGroup, LatLngBounds, Layer, Map as LeafletMap, PathOptions, TileLayer } from "leaflet";
-  import "leaflet/dist/leaflet.css";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  // MapLibre resolves its worker relative to its own module, which a bundle
+  // breaks; give it the URL of the emitted worker file instead.
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+  import type {
+    ExpressionSpecification,
+    LayerSpecification,
+    LngLatBoundsLike,
+    Map as MapLibreMap,
+    SourceSpecification,
+  } from "maplibre-gl";
   import { untrack } from "svelte";
   import type { MemberMapLayer } from "$lib/server/member-map";
 
   type MapView = "ranch" | "all";
+  type Basemap = "topo" | "imagery" | "none";
+  type Bounds = [[number, number], [number, number]];
+  type Position = number[];
 
-  let { layers, qgisTiles = false }: { layers: MemberMapLayer[]; qgisTiles?: boolean } = $props();
+  let { layers, qgisLayers = [] }: { layers: MemberMapLayer[]; qgisLayers?: string[] } = $props();
+
+  let frame = $state<HTMLDivElement>();
   let target = $state<HTMLDivElement>();
-  let view = $state<{
-    map: LeafletMap;
-    fit: (target: MapView) => void;
-    topo: TileLayer;
-    qgis?: TileLayer;
-    overlays: Map<string, FeatureGroup>;
-  }>();
+  let map = $state.raw<MapLibreMap>();
+  let ready = $state(false);
+  let failed = $state<string>();
+  let basemap = $state<Basemap>("topo");
   let hidden = $state<string[]>(["osm-roads", "osm-water"]);
-  let showTopo = $state(true);
-  let showQgis = $state(true);
-  let failed = $state(false);
+  let qgisHidden = $state<number[]>([]);
   let activeView = $state<MapView>("ranch");
+
+  const ranchId = "ranch-common-land";
+  // USGS Topo cached for the Ranch area by the site's public WMTS
+  // (https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml). Its
+  // TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
+  const topoTiles = "https://ogc.fallscreekranch.org/wmts/ranch-topo-v1/webmercator/{z}/{x}/{y}.png";
+  const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
+  const imagerySource = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer";
+  // The county common-property parcel, used to frame the map when no
+  // published geometry is available.
+  const ranchFallback: Bounds = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
   const fallbackColors = ["--fcr-creek-deep", "--fcr-cliff-deep", "--fcr-ponderosa", "--fcr-charcoal-soft"];
   const colorByLayer = new Map([
     ["ranch-common-land", "--fcr-ponderosa"],
@@ -28,13 +48,18 @@
     ["osm-roads", "--fcr-charcoal-soft"],
     ["osm-water", "--fcr-creek"],
   ]);
-  const ranchId = "ranch-common-land";
-  // The county common-property parcel, used to frame the map when no
-  // published geometry is available.
-  const ranchFallback: [[number, number], [number, number]] = [[37.3679, -107.8722], [37.4013, -107.8498]];
-  const topoSource = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer";
-  const hasOsm = $derived(layers.some(({ source }) => source === "openstreetmap"));
-  const hasCounty = $derived(layers.some(({ source }) => source === "county-gis"));
+  const lineWidths = new Map([
+    ["osm-nearby-paths", 3],
+    ["osm-restricted-paths", 3],
+    ["osm-roads", 2.5],
+    ["osm-water", 2],
+  ]);
+  const credits = {
+    usgs: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>',
+    openstreetmap: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
+    "county-gis": '<a href="https://gis.lpcgov.org/">La Plata County GIS</a>',
+  };
+
   const hasRanch = $derived(layers.some(({ id }) => id === ranchId));
 
   function colorToken(id: string, index: number) {
@@ -45,14 +70,11 @@
     return layer.data.features.every(({ geometry }) => geometry.type.endsWith("Polygon"));
   }
 
-  const lineWeights = new Map([
-    ["osm-nearby-paths", 3],
-    ["osm-restricted-paths", 3],
-    ["osm-roads", 2.5],
-    ["osm-water", 2],
-  ]);
+  function isDashed(layer: MemberMapLayer) {
+    return layer.id === "osm-restricted-paths";
+  }
 
-  function outerRings(layer: MemberMapLayer) {
+  function outerRings(layer: MemberMapLayer): Position[][] {
     return layer.data.features.flatMap(({ geometry }) => {
       if (geometry.type === "Polygon") return [geometry.coordinates[0]];
       if (geometry.type === "MultiPolygon") return geometry.coordinates.map((polygon) => polygon[0]);
@@ -60,237 +82,321 @@
     });
   }
 
-  function isDashed(layer: MemberMapLayer) {
-    return layer.id === "osm-restricted-paths";
+  function extent(layerList: MemberMapLayer[]): Bounds | undefined {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const visit = (value: unknown): void => {
+      if (!Array.isArray(value)) return;
+      if (typeof value[0] === "number") {
+        const [x, y] = value as number[];
+        minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+        minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+      } else value.forEach(visit);
+    };
+    for (const layer of layerList) for (const { geometry } of layer.data.features) visit(geometry.coordinates);
+    return Number.isFinite(minX) ? [[minX, minY], [maxX, maxY]] : undefined;
+  }
+
+  function padded([[w, s], [e, n]]: Bounds, ratio: number): Bounds {
+    const dx = (e - w) * ratio, dy = (n - s) * ratio;
+    return [[w - dx, s - dy], [e + dx, n + dy]];
+  }
+
+  // Streams and roads can run for miles, so the wider view is a margin around
+  // the Ranch rather than the extent of every feature.
+  function viewBounds(next: MapView): LngLatBoundsLike {
+    const ranch = layers.find(({ id }) => id === ranchId);
+    const base = (ranch && extent([ranch])) ?? extent(layers) ?? ranchFallback;
+    if (next === "ranch") return base;
+    // Stay inside the cached topo so the edges of the view are never blank.
+    const [[w, south], [e, north]] = padded(base, 1.25);
+    const [minX, minY, maxX, maxY] = topoExtent;
+    return [[Math.max(w, minX), Math.max(south, minY)], [Math.min(e, maxX), Math.min(north, maxY)]];
+  }
+
+  const visibility = (visible: boolean) => (visible ? "visible" : "none");
+  const width = (base: number): ExpressionSpecification =>
+    ["interpolate", ["linear"], ["zoom"], 11, base * 0.55, 15, base, 18, base * 1.6];
+  const notPoints: ExpressionSpecification = ["!", ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]]];
+  const points: ExpressionSpecification = ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]];
+
+  function buildStyle(styles: CSSStyleDeclaration, origin: string) {
+    const token = (name: string) => styles.getPropertyValue(name).trim();
+    const halo = token("--fcr-snow");
+    // USGS caches 256 px tiles at 96 dpi and stops at zoom 16. On high-density
+    // screens, draw each at half size so the next zoom level fills the pixels:
+    // lines and labels stay sharp instead of being stretched twice over.
+    const basemapTile = devicePixelRatio >= 1.5 ? 128 : 256;
+    const sources: Record<string, SourceSpecification> = {
+      topo: {
+        type: "raster",
+        tiles: [topoTiles],
+        tileSize: basemapTile,
+        bounds: topoExtent,
+        minzoom: 10,
+        maxzoom: 16,
+        attribution: credits.usgs,
+      },
+      imagery: {
+        type: "raster",
+        tiles: [`${imagerySource}/tile/{z}/{y}/{x}`],
+        tileSize: basemapTile,
+        bounds: topoExtent,
+        maxzoom: 16,
+        attribution: credits.usgs,
+      },
+    };
+    const style: LayerSpecification[] = [
+      { id: "background", type: "background", paint: { "background-color": token("--fcr-aspen") } },
+      { id: "topo", type: "raster", source: "topo" },
+      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: "none" } },
+    ];
+
+    // QGIS layers, drawn in the approved order, tiled by the Worker.
+    qgisLayers.forEach((_name, index) => {
+      sources[`qgis-${index}`] = {
+        type: "raster",
+        tiles: [`${origin}/members/maps/tiles/${index}/{z}/{x}/{y}.png`],
+        tileSize: 256,
+        minzoom: 10,
+        maxzoom: 19,
+      };
+      style.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
+    });
+
+    const fills: LayerSpecification[] = [];
+    const casings: LayerSpecification[] = [];
+    const lines: LayerSpecification[] = [];
+    const outlines: LayerSpecification[] = [];
+
+    layers.forEach((layer, index) => {
+      const color = token(colorToken(layer.id, index));
+      const attribution = layer.source ? credits[layer.source] : undefined;
+      sources[layer.id] = { type: "geojson", data: layer.data, attribution };
+
+      if (isArea(layer)) {
+        const outline = { type: "MultiLineString" as const, coordinates: outerRings(layer) };
+        sources[`${layer.id}-outline`] = { type: "geojson", data: outline };
+        if (layer.id === ranchId) {
+          // Soften everything outside the Ranch so its boundary leads.
+          const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+          sources["ranch-mask"] = { type: "geojson", data: { type: "Polygon", coordinates: [world, ...outline.coordinates] } };
+          fills.push({ id: "ranch-mask", type: "fill", source: "ranch-mask", metadata: { owner: layer.id }, paint: { "fill-color": halo, "fill-opacity": 0.5 } });
+        }
+        // Fill respects holes such as private lots; only the outer boundary
+        // is stroked so the holes do not read as features.
+        fills.push({ id: `${layer.id}-fill`, type: "fill", source: layer.id, metadata: { owner: layer.id }, paint: { "fill-color": color, "fill-opacity": 0.06 } });
+        outlines.push(
+          { id: `${layer.id}-casing`, type: "line", source: `${layer.id}-outline`, metadata: { owner: layer.id }, layout: { "line-join": "round" }, paint: { "line-color": halo, "line-width": width(6), "line-opacity": 0.9 } },
+          { id: `${layer.id}-line`, type: "line", source: `${layer.id}-outline`, metadata: { owner: layer.id }, layout: { "line-join": "round" }, paint: { "line-color": color, "line-width": width(3) } },
+        );
+        return;
+      }
+
+      const base = lineWidths.get(layer.id) ?? 3;
+      // A light casing keeps lines legible over contours, hillshade, and imagery.
+      casings.push({ id: `${layer.id}-casing`, type: "line", source: layer.id, filter: notPoints, metadata: { owner: layer.id }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": halo, "line-width": width(base + 3), "line-opacity": 0.9 } });
+      lines.push(
+        { id: `${layer.id}-line`, type: "line", source: layer.id, filter: notPoints, metadata: { owner: layer.id }, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": width(base), ...(isDashed(layer) ? { "line-dasharray": [0.1, 2] } : {}) } },
+        { id: `${layer.id}-point`, type: "circle", source: layer.id, filter: points, metadata: { owner: layer.id }, paint: { "circle-color": color, "circle-radius": 6, "circle-stroke-color": halo, "circle-stroke-width": 2 } },
+      );
+    });
+
+    return { version: 8 as const, sources, layers: [...style, ...fills, ...casings, ...lines, ...outlines] };
   }
 
   $effect(() => {
     const container = target;
-    const sourceLayers = layers;
-    const withQgis = qgisTiles;
     if (!container) return;
-
     let disposed = false;
-    let map: LeafletMap | undefined;
-    failed = false;
+    let instance: MapLibreMap | undefined;
+    failed = undefined;
 
-    void import("leaflet").then((leaflet) => {
+    void import("maplibre-gl").then((maplibre) => {
       if (disposed) return;
-      const styles = getComputedStyle(container);
-      const halo = styles.getPropertyValue("--fcr-snow").trim();
-      const activeMap = leaflet.map(container, {
+      maplibre.setWorkerUrl(workerUrl);
+      const created = new maplibre.Map({
+        container,
+        style: untrack(() => buildStyle(getComputedStyle(container), location.origin)),
+        bounds: untrack(() => viewBounds(activeView)),
+        fitBoundsOptions: { padding: 40, maxZoom: 17 },
+        // The cached topo covers the Ranch and its surroundings from zoom 10.
+        minZoom: 10,
+        maxZoom: 19,
+        maxBounds: [[topoExtent[0], topoExtent[1]], [topoExtent[2], topoExtent[3]]],
+        maxPitch: 0,
+        // Page scrolling stays normal; zoom needs Ctrl/⌘ + scroll or two fingers.
+        cooperativeGestures: true,
         attributionControl: false,
-        maxZoom: 20,
-        scrollWheelZoom: false,
-        zoomAnimation: false,
-        fadeAnimation: false,
-        markerZoomAnimation: false,
       });
-      map = activeMap;
-      const topo = leaflet.tileLayer(`${topoSource}/tile/{z}/{y}/{x}`, {
-        maxNativeZoom: 16,
-        maxZoom: 20,
-        noWrap: true,
-        referrerPolicy: "no-referrer",
-      });
-      // Rendered by QGIS Server and proxied by the Worker for signed-in members.
-      const qgis = withQgis
-        ? leaflet.tileLayer("/members/maps/tiles/{z}/{x}/{y}.png", {
-          minZoom: 10, maxNativeZoom: 19, maxZoom: 20, noWrap: true,
-        })
-        : undefined;
-      leaflet.control.scale({ imperial: true, metric: false, position: "bottomright" }).addTo(activeMap);
-      const overlays = new Map<string, FeatureGroup>();
-      const bounds = leaflet.latLngBounds([]);
-      let ranchBounds: LatLngBounds | undefined;
-
-      // Fixed stacking: mask and fills, then line casings, lines, and the
-      // Ranch boundary on top, whatever order layers are toggled in.
-      for (const [pane, zIndex] of [["fcr-fill", 350], ["fcr-casing", 410], ["fcr-line", 420], ["fcr-boundary", 430]] as const) {
-        activeMap.createPane(pane).style.zIndex = String(zIndex);
-      }
-      const casingStyle = (weight: number): PathOptions => ({
-        color: halo, weight: weight + 3, opacity: 0.9, fill: false, lineCap: "round", lineJoin: "round",
-      });
-
-      for (const [index, layer] of sourceLayers.entries()) {
-        const color = styles.getPropertyValue(colorToken(layer.id, index)).trim();
-        const parts: Layer[] = [];
-        let extent: LatLngBounds;
-
-        if (isArea(layer)) {
-          // Fill respects holes such as private lots, but only the outer
-          // boundary gets a stroke so the holes do not read as features.
-          const outer = outerRings(layer).map((ring) => ring.map(([lng, lat]) => leaflet.latLng(lat, lng)));
-          if (layer.id === ranchId) {
-            // Soften everything outside the Ranch so its boundary leads.
-            const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]].map(([lat, lng]) => leaflet.latLng(lat, lng));
-            parts.push(leaflet.polygon([world, ...outer], {
-              stroke: false, fillColor: halo, fillOpacity: 0.5, interactive: false, pane: "fcr-fill",
-            }));
-          }
-          const outline = leaflet.polyline(outer, { color, weight: 3, lineJoin: "round", interactive: false, pane: "fcr-boundary" });
-          extent = outline.getBounds();
-          parts.push(
-            leaflet.geoJSON(layer.data, {
-              style: { stroke: false, fillColor: color, fillOpacity: 0.06 }, interactive: false, pane: "fcr-fill",
-            }),
-            leaflet.polyline(outer, { ...casingStyle(3), interactive: false, pane: "fcr-boundary" }),
-            outline,
-          );
-          if (layer.id === ranchId) ranchBounds = extent;
-        } else {
-          const weight = lineWeights.get(layer.id) ?? 3;
-          const style: PathOptions = { color, weight, fill: false, lineCap: "round", lineJoin: "round" };
-          if (isDashed(layer)) style.dashArray = "1 6";
-          // A light casing keeps lines legible over topo contours and hillshade.
-          const line = leaflet.geoJSON(layer.data, {
-            style,
-            interactive: false,
-            pane: "fcr-line",
-            pointToLayer: (_feature, location) => leaflet.circleMarker(location, {
-              color: halo, weight: 2, fillColor: color, radius: 6, fillOpacity: 1, pane: "fcr-line",
-            }),
-          });
-          extent = line.getBounds();
-          parts.push(
-            leaflet.geoJSON(layer.data, {
-              style: casingStyle(weight),
-              filter: ({ geometry }) => !geometry.type.endsWith("Point"),
-              interactive: false,
-              pane: "fcr-casing",
-            }),
-            line,
-          );
+      instance = created;
+      created.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
+      created.addControl(new maplibre.GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true,
+      }), "top-left");
+      if (frame) created.addControl(new maplibre.FullscreenControl({ container: frame }), "top-left");
+      // Credits stay written out on wide maps and fold behind ⓘ on narrow ones.
+      const compact = container.clientWidth < 640;
+      created.addControl(new maplibre.AttributionControl({ compact }), "bottom-right");
+      created.addControl(new maplibre.ScaleControl({ unit: "imperial", maxWidth: 120 }), "bottom-left");
+      created.on("load", () => {
+        if (disposed) return;
+        // Folded credits start closed instead of covering the scale bar
+        // until the first drag.
+        if (compact) {
+          const credits = container.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+          credits?.classList.remove("maplibregl-compact-show");
+          credits?.removeAttribute("open");
         }
-
-        const group = leaflet.featureGroup(parts);
-        overlays.set(layer.id, group);
-        // Measure drawn features, not the world-sized Ranch mask.
-        bounds.extend(extent);
-      }
-
-      // Streams and roads can run for miles, so the wider view is a margin
-      // around the Ranch rather than the extent of every feature.
-      const fit = (target: MapView) => {
-        const frame = ranchBounds ?? (bounds.isValid() ? bounds : leaflet.latLngBounds(ranchFallback));
-        const area = target === "ranch" ? frame : frame.pad(1.25);
-        activeMap.fitBounds(area, { padding: [32, 32], maxZoom: 17, animate: false });
-      };
-      fit(untrack(() => activeView));
-      view = { map: activeMap, fit, overlays, topo, qgis };
+        map = created;
+        ready = true;
+      });
     }).catch(() => {
       if (disposed) return;
-      map?.remove();
-      map = undefined;
-      view = undefined;
-      failed = true;
+      instance?.remove();
+      failed = "Your browser could not display the interactive map. Try another browser, or refresh to try again.";
     });
 
     return () => {
       disposed = true;
-      map?.remove();
-      view = undefined;
+      instance?.remove();
+      map = undefined;
+      ready = false;
     };
   });
 
+  // Keep layer visibility and the mask in step with the controls.
   $effect(() => {
-    if (!view) return;
-    if (showTopo) view.topo.addTo(view.map);
-    else view.topo.remove();
-    if (view.qgis && showQgis) view.qgis.addTo(view.map);
-    else view.qgis?.remove();
-    for (const [id, overlay] of view.overlays) {
-      if (hidden.includes(id)) overlay.remove();
-      else overlay.addTo(view.map);
+    if (!map || !ready) return;
+    const instance = map;
+    instance.setLayoutProperty("topo", "visibility", visibility(basemap === "topo"));
+    instance.setLayoutProperty("imagery", "visibility", visibility(basemap === "imagery"));
+    qgisLayers.forEach((_name, index) => {
+      instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
+    });
+    for (const layer of instance.getStyle().layers) {
+      const owner = (layer.metadata as { owner?: string } | undefined)?.owner;
+      if (owner) instance.setLayoutProperty(layer.id, "visibility", visibility(!hidden.includes(owner)));
+    }
+    if (instance.getLayer("ranch-mask")) {
+      // Over imagery, darken rather than whiten the land outside the Ranch,
+      // and switch the boundary to a light color that reads on dark ground.
+      const imagery = basemap === "imagery";
+      const token = (name: string) => getComputedStyle(instance.getContainer()).getPropertyValue(name).trim();
+      instance.setPaintProperty("ranch-mask", "fill-color", imagery ? "#000000" : token("--fcr-snow"));
+      instance.setPaintProperty("ranch-mask", "fill-opacity", imagery ? 0.35 : 0.5);
+      instance.setPaintProperty(`${ranchId}-line`, "line-color", token(imagery ? "--fcr-meadow" : "--fcr-ponderosa"));
+      instance.setPaintProperty(`${ranchId}-casing`, "line-color", imagery ? "#000000" : token("--fcr-snow"));
+      instance.setPaintProperty(`${ranchId}-casing`, "line-opacity", imagery ? 0.45 : 0.9);
     }
   });
 
-  function toggleLayer(id: string, visible: boolean) {
-    hidden = visible ? hidden.filter((value) => value !== id) : [...hidden, id];
+  function toggle(list: string[], id: string, visible: boolean) {
+    return visible ? list.filter((value) => value !== id) : [...list, id];
+  }
+
+  function toggleQgis(index: number, visible: boolean) {
+    qgisHidden = visible ? qgisHidden.filter((value) => value !== index) : [...qgisHidden, index];
   }
 
   function showView(next: MapView) {
     activeView = next;
-    view?.fit(next);
+    map?.fitBounds(viewBounds(next), { padding: 40, maxZoom: 17 });
+  }
+
+  // QGIS legends are rendered at 192 DPI; show them at their 96 DPI size.
+  function halveLegend(event: Event) {
+    const image = event.currentTarget as HTMLImageElement;
+    image.style.width = `${image.naturalWidth / 2}px`;
   }
 </script>
 
 <div class="member-map">
   {#if hasRanch}
     <div class="map-toolbar" role="group" aria-label="Map view">
-      <button type="button" aria-pressed={activeView === "ranch"} disabled={!view} onclick={() => showView("ranch")}>
+      <button type="button" aria-pressed={activeView === "ranch"} disabled={!ready} onclick={() => showView("ranch")}>
         Ranch
       </button>
-      <button type="button" aria-pressed={activeView === "all"} disabled={!view} onclick={() => showView("all")}>
+      <button type="button" aria-pressed={activeView === "all"} disabled={!ready} onclick={() => showView("all")}>
         Surrounding area
       </button>
     </div>
   {/if}
 
-  <div class="map-frame">
+  <div class="map-frame" bind:this={frame}>
     {#if failed}
-      <p class="map-message" role="alert">The map could not load. Refresh the page to try again.</p>
+      <p class="map-message" role="alert">{failed}</p>
     {:else}
-      <div class="map-canvas" class:no-topo={!showTopo} bind:this={target} role="region" aria-label="Interactive Ranch map"></div>
+      <div class="map-canvas" bind:this={target} role="region" aria-label="Interactive Ranch map"></div>
       <noscript><p class="map-message">Enable JavaScript to use the interactive map.</p></noscript>
-      {#if !view}
+      {#if !ready}
         <p class="map-message" role="status">Loading map…</p>
       {/if}
     {/if}
 
     <details class="map-legend" open>
-      <summary>Layers</summary>
-      <fieldset disabled={!view}>
-      <legend class="sr-only">Map layers</legend>
-      <ul>
-        {#each layers as layer, index (layer.id)}
-          <li>
-            <label>
-              <input
-                type="checkbox"
-                checked={!hidden.includes(layer.id)}
-                onchange={(event) => toggleLayer(layer.id, event.currentTarget.checked)}
-              />
-              <span
-                class="swatch"
-                class:area={isArea(layer)}
-                class:dashed={isDashed(layer)}
-                style:color={`var(${colorToken(layer.id, index)})`}
-                aria-hidden="true"
-              ></span>
-              <span class="name">{layer.title}</span>
-            </label>
-          </li>
-        {/each}
-      </ul>
-      {#if qgisTiles}
-        <label class="qgis">
-          <input type="checkbox" bind:checked={showQgis} />
-          <span class="swatch area tiles" aria-hidden="true"></span>
-          <span class="name">Ranch map (QGIS)</span>
-        </label>
-      {/if}
-      <label class="basemap">
-        <input type="checkbox" bind:checked={showTopo} />
-        <span class="name">Topographic basemap</span>
-      </label>
-      </fieldset>
+      <summary>Map layers</summary>
+      <div class="legend-body">
+        <fieldset class="basemaps" disabled={!ready}>
+          <legend>Basemap</legend>
+          <div class="segmented">
+            {#each [["topo", "Topo"], ["imagery", "Satellite"], ["none", "None"]] as [value, label] (value)}
+              <label>
+                <input type="radio" name="basemap" {value} bind:group={basemap} />
+                <span>{label}</span>
+              </label>
+            {/each}
+          </div>
+        </fieldset>
+
+        <fieldset disabled={!ready}>
+          <legend>Layers</legend>
+          <ul>
+            {#each layers as layer, index (layer.id)}
+              <li>
+                <label class="layer">
+                  <input
+                    type="checkbox"
+                    checked={!hidden.includes(layer.id)}
+                    onchange={(event) => (hidden = toggle(hidden, layer.id, event.currentTarget.checked))}
+                  />
+                  <span
+                    class="swatch"
+                    class:area={isArea(layer)}
+                    class:dashed={isDashed(layer)}
+                    style:color={`var(${colorToken(layer.id, index)})`}
+                    aria-hidden="true"
+                  ></span>
+                  <span class="name">{layer.title}</span>
+                </label>
+              </li>
+            {/each}
+            {#each qgisLayers as name, index (index)}
+              <li>
+                <label class="layer">
+                  <input
+                    type="checkbox"
+                    checked={!qgisHidden.includes(index)}
+                    onchange={(event) => toggleQgis(index, event.currentTarget.checked)}
+                  />
+                  <span class="name">{name}</span>
+                </label>
+                {#if !qgisHidden.includes(index)}
+                  <img
+                    class="legend-image"
+                    src={`/members/maps/legend/${index}.png`}
+                    alt={`Legend for ${name}`}
+                    loading="lazy"
+                    onload={halveLegend}
+                  />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </fieldset>
+      </div>
     </details>
   </div>
-
-  <p class="map-credits">
-    <span>Sources:</span>
-    <a href={topoSource}>USGS The National Map</a>
-    {#if hasOsm}
-      <span aria-hidden="true">·</span>
-      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>
-    {/if}
-    {#if hasCounty}
-      <span aria-hidden="true">·</span>
-      <a href="https://gis.lpcgov.org/arcgis/rest/services/Operational_Layers/Parcels_Search_and_Select/MapServer/0">La Plata County GIS</a>
-    {/if}
-  </p>
 </div>
 
 <style>
@@ -318,7 +424,7 @@
     transition: background-color 120ms, color 120ms;
   }
 
-  .map-toolbar button:hover:not(:disabled) {
+  .map-toolbar button:not([aria-pressed="true"]):hover:not(:disabled) {
     color: var(--foreground);
     background: var(--muted);
   }
@@ -344,37 +450,42 @@
   }
 
   .map-canvas {
-    height: clamp(22rem, 62svh, 38rem);
+    height: clamp(24rem, 68svh, 44rem);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--fcr-aspen);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
-    isolation: isolate;
   }
 
-  .map-canvas.no-topo {
-    background:
-      radial-gradient(circle, var(--fcr-aspen-line) 1px, transparent 1px) 0 0 / 18px 18px,
-      var(--fcr-aspen);
+  /* Full screen covers the map and its layer panel together. */
+  .map-frame:fullscreen {
+    display: block;
+    background: var(--fcr-aspen);
+  }
+
+  .map-frame:fullscreen .map-canvas {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
   }
 
   .map-message {
     position: absolute;
-    inset: var(--space-4) auto auto var(--space-4);
-    z-index: 1;
+    inset: var(--space-4) auto auto 50%;
+    z-index: 3;
     margin: 0;
     padding: var(--space-2) var(--space-3);
+    transform: translateX(-50%);
     border-radius: var(--radius-md);
     background: var(--card);
     box-shadow: var(--shadow-sm);
     font-size: var(--text-sm);
   }
 
-  /* Legend: below the map on narrow screens, floating over it on wide ones. */
+  /* Layer panel: below the map on narrow screens, floating over it on wide ones. */
   .map-legend {
     min-width: 0;
-    margin: 0;
     padding: var(--space-3) var(--space-4) var(--space-4);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -386,26 +497,32 @@
       position: absolute;
       top: var(--space-3);
       right: var(--space-3);
-      z-index: 1;
-      width: 16rem;
-      background: color-mix(in srgb, var(--card) 92%, transparent);
+      z-index: 2;
+      width: 17rem;
+      max-height: calc(100% - 4rem);
+      overflow-y: auto;
+      background: color-mix(in srgb, var(--card) 94%, transparent);
       box-shadow: var(--shadow-md);
       backdrop-filter: blur(6px);
     }
   }
 
-  fieldset {
-    min-width: 0;
-    margin: var(--space-2) 0 0;
-    padding: 0;
-    border: 0;
+  .map-frame:fullscreen .map-legend {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 2;
+    width: min(17rem, calc(100% - 5rem));
+    max-height: calc(100% - 4rem);
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
   }
 
-  fieldset:disabled {
-    opacity: 0.7;
+  details:not([open]).map-legend {
+    padding-bottom: var(--space-3);
   }
 
-  /* Collapsible so the legend can be moved out of the way on the map. */
+  /* Collapsible so the panel can be moved out of the way on the map. */
   summary {
     display: flex;
     align-items: center;
@@ -450,8 +567,76 @@
     outline-offset: 2px;
   }
 
-  details:not([open]).map-legend {
-    padding-bottom: var(--space-3);
+  .legend-body {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset:disabled {
+    opacity: 0.7;
+  }
+
+  legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--background);
+  }
+
+  .segmented label {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+
+  .segmented input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+  }
+
+  .segmented span {
+    display: block;
+    padding: var(--space-1) var(--space-2);
+    border-radius: calc(var(--radius-md) - 3px);
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .segmented label:hover span {
+    color: var(--foreground);
+  }
+
+  .segmented input:checked + span {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+
+  .segmented input:focus-visible + span {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
   }
 
   ul {
@@ -462,7 +647,7 @@
     list-style: none;
   }
 
-  label {
+  .layer {
     display: flex;
     min-width: 0;
     align-items: center;
@@ -475,15 +660,15 @@
     cursor: pointer;
   }
 
-  label:hover {
+  .layer:hover {
     background: var(--muted);
   }
 
-  fieldset:disabled label {
+  fieldset:disabled .layer {
     cursor: default;
   }
 
-  fieldset:disabled label:hover {
+  fieldset:disabled .layer:hover {
     background: none;
   }
 
@@ -492,12 +677,12 @@
     overflow-wrap: anywhere;
   }
 
-  label:has(input:not(:checked)) .name,
-  label:has(input:not(:checked)) .swatch {
+  .layer:has(input:not(:checked)) .name,
+  .layer:has(input:not(:checked)) .swatch {
     opacity: 0.55;
   }
 
-  input {
+  .layer input {
     flex: none;
     width: 1rem;
     height: 1rem;
@@ -512,7 +697,7 @@
   }
 
   .swatch.dashed {
-    border-top-style: dashed;
+    border-top-style: dotted;
   }
 
   .swatch.area {
@@ -521,54 +706,42 @@
     background: color-mix(in srgb, currentColor 18%, transparent);
   }
 
-  .swatch.tiles {
-    color: var(--fcr-ponderosa);
-    background:
-      linear-gradient(135deg, transparent 45%, var(--fcr-map-trail) 45% 60%, transparent 60%),
-      color-mix(in srgb, currentColor 18%, transparent);
+  .legend-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 0 var(--space-1) calc(1rem + var(--space-2));
   }
 
-  .basemap {
-    margin-top: var(--space-2);
-    padding-top: var(--space-2);
-    border-top: 1px solid var(--border);
-    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
-  }
-
-  .map-credits {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-2);
-    margin: var(--space-3) 0 0;
-    font-size: var(--text-xs);
-    color: var(--muted-foreground);
-  }
-
-  /* Match Leaflet's built-in controls to the site's buttons. */
-  .map-canvas :global(.leaflet-bar) {
+  /* Match MapLibre's controls to the site's buttons. */
+  .map-frame :global(.maplibregl-ctrl-group) {
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
     overflow: hidden;
   }
 
-  .map-canvas :global(.leaflet-bar a) {
+  .map-frame :global(.maplibregl-ctrl-group button) {
     width: 2.25rem;
     height: 2.25rem;
-    border-color: var(--border);
-    background: var(--card);
-    color: var(--foreground);
-    font: 600 1.25rem/2.25rem system-ui, sans-serif;
   }
 
-  .map-canvas :global(.leaflet-bar a:hover) {
-    background: var(--muted);
+  .map-frame :global(.maplibregl-ctrl-group button + button) {
+    border-top-color: var(--border);
   }
 
-  .map-canvas :global(.leaflet-control-scale-line) {
+  .map-frame :global(.maplibregl-ctrl-scale) {
     border-color: var(--fcr-charcoal-soft);
     background: color-mix(in srgb, var(--card) 85%, transparent);
     color: var(--foreground);
     font-size: 0.6875rem;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-attrib) {
+    font-size: 0.6875rem;
+  }
+
+  .map-frame :global(.maplibregl-cooperative-gesture-screen) {
+    font-family: inherit;
   }
 </style>
