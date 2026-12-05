@@ -12,8 +12,7 @@
     "directory": ".svelte-kit/cloudflare"
   },
   "r2_buckets": [
-    { "binding": "SPILLWAY_SNAPSHOTS", "bucket_name": "fcr-spillway-snapshots" },
-    { "binding": "MEMBER_MAPS", "bucket_name": "fcr-member-maps" }
+    { "binding": "SPILLWAY_SNAPSHOTS", "bucket_name": "fcr-spillway-snapshots" }
   ],
   "triggers": {
     // Reconcile the Google Sheet into UniFi Access every 10 minutes, in UTC.

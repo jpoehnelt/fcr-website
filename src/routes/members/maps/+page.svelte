@@ -13,17 +13,9 @@
 </svelte:head>
 
 <div class="member-launchpad">
-  <MemberPageHeader email={data.email} title="Ranch maps" lede="Explore the map layers available to Ranch members." />
+  <MemberPageHeader email={data.email} title="Ranch maps" lede="Aerial photos, property lines, elevation, and public land around the Ranch. Pinch, or hold Ctrl or ⌘ and scroll, to zoom." />
 
   <MemberSectionTabs active="maps">
-    {#if data.publication.state === "available"}
-      <MemberMap layers={data.publication.layers} />
-    {:else}
-      <p class="p-4 border border-border bg-card text-muted-foreground">
-        {data.publication.state === "unpublished"
-          ? "No map layers have been published for members yet."
-          : "Ranch maps are temporarily unavailable."}
-      </p>
-    {/if}
+    <MemberMap qgisLayers={data.qgisLayers} />
   </MemberSectionTabs>
 </div>
