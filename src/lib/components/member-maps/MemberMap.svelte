@@ -13,7 +13,6 @@
   import { untrack } from "svelte";
   import type { MemberMapLayer } from "$lib/server/member-map";
 
-  type MapView = "ranch" | "all";
   type Basemap = "topo" | "imagery" | "none";
   type Bounds = [[number, number], [number, number]];
   type Position = number[];
@@ -25,10 +24,10 @@
   let map = $state.raw<MapLibreMap>();
   let ready = $state(false);
   let failed = $state<string>();
-  let basemap = $state<Basemap>("topo");
+  let basemap = $state<Basemap>("imagery");
+  let showParcels = $state(true);
   let hidden = $state<string[]>(["osm-roads", "osm-water"]);
   let qgisHidden = $state<number[]>([]);
-  let activeView = $state<MapView>("ranch");
 
   const ranchId = "ranch-common-land";
   // Basemaps cached for the Ranch area by the site's public WMTS
@@ -38,6 +37,7 @@
   const wmts = "https://ogc.fallscreekranch.org/wmts";
   const topoTiles = `${wmts}/ranch-topo-v1/webmercator/{z}/{x}/{y}.png`;
   const aerialTiles = `${wmts}/county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg`;
+  const parcelTiles = `${wmts}/county-parcel-outlines-v1/webmercator-overlay/{z}/{x}/{y}.png`;
   const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
   // The county common-property parcel, used to frame the map when no
   // published geometry is available.
@@ -61,9 +61,8 @@
     openstreetmap: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     "county-gis": '<a href="https://gis.lpcgov.org/">La Plata County GIS</a>',
     aerial: '<a href="https://gis.lpcgov.org/">La Plata County 2025 aerial</a>',
+    parcels: '<a href="https://gis.lpcgov.org/">La Plata County parcels</a>',
   };
-
-  const hasRanch = $derived(layers.some(({ id }) => id === ranchId));
 
   function colorToken(id: string, index: number) {
     return colorByLayer.get(id) ?? fallbackColors[index % fallbackColors.length];
@@ -99,21 +98,11 @@
     return Number.isFinite(minX) ? [[minX, minY], [maxX, maxY]] : undefined;
   }
 
-  function padded([[w, s], [e, n]]: Bounds, ratio: number): Bounds {
-    const dx = (e - w) * ratio, dy = (n - s) * ratio;
-    return [[w - dx, s - dy], [e + dx, n + dy]];
-  }
-
-  // Streams and roads can run for miles, so the wider view is a margin around
-  // the Ranch rather than the extent of every feature.
-  function viewBounds(next: MapView): LngLatBoundsLike {
+  // The map opens on the Ranch. Streams and roads can run for miles, so other
+  // layers frame the view only when the Ranch boundary is missing.
+  function ranchBounds(): LngLatBoundsLike {
     const ranch = layers.find(({ id }) => id === ranchId);
-    const base = (ranch && extent([ranch])) ?? extent(layers) ?? ranchFallback;
-    if (next === "ranch") return base;
-    // Stay inside the cached topo so the edges of the view are never blank.
-    const [[w, south], [e, north]] = padded(base, 1.25);
-    const [minX, minY, maxX, maxY] = topoExtent;
-    return [[Math.max(w, minX), Math.max(south, minY)], [Math.min(e, maxX), Math.min(north, maxY)]];
+    return (ranch && extent([ranch])) ?? extent(layers) ?? ranchFallback;
   }
 
   const visibility = (visible: boolean) => (visible ? "visible" : "none");
@@ -122,7 +111,14 @@
   const notPoints: ExpressionSpecification = ["!", ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]]];
   const points: ExpressionSpecification = ["in", ["geometry-type"], ["literal", ["Point", "MultiPoint"]]];
 
-  function buildStyle(styles: CSSStyleDeclaration, origin: string) {
+  // Topo has nothing finer than zoom 16; the aerial and parcels go further.
+  const maxZoomFor = (choice: Basemap) => (choice === "topo" ? 17 : 19);
+  const parcelPaint = (choice: Basemap) => ({
+    "raster-brightness-min": choice === "imagery" ? 1 : 0,
+    "raster-opacity": choice === "imagery" ? 0.75 : 0.55,
+  });
+
+  function buildStyle(styles: CSSStyleDeclaration, origin: string, initialBasemap: Basemap) {
     const token = (name: string) => styles.getPropertyValue(name).trim();
     const halo = token("--fcr-snow");
     // Both basemaps are 256 px tiles at 96 dpi. On high-density screens, draw
@@ -148,11 +144,26 @@
         maxzoom: 20,
         attribution: credits.aerial,
       },
+      parcels: {
+        type: "raster",
+        tiles: [parcelTiles],
+        tileSize: basemapTile,
+        bounds: topoExtent,
+        maxzoom: 19,
+        attribution: credits.parcels,
+      },
     };
     const style: LayerSpecification[] = [
       { id: "background", type: "background", paint: { "background-color": token("--fcr-aspen") } },
-      { id: "topo", type: "raster", source: "topo" },
-      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: "none" } },
+      { id: "topo", type: "raster", source: "topo", layout: { visibility: visibility(initialBasemap === "topo") } },
+      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: visibility(initialBasemap === "imagery") } },
+      // County parcel lines are black; over the aerial they are drawn white.
+      {
+        id: "parcels",
+        type: "raster",
+        source: "parcels",
+        paint: parcelPaint(initialBasemap),
+      },
     ];
 
     // QGIS layers, drawn in the approved order, tiled by the Worker.
@@ -220,13 +231,13 @@
       maplibre.setWorkerUrl(workerUrl);
       const created = new maplibre.Map({
         container,
-        style: untrack(() => buildStyle(getComputedStyle(container), location.origin)),
-        bounds: untrack(() => viewBounds(activeView)),
+        style: untrack(() => buildStyle(getComputedStyle(container), location.origin, basemap)),
+        bounds: untrack(ranchBounds),
         fitBoundsOptions: { padding: 40, maxZoom: 17 },
         // The cached basemaps cover the Ranch and its surroundings; the county
         // aerial starts at zoom 11.
         minZoom: 11,
-        maxZoom: 19,
+        maxZoom: untrack(() => maxZoomFor(basemap)),
         maxBounds: [[topoExtent[0], topoExtent[1]], [topoExtent[2], topoExtent[3]]],
         maxPitch: 0,
         // Page scrolling stays normal; zoom needs Ctrl/⌘ + scroll or two fingers.
@@ -276,6 +287,13 @@
     const instance = map;
     instance.setLayoutProperty("topo", "visibility", visibility(basemap === "topo"));
     instance.setLayoutProperty("imagery", "visibility", visibility(basemap === "imagery"));
+    instance.setLayoutProperty("parcels", "visibility", visibility(showParcels));
+    const parcels = parcelPaint(basemap);
+    instance.setPaintProperty("parcels", "raster-brightness-min", parcels["raster-brightness-min"]);
+    instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
+    instance.setMaxZoom(maxZoomFor(basemap));
+    // The zoom buttons refresh only on a move, so nudge one in place.
+    instance.jumpTo({ zoom: instance.getZoom() });
     qgisLayers.forEach((_name, index) => {
       instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
     });
@@ -304,11 +322,6 @@
     qgisHidden = visible ? qgisHidden.filter((value) => value !== index) : [...qgisHidden, index];
   }
 
-  function showView(next: MapView) {
-    activeView = next;
-    map?.fitBounds(viewBounds(next), { padding: 40, maxZoom: 17 });
-  }
-
   // QGIS legends are rendered at 192 DPI; show them at their 96 DPI size.
   function halveLegend(event: Event) {
     const image = event.currentTarget as HTMLImageElement;
@@ -317,17 +330,6 @@
 </script>
 
 <div class="member-map">
-  {#if hasRanch}
-    <div class="map-toolbar" role="group" aria-label="Map view">
-      <button type="button" aria-pressed={activeView === "ranch"} disabled={!ready} onclick={() => showView("ranch")}>
-        Ranch
-      </button>
-      <button type="button" aria-pressed={activeView === "all"} disabled={!ready} onclick={() => showView("all")}>
-        Surrounding area
-      </button>
-    </div>
-  {/if}
-
   <div class="map-frame" bind:this={frame}>
     {#if failed}
       <p class="map-message" role="alert">{failed}</p>
@@ -345,7 +347,7 @@
         <fieldset class="basemaps" disabled={!ready}>
           <legend>Basemap</legend>
           <div class="segmented">
-            {#each [["topo", "Topo"], ["imagery", "Satellite"], ["none", "None"]] as [value, label] (value)}
+            {#each [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]] as [value, label] (value)}
               <label>
                 <input type="radio" name="basemap" {value} bind:group={basemap} />
                 <span>{label}</span>
@@ -376,6 +378,13 @@
                 </label>
               </li>
             {/each}
+            <li>
+              <label class="layer">
+                <input type="checkbox" bind:checked={showParcels} />
+                <span class="swatch parcel" aria-hidden="true"></span>
+                <span class="name">Parcel lines</span>
+              </label>
+            </li>
             {#each qgisLayers as name, index (index)}
               <li>
                 <label class="layer">
@@ -407,45 +416,6 @@
 <style>
   .member-map {
     container-type: inline-size;
-  }
-
-  /* View switch: a compact segmented control above the map. */
-  .map-toolbar {
-    display: inline-flex;
-    margin-bottom: var(--space-3);
-    padding: 3px;
-    gap: 3px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--card);
-  }
-
-  .map-toolbar button {
-    padding: var(--space-1) var(--space-3);
-    border-radius: calc(var(--radius-md) - 3px);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--muted-foreground);
-    transition: background-color 120ms, color 120ms;
-  }
-
-  .map-toolbar button:not([aria-pressed="true"]):hover:not(:disabled) {
-    color: var(--foreground);
-    background: var(--muted);
-  }
-
-  .map-toolbar button[aria-pressed="true"] {
-    color: var(--primary-foreground);
-    background: var(--primary);
-  }
-
-  .map-toolbar button:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
-
-  .map-toolbar button:disabled {
-    opacity: 0.6;
   }
 
   .map-frame {
@@ -709,6 +679,14 @@
     height: 0.875rem;
     border: 2px solid currentColor;
     background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  /* Thin lot lines: a hairline grid like the county's parcel map. */
+  .swatch.parcel {
+    height: 0.875rem;
+    border: 1px solid var(--fcr-charcoal-soft);
+    background:
+      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 45% 0 / 1px 100% no-repeat;
   }
 
   .legend-image {

@@ -138,8 +138,9 @@ it. Keep the route authenticated, `private, no-store`, and `noindex`.
 `/members/maps/` uses MapLibre GL JS (`src/lib/components/member-maps/`). It
 draws approved GeoJSON from the private `MEMBER_MAPS` R2 bucket
 (`src/lib/server/member-map.ts`) over basemaps from the public WMTS at
-`ogc.fallscreekranch.org`: USGS Topo (`ranch-topo-v1`, zoom 10–16) and the
-2025 county aerial for Satellite (`county-aerial-2025-v1`, zoom 11–20). When
+`ogc.fallscreekranch.org`: the 2025 county aerial by default
+(`county-aerial-2025-v1`, zoom 11–20) with county parcel lines
+(`county-parcel-outlines-v1`), or USGS Topo (`ranch-topo-v1`, zoom 10–16). When
 configured, it also draws layers rendered by QGIS Server from a Mergin Maps
 project (`src/lib/server/qgis.ts`).
 
