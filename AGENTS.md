@@ -32,6 +32,7 @@ static/
 automation/                 # Content, privacy, and integration checks
 .storybook/                 # Component catalog configuration
 terraform/                  # Google Workspace groups
+infra/qgis-server/          # QGIS Server, Mergin Maps sync, and tunnel
 ```
 
 ## Commands
@@ -132,6 +133,20 @@ code.
 `src/lib/resident-directory.ts`: only residents and tenants appear, and email
 or phone values leave the server only when the corresponding share flag allows
 it. Keep the route authenticated, `private, no-store`, and `noindex`.
+
+## Member maps and QGIS Server
+
+`/members/maps/` draws approved GeoJSON from the private `MEMBER_MAPS` R2
+bucket (`src/lib/server/member-map.ts`) and, when configured, a layer rendered
+by QGIS Server from a Mergin Maps project (`src/lib/server/qgis.ts`).
+
+- The browser requests `/members/maps/tiles/{z}/{x}/{y}.png`; the Worker
+  rechecks `locals.user` and sends one fixed WMS `GetMap` with the layers in
+  `QGIS_SERVER_LAYERS`. Never pass client-supplied WMS parameters upstream.
+- QGIS Server is private behind a Cloudflare Tunnel and Access. The Worker
+  authenticates with an Access service token; never expose its address or
+  credentials to client code, and never forward QGIS error bodies.
+- Deployment files and setup steps live in `infra/qgis-server/`.
 
 ## Gate dashboard and UniFi Access
 

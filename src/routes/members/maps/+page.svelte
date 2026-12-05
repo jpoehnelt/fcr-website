@@ -16,8 +16,11 @@
   <MemberPageHeader email={data.email} title="Ranch maps" lede="Explore the map layers available to Ranch members." />
 
   <MemberSectionTabs active="maps">
-    {#if data.publication.state === "available"}
-      <MemberMap layers={data.publication.layers} />
+    {#if data.publication.state === "available" || data.qgisTiles}
+      <MemberMap
+        layers={data.publication.state === "available" ? data.publication.layers : []}
+        qgisTiles={data.qgisTiles}
+      />
     {:else}
       <p class="p-4 border border-border bg-card text-muted-foreground">
         {data.publication.state === "unpublished"

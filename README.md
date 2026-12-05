@@ -84,6 +84,11 @@ county common-property outline and surrounding OpenStreetMap layers over a
 toggleable USGS Topo basemap. Keep bucket public access disabled. The page
 shows an empty state if the bucket has no release.
 
+It can also show a layer rendered by QGIS Server from a Mergin Maps project,
+styled as in QGIS desktop. The Worker proxies tiles for signed-in members; QGIS
+Server stays private behind a Cloudflare Tunnel and Access. See
+[`infra/qgis-server/README.md`](infra/qgis-server/README.md) for setup.
+
 Export just the approved layer geometries from QGIS as WGS 84 GeoJSON. Upload
 `member-map.json` with this structure, using the selected layer name and the
 contents of its exported FeatureCollection.

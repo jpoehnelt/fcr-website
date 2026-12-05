@@ -1,0 +1,38 @@
+# QGIS Server for the member Maps page.
+#
+# Mergin Maps project  ->  mergin-sync  ->  ./data  ->  qgis-server  ->  cloudflared
+#
+# QGIS Server publishes no ports. The only way in is the Cloudflare Tunnel,
+# which Cloudflare Access protects with a service token held by the Worker.
+# See README.md in this directory.
+
+services:
+  mergin-sync:
+    build: ./mergin-sync
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/io/data
+
+  qgis-server:
+    image: qgis/qgis-server:ltr
+    restart: unless-stopped
+    depends_on: [mergin-sync]
+    environment:
+      QGIS_SERVER_LOG_LEVEL: "1"
+      QGIS_SERVER_MAX_THREADS: "2"
+      # The Worker requests WMS GetMap only, so skip loading print layouts.
+      QGIS_SERVER_DISABLE_GETPRINT: "true"
+      QGIS_SERVER_FORCE_READONLY_LAYERS: "true"
+      # Reload the project when Mergin Maps sync replaces it.
+      QGIS_SERVER_PROJECT_CACHE_STRATEGY: periodic
+    volumes:
+      - ./data:/io/data:ro
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    depends_on: [qgis-server]
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Set TUNNEL_TOKEN in .env}

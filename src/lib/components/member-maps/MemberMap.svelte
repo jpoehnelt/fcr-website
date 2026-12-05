@@ -6,16 +6,18 @@
 
   type MapView = "ranch" | "all";
 
-  let { layers }: { layers: MemberMapLayer[] } = $props();
+  let { layers, qgisTiles = false }: { layers: MemberMapLayer[]; qgisTiles?: boolean } = $props();
   let target = $state<HTMLDivElement>();
   let view = $state<{
     map: LeafletMap;
     fit: (target: MapView) => void;
     topo: TileLayer;
+    qgis?: TileLayer;
     overlays: Map<string, FeatureGroup>;
   }>();
   let hidden = $state<string[]>(["osm-roads", "osm-water"]);
   let showTopo = $state(true);
+  let showQgis = $state(true);
   let failed = $state(false);
   let activeView = $state<MapView>("ranch");
   const fallbackColors = ["--fcr-creek-deep", "--fcr-cliff-deep", "--fcr-ponderosa", "--fcr-charcoal-soft"];
@@ -27,6 +29,9 @@
     ["osm-water", "--fcr-creek"],
   ]);
   const ranchId = "ranch-common-land";
+  // The county common-property parcel, used to frame the map when no
+  // published geometry is available.
+  const ranchFallback: [[number, number], [number, number]] = [[37.3679, -107.8722], [37.4013, -107.8498]];
   const topoSource = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer";
   const hasOsm = $derived(layers.some(({ source }) => source === "openstreetmap"));
   const hasCounty = $derived(layers.some(({ source }) => source === "county-gis"));
@@ -62,6 +67,7 @@
   $effect(() => {
     const container = target;
     const sourceLayers = layers;
+    const withQgis = qgisTiles;
     if (!container) return;
 
     let disposed = false;
@@ -87,6 +93,12 @@
         noWrap: true,
         referrerPolicy: "no-referrer",
       });
+      // Rendered by QGIS Server and proxied by the Worker for signed-in members.
+      const qgis = withQgis
+        ? leaflet.tileLayer("/members/maps/tiles/{z}/{x}/{y}.png", {
+          minZoom: 10, maxNativeZoom: 19, maxZoom: 20, noWrap: true,
+        })
+        : undefined;
       leaflet.control.scale({ imperial: true, metric: false, position: "bottomright" }).addTo(activeMap);
       const overlays = new Map<string, FeatureGroup>();
       const bounds = leaflet.latLngBounds([]);
@@ -161,11 +173,12 @@
       // Streams and roads can run for miles, so the wider view is a margin
       // around the Ranch rather than the extent of every feature.
       const fit = (target: MapView) => {
-        const area = ranchBounds ? (target === "ranch" ? ranchBounds : ranchBounds.pad(1.25)) : bounds;
+        const frame = ranchBounds ?? (bounds.isValid() ? bounds : leaflet.latLngBounds(ranchFallback));
+        const area = target === "ranch" ? frame : frame.pad(1.25);
         activeMap.fitBounds(area, { padding: [32, 32], maxZoom: 17, animate: false });
       };
       fit(untrack(() => activeView));
-      view = { map: activeMap, fit, overlays, topo };
+      view = { map: activeMap, fit, overlays, topo, qgis };
     }).catch(() => {
       if (disposed) return;
       map?.remove();
@@ -185,6 +198,8 @@
     if (!view) return;
     if (showTopo) view.topo.addTo(view.map);
     else view.topo.remove();
+    if (view.qgis && showQgis) view.qgis.addTo(view.map);
+    else view.qgis?.remove();
     for (const [id, overlay] of view.overlays) {
       if (hidden.includes(id)) overlay.remove();
       else overlay.addTo(view.map);
@@ -249,6 +264,13 @@
           </li>
         {/each}
       </ul>
+      {#if qgisTiles}
+        <label class="qgis">
+          <input type="checkbox" bind:checked={showQgis} />
+          <span class="swatch area tiles" aria-hidden="true"></span>
+          <span class="name">Ranch map (QGIS)</span>
+        </label>
+      {/if}
       <label class="basemap">
         <input type="checkbox" bind:checked={showTopo} />
         <span class="name">Topographic basemap</span>
@@ -497,6 +519,13 @@
     height: 0.875rem;
     border: 2px solid currentColor;
     background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  .swatch.tiles {
+    color: var(--fcr-ponderosa);
+    background:
+      linear-gradient(135deg, transparent 45%, var(--fcr-map-trail) 45% 60%, transparent 60%),
+      color-mix(in srgb, currentColor 18%, transparent);
   }
 
   .basemap {
