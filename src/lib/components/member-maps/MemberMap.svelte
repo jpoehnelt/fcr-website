@@ -5,6 +5,7 @@
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
   import type { LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
   import { untrack } from "svelte";
+  import { findDemLayer, type DemLayer } from "./wmts";
 
   type Basemap = "imagery" | "topo" | "none";
   type OverlayId = "public-lands" | "contours" | "parcels";
@@ -28,6 +29,9 @@
   let zoom = $state(0);
   let basemap = $state<Basemap>("imagery");
   let qgisHidden = $state<number[]>([]);
+  // Set once the WMTS publishes an elevation layer; until then there is no 3D.
+  let dem = $state.raw<DemLayer>();
+  let view3d = $state(false);
 
   // Every layer comes from the Ranch's public WMTS, which caches USGS and
   // La Plata County data for the Ranch area:
@@ -39,6 +43,9 @@
   const ranch: [[number, number], [number, number]] = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
   const county = (name: string) => `<a href="https://gis.lpcgov.org/">La Plata County ${name}</a>`;
   const basemaps: [Basemap, string][] = [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]];
+  const views: [boolean, string][] = [[false, "2D"], [true, "3D"]];
+  // Hills read best a little taller than life at the Ranch's scale.
+  const terrain = { source: "dem", exaggeration: 1.5 };
 
   // Drawn bottom to top; listed in the panel top to bottom.
   let overlays = $state<Overlay[]>([
@@ -99,7 +106,15 @@
       layers.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
     });
 
-    return { version: 8 as const, sources, layers };
+    // Only visible once the map is tilted for 3D.
+    const sky = {
+      "sky-color": "#9fc1d6",
+      "horizon-color": "#e6ece9",
+      "fog-color": "#e6ece9",
+      "sky-horizon-blend": 0.6,
+      "atmosphere-blend": 0.4,
+    };
+    return { version: 8 as const, sources, layers, sky };
   }
 
   $effect(() => {
@@ -128,7 +143,7 @@
         attributionControl: false,
       });
       instance = created;
-      created.addControl(new maplibre.NavigationControl({ visualizePitch: false }), "top-left");
+      created.addControl(new maplibre.NavigationControl({ visualizePitch: true }), "top-left");
       created.addControl(new maplibre.GeolocateControl({
         positionOptions: { enableHighAccuracy: true },
         trackUserLocation: true,
@@ -151,6 +166,7 @@
         zoom = created.getZoom();
         map = created;
         ready = true;
+        void addTerrain(created, () => disposed);
       });
     }).catch(() => {
       if (disposed) return;
@@ -166,6 +182,30 @@
     };
   });
 
+  // Offers 3D once the WMTS lists an elevation layer. A missing or failed
+  // capabilities document leaves the map in 2D.
+  async function addTerrain(instance: MapLibreMap, disposed: () => boolean) {
+    let found: DemLayer | undefined;
+    try {
+      const response = await fetch(`${wmts}/1.0.0/WMTSCapabilities.xml`);
+      found = response.ok ? findDemLayer(await response.text(), wmts) : undefined;
+    } catch {
+      return;
+    }
+    if (!found || disposed()) return;
+    const { id: _id, ...source } = found;
+    instance.addSource("dem", { type: "raster-dem", encoding: "terrarium", ...source, attribution: county("elevation") });
+    // Shaded relief sits under the overlays and gives Topo and None depth.
+    instance.addLayer({
+      id: "hillshade",
+      type: "hillshade",
+      source: "dem",
+      layout: { visibility: "none" },
+      paint: { "hillshade-exaggeration": 0.35 },
+    }, overlays[0].id);
+    dem = found;
+  }
+
   // Keep the map in step with the basemap choice and layer toggles.
   $effect(() => {
     if (!map || !ready) return;
@@ -178,6 +218,29 @@
     instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
     qgisLayers.forEach((_name, index) => {
       instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
+    });
+    if (dem) {
+      instance.setLayoutProperty("hillshade", "visibility", visibility(basemap === "none" || (view3d && basemap === "topo")));
+    }
+  });
+
+  // Tilt into 3D over the terrain, and back to a flat, north-up map.
+  $effect(() => {
+    if (!map || !ready || !dem) return;
+    const instance = map;
+    const on = view3d;
+    untrack(() => {
+      if (on) {
+        instance.setMaxPitch(75);
+        instance.setTerrain(terrain);
+        instance.easeTo({ pitch: 60, duration: 900 });
+      } else {
+        instance.setTerrain(null);
+        instance.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+        instance.once("moveend", () => {
+          if (!view3d) instance.setMaxPitch(0);
+        });
+      }
     });
   });
 
@@ -225,6 +288,23 @@
             {/each}
           </div>
         </fieldset>
+
+        {#if dem}
+          <fieldset class="basemaps" disabled={!ready}>
+            <legend>View</legend>
+            <div class="segmented">
+              {#each views as [value, label] (label)}
+                <label>
+                  <input type="radio" name="view" {value} bind:group={view3d} />
+                  <span>{label}</span>
+                </label>
+              {/each}
+            </div>
+            {#if view3d}
+              <p class="tip">Right-drag, or drag with two fingers, to tilt and turn.</p>
+            {/if}
+          </fieldset>
+        {/if}
 
         <fieldset disabled={!ready}>
           <legend>Layers</legend>
@@ -542,6 +622,12 @@
   .swatch.public-lands {
     border: 1px solid rgb(113 168 0);
     background: rgb(113 168 0 / 0.4);
+  }
+
+  .tip {
+    margin-top: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
   }
 
   .hint {

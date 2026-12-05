@@ -83,6 +83,12 @@ at `ogc.fallscreekranch.org`, which caches USGS and La Plata County data for
 the Ranch area. The map opens on the 2025 county aerial with parcel lines; USGS
 Topo, 5 ft contours, and public lands are also available.
 
+3D terrain turns on by itself when the WMTS advertises an elevation layer named
+like `ranch-dem-v1`; the highest `-dem-vN` wins. It must serve Terrarium-encoded
+PNG tiles (elevation in metres = R × 256 + G + B / 256 − 32768) of 256 or 512
+pixels on a Web Mercator tile matrix set with two-digit TileMatrix ids. Until
+then the map has no 2D/3D control.
+
 It can also show layers rendered by QGIS Server from a member export of a
 Mergin Maps project, styled as in QGIS desktop. The Worker proxies tiles and
 legends for signed-in members; QGIS Server stays private behind a Cloudflare

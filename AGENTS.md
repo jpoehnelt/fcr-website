@@ -149,6 +149,10 @@ by QGIS Server from a Mergin Maps project (`src/lib/server/qgis.ts`).
 - QGIS Server is private behind a Cloudflare Tunnel and Access. The Worker
   authenticates with an Access service token; never expose its address or
   credentials to client code, and never forward QGIS error bodies.
+- 3D terrain comes from the WMTS capabilities: `wmts.ts` (`findDemLayer`)
+  picks the newest `*-dem-vN` layer, which must be Terrarium-encoded PNG on a
+  Web Mercator matrix set from the same host. Without one the 2D/3D control
+  stays hidden. Tests: `automation/wmts.test.ts`.
 - QGIS Server, Mergin Maps, and the public WMTS are deployed from the
   `jpoehnelt/k8s` repository (`argocd/manifests/gis` and `gis-public`).
 
