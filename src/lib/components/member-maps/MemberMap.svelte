@@ -24,6 +24,8 @@
     // Layer in the county vector tiles.
     vector: string;
     credit: string;
+    // One line under the name in the layer panel.
+    detail: string;
     // Zoom from which the layer is drawn.
     minzoom: number;
     visible: boolean;
@@ -57,8 +59,13 @@
   const minZoom = 11;
   const county = (name: string) => `<a href="https://gis.lpcgov.org/">La Plata County ${name}</a>`;
   const usgs3dep = '<a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a>';
-  const basemaps: [Basemap, string][] = [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]];
-  const views: [boolean, string][] = [[false, "2D"], [true, "3D"]];
+  // A tile over the Ranch's common property previews each basemap.
+  const preview = "15/6566/12710";
+  const basemaps: { value: Basemap; label: string; image: string }[] = [
+    { value: "imagery", label: "Aerial", image: `${wmts}/county-aerial-2025-v1/webmercator-aerial/${preview}.jpeg` },
+    { value: "topo", label: "Topo", image: `${wmts}/ranch-topo-v1/webmercator/${preview}.png` },
+    { value: "none", label: "Plain", image: `${wmts}/county-parcel-outlines-v1/webmercator-overlay/${preview}.png` },
+  ];
   // Hills read best a little taller than life at the Ranch's scale.
   const terrain = { source: "dem", exaggeration: 1.5 };
   const landGreen = "rgb(113, 168, 0)";
@@ -66,9 +73,9 @@
 
   // Drawn bottom to top; listed in the panel top to bottom.
   let overlays = $state<Overlay[]>([
-    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), minzoom: 0, visible: false },
-    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), minzoom: 15.5, visible: false },
-    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), minzoom: 0, visible: true },
+    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), detail: "Select an area for its name", minzoom: 0, visible: false },
+    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), detail: "Heavier line every 25 ft", minzoom: 15.5, visible: false },
+    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), detail: "La Plata County parcels", minzoom: 0, visible: true },
   ]);
 
   // MapLibre layers drawn from the county vector tiles, per overlay.
@@ -309,7 +316,7 @@
       ...(set.bounds ? { bounds: set.bounds } : {}),
       attribution: usgs3dep,
     });
-    // Shaded relief sits under the overlays and gives Topo and None depth.
+    // Shaded relief sits under the overlays and gives Topo and Plain depth.
     instance.addLayer({
       id: "hillshade",
       type: "hillshade",
@@ -401,73 +408,83 @@
     <details class="map-legend" open>
       <summary>Map layers</summary>
       <div class="legend-body">
-        <fieldset class="basemaps" disabled={!ready}>
+        <fieldset disabled={!ready}>
           <legend>Basemap</legend>
-          <div class="segmented">
-            {#each basemaps as [value, label] (value)}
-              <label>
-                <input type="radio" name="basemap" {value} bind:group={basemap} />
-                <span>{label}</span>
+          <div class="basemaps">
+            {#each basemaps as option (option.value)}
+              <label class="basemap {option.value}">
+                <input type="radio" name="basemap" value={option.value} bind:group={basemap} />
+                <img src={option.image} alt="" width="256" height="256" />
+                <span>{option.label}</span>
               </label>
             {/each}
           </div>
         </fieldset>
 
         {#if dem}
-          <fieldset class="basemaps" disabled={!ready}>
-            <legend>View</legend>
-            <div class="segmented">
-              {#each views as [value, label] (label)}
-                <label>
-                  <input type="radio" name="view" {value} bind:group={view3d} />
-                  <span>{label}</span>
-                </label>
-              {/each}
-            </div>
-            {#if view3d}
-              <p class="tip">Right-drag, or drag with two fingers, to tilt and turn.</p>
-            {/if}
+          <fieldset disabled={!ready}>
+            <label class="row">
+              <span class="icon terrain" aria-hidden="true"></span>
+              <span class="text">
+                <span class="name">3D terrain</span>
+                <span class="detail">
+                  {view3d ? "Right-drag, or drag with two fingers, to tilt and turn" : "USGS 1 m elevation"}
+                </span>
+              </span>
+              <input class="switch" type="checkbox" role="switch" bind:checked={view3d} />
+            </label>
           </fieldset>
         {/if}
 
         <fieldset disabled={!ready}>
-          <legend>Layers</legend>
+          <legend>Overlays</legend>
           <ul>
             {#each overlays.toReversed() as overlay (overlay.id)}
+              {@const hidden = overlay.visible && ready && zoom < overlay.minzoom}
               <li>
-                <label class="layer">
-                  <input type="checkbox" bind:checked={overlay.visible} />
-                  <span class="swatch {overlay.id}" aria-hidden="true"></span>
-                  <span class="name">{overlay.title}</span>
-                  {#if overlay.visible && ready && zoom < overlay.minzoom}
-                    <span class="hint">Zoom in to see</span>
-                  {/if}
+                <label class="row">
+                  <span class="icon swatch {overlay.id}" aria-hidden="true"></span>
+                  <span class="text">
+                    <span class="name">{overlay.title}</span>
+                    <span class="detail" class:hint={hidden}>{hidden ? "Zoom in to see" : overlay.detail}</span>
+                  </span>
+                  <input class="switch" type="checkbox" role="switch" bind:checked={overlay.visible} />
                 </label>
-              </li>
-            {/each}
-            {#each qgisLayers as name, index (index)}
-              <li>
-                <label class="layer">
-                  <input
-                    type="checkbox"
-                    checked={!qgisHidden.includes(index)}
-                    onchange={(event) => toggleQgis(index, event.currentTarget.checked)}
-                  />
-                  <span class="name">{name}</span>
-                </label>
-                {#if !qgisHidden.includes(index)}
-                  <img
-                    class="legend-image"
-                    src={`/members/maps/legend/${index}.png`}
-                    alt={`Legend for ${name}`}
-                    loading="lazy"
-                    onload={halveLegend}
-                  />
-                {/if}
               </li>
             {/each}
           </ul>
         </fieldset>
+
+        {#if qgisLayers.length}
+          <fieldset disabled={!ready}>
+            <legend>Ranch layers</legend>
+            <ul>
+              {#each qgisLayers as name, index (index)}
+                <li>
+                  <label class="row">
+                    <span class="text"><span class="name">{name}</span></span>
+                    <input
+                      class="switch"
+                      type="checkbox"
+                      role="switch"
+                      checked={!qgisHidden.includes(index)}
+                      onchange={(event) => toggleQgis(index, event.currentTarget.checked)}
+                    />
+                  </label>
+                  {#if !qgisHidden.includes(index)}
+                    <img
+                      class="legend-image"
+                      src={`/members/maps/legend/${index}.png`}
+                      alt={`Legend for ${name}`}
+                      loading="lazy"
+                      onload={halveLegend}
+                    />
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          </fieldset>
+        {/if}
       </div>
     </details>
   </div>
@@ -604,7 +621,7 @@
 
   .legend-body {
     display: grid;
-    gap: var(--space-3);
+    gap: var(--space-4);
     margin-top: var(--space-3);
   }
 
@@ -627,146 +644,222 @@
     color: var(--muted-foreground);
   }
 
-  .segmented {
+  /* Basemaps: a picture of each, over the Ranch's common property. */
+  .basemaps {
     display: grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    padding: 3px;
-    gap: 3px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--background);
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
   }
 
-  .segmented label {
+  .basemap {
     position: relative;
-    display: block;
+    display: grid;
+    gap: var(--space-1);
     cursor: pointer;
-  }
-
-  .segmented input {
-    position: absolute;
-    opacity: 0;
-    inset: 0;
-    cursor: pointer;
-  }
-
-  .segmented span {
-    display: block;
-    padding: var(--space-1) var(--space-2);
-    border-radius: calc(var(--radius-md) - 3px);
     text-align: center;
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--muted-foreground);
   }
 
-  .segmented label:hover span {
+  .basemap input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .basemap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    outline: 1px solid var(--border);
+    background: var(--fcr-aspen);
+    transition: outline-color 120ms;
+  }
+
+  /* Plain shows only the overlays, over the map's background colour. */
+  .basemap.none img {
+    opacity: 0.6;
+  }
+
+  .basemap:hover {
     color: var(--foreground);
   }
 
-  .segmented input:checked + span {
-    background: var(--primary);
-    color: var(--primary-foreground);
+  .basemap:hover img {
+    outline-color: var(--muted-foreground);
   }
 
-  .segmented input:focus-visible + span {
-    outline: 2px solid var(--ring);
+  .basemap:has(input:checked) {
+    color: var(--foreground);
+  }
+
+  .basemap:has(input:checked) img {
+    outline: 2px solid var(--primary);
     outline-offset: 1px;
+  }
+
+  .basemap:has(input:focus-visible) img {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  fieldset:disabled .basemap {
+    cursor: default;
   }
 
   ul {
     display: grid;
-    gap: 1px;
+    gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .layer {
+  /* Overlay rows: what it looks like, what it is, and a switch. */
+  .row {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     margin-inline: calc(-1 * var(--space-2));
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-sm);
-    font-size: var(--text-sm);
-    line-height: 1.3;
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
     cursor: pointer;
   }
 
-  .layer:hover {
+  .row:hover {
     background: var(--muted);
   }
 
-  fieldset:disabled .layer {
+  fieldset:disabled .row {
     cursor: default;
   }
 
-  fieldset:disabled .layer:hover {
+  fieldset:disabled .row:hover {
     background: none;
   }
 
-  .name {
+  .text {
+    display: grid;
     min-width: 0;
+    flex: 1;
+    line-height: 1.25;
+  }
+
+  .name {
     overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 
-  .layer:has(input:not(:checked)) .name,
-  .layer:has(input:not(:checked)) .swatch {
-    opacity: 0.55;
+  .detail {
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
   }
 
-  .layer input {
+  .detail.hint {
+    color: var(--fcr-cliff-deep);
+    font-weight: 600;
+  }
+
+  .row:has(.switch:not(:checked)) .icon {
+    opacity: 0.45;
+  }
+
+  .switch {
+    appearance: none;
+    position: relative;
     flex: none;
-    width: 1rem;
-    height: 1rem;
-    accent-color: var(--primary);
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--border);
+    cursor: inherit;
+    transition: background-color 150ms;
   }
 
-  /* Swatches echo how the county draws each layer. */
-  .swatch {
-    width: 1.375rem;
-    height: 0.875rem;
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.25rem - 4px);
+    height: calc(1.25rem - 4px);
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    transition: transform 150ms;
+  }
+
+  .switch:checked {
+    background: var(--primary);
+  }
+
+  .switch:checked::after {
+    transform: translateX(1rem);
+  }
+
+  .switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::after {
+      transition: none;
+    }
+  }
+
+  /* Icons echo how each layer is drawn. */
+  .icon {
+    width: 2rem;
+    height: 1.5rem;
     flex: none;
-    border-radius: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--fcr-aspen);
+    outline: 1px solid var(--border);
+    transition: opacity 120ms;
   }
 
   .swatch.parcels {
-    border: 1px solid var(--fcr-charcoal-soft);
-    background: linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 45% 0 / 1px 100% no-repeat;
+    background:
+      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 40% 0 / 1.5px 100% no-repeat,
+      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 0 55% / 100% 1.5px no-repeat,
+      var(--fcr-aspen);
   }
 
   .swatch.contours {
     background:
-      linear-gradient(#ffaa00, #ffaa00) 0 25% / 100% 1.5px no-repeat,
-      linear-gradient(#ffaa00, #ffaa00) 0 75% / 100% 1.5px no-repeat;
+      radial-gradient(ellipse 70% 60% at 50% 110%, transparent 55%, #ffaa00 56% 62%, transparent 63%),
+      radial-gradient(ellipse 110% 95% at 50% 110%, transparent 63%, #ffaa00 64% 68%, transparent 69%),
+      var(--fcr-aspen);
   }
 
   .swatch.public-lands {
-    border: 1px solid rgb(113 168 0);
-    background: rgb(113 168 0 / 0.4);
+    background: rgb(113 168 0 / 0.35);
+    outline: 1.5px solid rgb(113 168 0);
+    outline-offset: -1.5px;
   }
 
-  .tip {
-    margin-top: var(--space-2);
-    font-size: var(--text-xs);
-    color: var(--muted-foreground);
-  }
-
-  .hint {
-    margin-left: auto;
-    font-size: var(--text-xs);
-    color: var(--muted-foreground);
-    white-space: nowrap;
+  .icon.terrain {
+    background:
+      linear-gradient(160deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 0 0 / 60% 100% no-repeat,
+      linear-gradient(200deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 100% 0 / 60% 100% no-repeat,
+      linear-gradient(#cfe0e8, var(--fcr-aspen));
   }
 
   .legend-image {
     display: block;
     max-width: 100%;
     height: auto;
-    margin: 0 0 var(--space-1) calc(1rem + var(--space-2));
+    margin: 0 0 var(--space-1);
   }
 
   /* Match MapLibre's controls to the site's buttons. */
