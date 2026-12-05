@@ -1,271 +1,908 @@
 <script lang="ts">
-  import type { GeoJSON, Map as LeafletMap, PathOptions, TileLayer } from "leaflet";
-  import "leaflet/dist/leaflet.css";
-  import { Button } from "$lib/components/ui/button/index.js";
-  import type { MemberMapLayer } from "$lib/server/member-map";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  // MapLibre resolves its worker relative to its own module, which a bundle
+  // breaks; give it the URL of the emitted worker file instead.
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+  import type {
+    ExpressionSpecification,
+    LayerSpecification,
+    Map as MapLibreMap,
+    MapLayerMouseEvent,
+    SourceSpecification,
+  } from "maplibre-gl";
+  import { untrack } from "svelte";
+  import { loadTileJson, ogc, terrainTileJson, vectorTileJson, type TileSet } from "./tilejson";
 
-  let { layers }: { layers: MemberMapLayer[] } = $props();
+  type MapLibre = typeof import("maplibre-gl");
+  type Basemap = "imagery" | "topo" | "none";
+  type OverlayId = "public-lands" | "contours" | "parcels";
+  type Overlay = {
+    id: OverlayId;
+    title: string;
+    // WMTS layer, drawn until the vector tiles take over.
+    layer: string;
+    // Layer in the county vector tiles.
+    vector: string;
+    credit: string;
+    // One line under the name in the layer panel.
+    detail: string;
+    // Zoom from which the layer is drawn.
+    minzoom: number;
+    visible: boolean;
+  };
+
+  let { qgisLayers = [] }: { qgisLayers?: string[] } = $props();
+
+  let frame = $state<HTMLDivElement>();
   let target = $state<HTMLDivElement>();
-  let view = $state<{
-    map: LeafletMap;
-    fit: (bounds?: GeoJSON) => void;
-    topo: TileLayer;
-    overlays: Map<string, GeoJSON>;
-  }>();
-  let hidden = $state<string[]>(["osm-roads", "osm-water"]);
-  let showTopo = $state(true);
-  let failed = $state(false);
-  const fallbackColors = ["--fcr-creek-deep", "--fcr-cliff-deep", "--fcr-ponderosa", "--fcr-charcoal-soft"];
-  const colorByLayer = new Map([
-    ["ranch-common-land", "--fcr-ponderosa"],
-    ["osm-nearby-paths", "--fcr-map-trail"],
-    ["osm-restricted-paths", "--fcr-charcoal-soft"],
-    ["osm-roads", "--fcr-cliff-deep"],
-    ["osm-water", "--fcr-creek"],
-  ]);
-  const topoSource = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer";
-  const hasOsm = $derived(layers.some(({ source }) => source === "openstreetmap"));
-  const hasCounty = $derived(layers.some(({ source }) => source === "county-gis"));
-  const ranchOutline = $derived(view?.overlays.get("ranch-common-land"));
+  let map = $state.raw<MapLibreMap>();
+  let ready = $state(false);
+  let failed = $state<string>();
+  let zoom = $state(0);
+  let basemap = $state<Basemap>("imagery");
+  let qgisHidden = $state<number[]>([]);
+  // Set once the terrain TileJSON loads; until then there is no 3D.
+  let dem = $state.raw<TileSet>();
+  let vectors = $state(false);
+  let view3d = $state(false);
 
-  function colorToken(id: string, index: number) {
-    return colorByLayer.get(id) ?? fallbackColors[index % fallbackColors.length];
+  // Every layer comes from the Ranch's public OGC server, which caches USGS
+  // and La Plata County data within 5 km of the Ranch:
+  // https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml
+  // WMTS TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
+  const wmts = `${ogc}/wmts`;
+  const extent: [number, number, number, number] = [-107.92858747, 37.32282105, -107.79337998, 37.4463172];
+  // The USGS Topo extract is a little smaller than the county buffer.
+  const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
+  // The Ranch's common property, where the map opens.
+  const ranch: [[number, number], [number, number]] = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
+  const minZoom = 11;
+  const county = (name: string) => `<a href="https://gis.lpcgov.org/">La Plata County ${name}</a>`;
+  const usgs3dep = '<a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a>';
+  // A tile over the Ranch's common property previews each basemap.
+  const preview = "15/6566/12710";
+  const basemaps: { value: Basemap; label: string; image: string }[] = [
+    { value: "imagery", label: "Aerial", image: `${wmts}/county-aerial-2025-v1/webmercator-aerial/${preview}.jpeg` },
+    { value: "topo", label: "Topo", image: `${wmts}/ranch-topo-v1/webmercator/${preview}.png` },
+    { value: "none", label: "Plain", image: `${wmts}/county-parcel-outlines-v1/webmercator-overlay/${preview}.png` },
+  ];
+  // Hills read best a little taller than life at the Ranch's scale.
+  const terrain = { source: "dem", exaggeration: 1.5 };
+  const landGreen = "rgb(113, 168, 0)";
+  const contourOrange = "#ffaa00";
+
+  // Drawn bottom to top; listed in the panel top to bottom.
+  let overlays = $state<Overlay[]>([
+    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), detail: "Select an area for its name", minzoom: 0, visible: false },
+    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), detail: "Heavier line every 25 ft", minzoom: 15.5, visible: false },
+    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), detail: "La Plata County parcels", minzoom: 0, visible: true },
+  ]);
+
+  // MapLibre layers drawn from the county vector tiles, per overlay.
+  const vectorIds: Record<OverlayId, string[]> = {
+    "public-lands": ["public-lands-fill", "public-lands-line"],
+    contours: ["contours-line"],
+    parcels: ["parcels-line"],
+  };
+
+  const visibility = (visible: boolean) => (visible ? "visible" : "none");
+  // Topo has nothing finer than zoom 16; the aerial and overlays go further.
+  const maxZoomFor = (choice: Basemap) => (choice === "topo" ? 17 : 19);
+  // County parcel lines are black; over the aerial they are drawn white.
+  const parcelPaint = (choice: Basemap) => ({
+    "raster-brightness-min": choice === "imagery" ? 1 : 0,
+    "raster-opacity": choice === "imagery" ? 0.75 : 0.55,
+  });
+  const titleCase = (text: string) => text.toLowerCase().replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+  const parcelColor =(choice: Basemap) => (choice === "imagery" ? "rgba(255, 255, 255, 0.85)" : "rgba(38, 38, 38, 0.7)");
+
+  function buildStyle(styles: CSSStyleDeclaration, origin: string, initial: Basemap) {
+    // WMTS tiles are 256 px at 96 dpi. On high-density screens, draw each at
+    // half size so the next zoom level fills the pixels: lines, labels, and
+    // photo detail stay sharp instead of being stretched twice over.
+    const tileSize = devicePixelRatio >= 1.5 ? 128 : 256;
+    const raster = (path: string, minzoom: number, maxzoom: number, attribution: string, bounds = extent): SourceSpecification =>
+      ({ type: "raster", tiles: [`${wmts}/${path}`], tileSize, bounds, minzoom, maxzoom, attribution });
+
+    const sources: Record<string, SourceSpecification> = {
+      topo: raster("ranch-topo-v1/webmercator/{z}/{x}/{y}.png", 10, 16,
+        '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>', topoExtent),
+      imagery: raster("county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg", 11, 20, county("2025 aerial")),
+    };
+    const layers: LayerSpecification[] = [
+      { id: "background", type: "background", paint: { "background-color": styles.getPropertyValue("--fcr-aspen").trim() } },
+      { id: "topo", type: "raster", source: "topo", layout: { visibility: visibility(initial === "topo") } },
+      { id: "imagery", type: "raster", source: "imagery", layout: { visibility: visibility(initial === "imagery") } },
+    ];
+    for (const overlay of overlays) {
+      sources[overlay.id] = raster(`${overlay.layer}/webmercator-overlay/{z}/{x}/{y}.png`, Math.floor(overlay.minzoom), 19, overlay.credit);
+      layers.push({
+        id: overlay.id,
+        type: "raster",
+        source: overlay.id,
+        layout: { visibility: visibility(overlay.visible) },
+        ...(overlay.id === "parcels" ? { paint: parcelPaint(initial) } : {}),
+        // The county's public-land fill is opaque enough to hide the aerial.
+        ...(overlay.id === "public-lands" ? { paint: { "raster-opacity": 0.6 } } : {}),
+      });
+    }
+
+    // QGIS layers, drawn in the approved order, tiled by the Worker.
+    qgisLayers.forEach((_name, index) => {
+      sources[`qgis-${index}`] = {
+        type: "raster",
+        tiles: [`${origin}/members/maps/tiles/${index}/{z}/{x}/{y}.png`],
+        tileSize: 256,
+        minzoom: 10,
+        maxzoom: 19,
+      };
+      layers.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
+    });
+
+    // Only visible once the map is tilted for 3D.
+    const sky = {
+      "sky-color": "#9fc1d6",
+      "horizon-color": "#e6ece9",
+      "fog-color": "#e6ece9",
+      "sky-horizon-blend": 0.6,
+      "atmosphere-blend": 0.4,
+    };
+    return { version: 8 as const, sources, layers, sky };
   }
 
   $effect(() => {
     const container = target;
-    const sourceLayers = layers;
     if (!container) return;
-
     let disposed = false;
-    let map: LeafletMap | undefined;
-    failed = false;
+    let instance: MapLibreMap | undefined;
+    failed = undefined;
 
-    void import("leaflet").then((leaflet) => {
+    void import("maplibre-gl").then((maplibre) => {
       if (disposed) return;
-      const styles = getComputedStyle(container);
-      const activeMap = leaflet.map(container, {
+      maplibre.setWorkerUrl(workerUrl);
+      const created = new maplibre.Map({
+        container,
+        style: untrack(() => buildStyle(getComputedStyle(container), location.origin, basemap)),
+        bounds: ranch,
+        fitBoundsOptions: { padding: 40, maxZoom: 17 },
+        // The cached layers cover the Ranch and 5 km around it; the county
+        // aerial starts at zoom 11.
+        minZoom,
+        maxZoom: untrack(() => maxZoomFor(basemap)),
+        maxBounds: [[extent[0], extent[1]], [extent[2], extent[3]]],
+        maxPitch: 0,
+        // Page scrolling stays normal; zoom needs Ctrl/⌘ + scroll or two fingers.
+        cooperativeGestures: true,
         attributionControl: false,
-        maxZoom: 20,
-        scrollWheelZoom: false,
-        zoomAnimation: false,
-        fadeAnimation: false,
-        markerZoomAnimation: false,
       });
-      map = activeMap;
-      const topo = leaflet.tileLayer(`${topoSource}/tile/{z}/{y}/{x}`, {
-        maxNativeZoom: 16,
-        maxZoom: 20,
-        noWrap: true,
-        opacity: 0.78,
-        referrerPolicy: "no-referrer",
+      instance = created;
+      created.addControl(new maplibre.NavigationControl({ visualizePitch: true }), "top-left");
+      created.addControl(new maplibre.GeolocateControl({
+        positionOptions: { enableHighAccuracy: true },
+        trackUserLocation: true,
+      }), "top-left");
+      if (frame) created.addControl(new maplibre.FullscreenControl({ container: frame }), "top-left");
+      // Credits stay written out on wide maps and fold behind ⓘ on narrow ones.
+      const compact = container.clientWidth < 640;
+      created.addControl(new maplibre.AttributionControl({ compact }), "bottom-right");
+      created.addControl(new maplibre.ScaleControl({ unit: "imperial", maxWidth: 120 }), "bottom-left");
+      created.on("zoomend", () => (zoom = created.getZoom()));
+      created.on("load", () => {
+        if (disposed) return;
+        // Folded credits start closed instead of covering the scale bar
+        // until the first drag.
+        if (compact) {
+          const credits = container.querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+          credits?.classList.remove("maplibregl-compact-show");
+          credits?.removeAttribute("open");
+        }
+        zoom = created.getZoom();
+        map = created;
+        ready = true;
+        void addVectors(maplibre, created, () => disposed);
+        void addTerrain(created, () => disposed);
       });
-      leaflet.control.scale({ imperial: true, metric: false }).addTo(activeMap);
-      const overlays = new Map<string, GeoJSON>();
-      const bounds = leaflet.latLngBounds([]);
-
-      for (const [index, layer] of sourceLayers.entries()) {
-        const color = styles.getPropertyValue(colorToken(layer.id, index)).trim();
-        const outline = layer.id === "ranch-common-land";
-        const style: PathOptions = { color, weight: outline ? 1.6 : 3, fillOpacity: outline ? 0 : 0.17 };
-        if (layer.id === "osm-restricted-paths") style.dashArray = "5 5";
-        const overlay = leaflet.geoJSON(layer.data, {
-          style,
-          pointToLayer: (_feature, location) => leaflet.circleMarker(location, {
-            ...style, radius: 6, fillOpacity: 0.82,
-          }),
-        });
-        overlays.set(layer.id, overlay);
-        bounds.extend(overlay.getBounds());
-      }
-
-      const fit = (overlay?: GeoJSON) => activeMap.fitBounds(overlay?.getBounds() ?? bounds, {
-        padding: [24, 24], maxZoom: 17, animate: false,
-      });
-      fit();
-      view = { map: activeMap, fit, overlays, topo };
     }).catch(() => {
       if (disposed) return;
-      map?.remove();
-      map = undefined;
-      view = undefined;
-      failed = true;
+      instance?.remove();
+      failed = "Your browser could not display the interactive map. Try another browser, or refresh to try again.";
     });
 
     return () => {
       disposed = true;
-      map?.remove();
-      view = undefined;
+      instance?.remove();
+      map = undefined;
+      ready = false;
+      dem = undefined;
+      vectors = false;
     };
   });
 
+  // County vector tiles keep the county's full detail at every zoom, so lines
+  // stay crisp and drape cleanly over 3D terrain. The WMTS overlays still draw
+  // below the zoom where each vector layer starts, and everywhere if the
+  // vector tiles are unavailable.
+  async function addVectors(maplibre: MapLibre, instance: MapLibreMap, disposed: () => boolean) {
+    const set = await loadTileJson(vectorTileJson);
+    if (!set || disposed()) return;
+    if (!overlays.every((overlay) => set.layers[overlay.vector])) return;
+    instance.addSource("county", {
+      type: "vector",
+      tiles: set.tiles,
+      minzoom: set.minzoom,
+      maxzoom: set.maxzoom,
+      ...(set.bounds ? { bounds: set.bounds } : {}),
+      attribution: county("GIS"),
+    });
+
+    // True for contours on a multiple of `feet`.
+    const every = (feet: number): ExpressionSpecification => ["==", ["%", ["round", ["get", "elevation_ft"]], feet], 0];
+    const specs: Record<OverlayId, (minzoom: number, visible: boolean) => LayerSpecification[]> = {
+      "public-lands": (minzoom, visible) => [
+        { id: "public-lands-fill", type: "fill", source: "county", "source-layer": "public_lands", minzoom, layout: { visibility: visibility(visible) }, paint: { "fill-color": landGreen, "fill-opacity": 0.28 } },
+        { id: "public-lands-line", type: "line", source: "county", "source-layer": "public_lands", minzoom, layout: { visibility: visibility(visible) }, paint: { "line-color": landGreen, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 18, 2.5] } },
+      ],
+      contours: (minzoom, visible) => [
+        {
+          id: "contours-line",
+          type: "line",
+          source: "county",
+          "source-layer": "contours_5ft",
+          minzoom,
+          layout: { visibility: visibility(visible), "line-join": "round" },
+          paint: {
+            "line-color": contourOrange,
+            // 5 ft lines are a solid wall on the Ranch's slopes when zoomed
+            // out: show every 50 ft first, then every 25 ft, then all.
+            "line-opacity": [
+              "interpolate", ["linear"], ["zoom"],
+              15, ["case", every(50), 0.9, 0],
+              16, ["case", every(50), 0.9, every(25), 0.8, 0],
+              17, ["case", every(25), 0.9, 0],
+              17.5, ["case", every(25), 0.9, 0.6],
+            ],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 15, ["case", every(25), 1.2, 0.5], 19, ["case", every(25), 2, 1]],
+          },
+        },
+      ],
+      parcels: (minzoom, visible) => [
+        {
+          id: "parcels-line",
+          type: "line",
+          source: "county",
+          "source-layer": "parcel_outlines",
+          minzoom,
+          layout: { visibility: visibility(visible), "line-join": "round" },
+          paint: { "line-color": parcelColor(basemap), "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.75, 19, 2] },
+        },
+      ],
+    };
+
+    overlays.forEach((overlay, index) => {
+      const minzoom = set.layers[overlay.vector].minzoom;
+      // Draw each vector layer just above its WMTS counterpart.
+      const before = overlays[index + 1]?.id ?? (qgisLayers.length ? "qgis-0" : undefined);
+      for (const spec of specs[overlay.id](minzoom, overlay.visible)) instance.addLayer(spec, before);
+      instance.setLayerZoomRange(overlay.id, 0, minzoom);
+      overlay.minzoom = Math.min(overlay.minzoom, minzoom);
+    });
+
+    // Name of the public land, on click. The county stores names in capitals
+    // and the land type as an agency code, so only the name is shown.
+    instance.on("click", "public-lands-fill", (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      const content = document.createElement("strong");
+      content.className = "land-popup";
+      content.textContent = titleCase(String(feature.properties.name || "Public land"));
+      new maplibre.Popup({ closeButton: false, maxWidth: "16rem" }).setLngLat(event.lngLat).setDOMContent(content).addTo(instance);
+    });
+    instance.on("mouseenter", "public-lands-fill", () => (instance.getCanvas().style.cursor = "pointer"));
+    instance.on("mouseleave", "public-lands-fill", () => (instance.getCanvas().style.cursor = ""));
+    vectors = true;
+  }
+
+  // USGS 3DEP 1 m bare-earth terrain. If it is unavailable the map stays 2D.
+  async function addTerrain(instance: MapLibreMap, disposed: () => boolean) {
+    const set = await loadTileJson(terrainTileJson);
+    if (!set || disposed()) return;
+    instance.addSource("dem", {
+      type: "raster-dem",
+      encoding: "terrarium",
+      tileSize: 256,
+      tiles: set.tiles,
+      minzoom: set.minzoom,
+      maxzoom: set.maxzoom,
+      ...(set.bounds ? { bounds: set.bounds } : {}),
+      attribution: usgs3dep,
+    });
+    // Shaded relief sits under the overlays and gives Topo and Plain depth.
+    instance.addLayer({
+      id: "hillshade",
+      type: "hillshade",
+      source: "dem",
+      layout: { visibility: "none" },
+      paint: { "hillshade-exaggeration": 0.35 },
+    }, overlays[0].id);
+    dem = set;
+  }
+
+  // Keep the map in step with the basemap choice and layer toggles.
   $effect(() => {
-    if (!view) return;
-    if (showTopo) view.topo.addTo(view.map);
-    else view.topo.remove();
-    for (const [id, overlay] of view.overlays) {
-      if (hidden.includes(id)) overlay.remove();
-      else overlay.addTo(view.map);
+    if (!map || !ready) return;
+    const instance = map;
+    instance.setLayoutProperty("topo", "visibility", visibility(basemap === "topo"));
+    instance.setLayoutProperty("imagery", "visibility", visibility(basemap === "imagery"));
+    for (const overlay of overlays) {
+      instance.setLayoutProperty(overlay.id, "visibility", visibility(overlay.visible));
+      if (vectors) {
+        for (const id of vectorIds[overlay.id]) instance.setLayoutProperty(id, "visibility", visibility(overlay.visible));
+      }
+    }
+    const parcels = parcelPaint(basemap);
+    instance.setPaintProperty("parcels", "raster-brightness-min", parcels["raster-brightness-min"]);
+    instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
+    if (vectors) instance.setPaintProperty("parcels-line", "line-color", parcelColor(basemap));
+    qgisLayers.forEach((_name, index) => {
+      instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
+    });
+    if (dem) {
+      instance.setLayoutProperty("hillshade", "visibility", visibility(basemap === "none" || (view3d && basemap === "topo")));
     }
   });
 
-  function toggleLayer(id: string, visible: boolean) {
-    hidden = visible ? hidden.filter((value) => value !== id) : [...hidden, id];
+  // Tilt into 3D over the terrain, and back to a flat, north-up map.
+  $effect(() => {
+    if (!map || !ready || !dem) return;
+    const instance = map;
+    const on = view3d;
+    const terrainMin = dem.minzoom;
+    untrack(() => {
+      if (on) {
+        instance.setMaxPitch(75);
+        // Elevation starts at its own minimum zoom; any further out is flat.
+        instance.setMinZoom(Math.max(minZoom, terrainMin));
+        instance.setTerrain(terrain);
+        instance.easeTo({ pitch: 60, duration: 900 });
+      } else {
+        instance.setTerrain(null);
+        instance.setMinZoom(minZoom);
+        instance.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+        instance.once("moveend", () => {
+          if (!view3d) instance.setMaxPitch(0);
+        });
+      }
+    });
+  });
+
+  $effect(() => {
+    if (!map || !ready) return;
+    map.setMaxZoom(maxZoomFor(basemap));
+    // The zoom buttons refresh only on a move, so nudge one in place.
+    untrack(() => map?.jumpTo({ zoom: map.getZoom() }));
+  });
+
+  function toggleQgis(index: number, visible: boolean) {
+    qgisHidden = visible ? qgisHidden.filter((value) => value !== index) : [...qgisHidden, index];
+  }
+
+  // QGIS legends are rendered at 192 DPI; show them at their 96 DPI size.
+  function halveLegend(event: Event) {
+    const image = event.currentTarget as HTMLImageElement;
+    image.style.width = `${image.naturalWidth / 2}px`;
   }
 </script>
 
-<div class="map-layout">
-  <div class="map-grid">
-    <div class="map-content">
-      {#if failed}
-        <p role="alert">The map could not load. Refresh the page to try again.</p>
-      {:else}
-        <div class="map-canvas" bind:this={target} role="region" aria-label="Interactive Ranch map"></div>
-        <noscript>Enable JavaScript to use the interactive map.</noscript>
-        {#if !view}
-          <p class="loading" role="status">Loading map…</p>
-        {/if}
+<div class="member-map">
+  <div class="map-frame" bind:this={frame}>
+    {#if failed}
+      <p class="map-message" role="alert">{failed}</p>
+    {:else}
+      <div class="map-canvas" bind:this={target} role="region" aria-label="Interactive Ranch map"></div>
+      <noscript><p class="map-message">Enable JavaScript to use the interactive map.</p></noscript>
+      {#if !ready}
+        <p class="map-message" role="status">Loading map…</p>
       {/if}
-    </div>
+    {/if}
 
-    <div class="map-tools">
-      <fieldset disabled={!view}>
-        <legend>Layers</legend>
-        <label>
-          <input type="checkbox" bind:checked={showTopo} />
-          <span>USGS topo</span>
-        </label>
-        {#each layers as layer, index (layer.id)}
-          <label>
-            <input
-              type="checkbox"
-              checked={!hidden.includes(layer.id)}
-              onchange={(event) => toggleLayer(layer.id, event.currentTarget.checked)}
-            />
-            <span
-              class="swatch"
-              class:dashed={layer.id === "osm-restricted-paths"}
-              style:color={`var(${colorToken(layer.id, index)})`}
-              aria-hidden="true"
-            ></span>
-            <span>{layer.title}</span>
-          </label>
-        {/each}
-      </fieldset>
-      <div class="view-buttons">
-        <Button variant="outline" onclick={() => view?.fit()} disabled={!view}>Whole area</Button>
-        {#if ranchOutline}
-          <Button variant="outline" onclick={() => view?.fit(ranchOutline)}>Ranch view</Button>
+    <details class="map-legend" open>
+      <summary>Map layers</summary>
+      <div class="legend-body">
+        <fieldset disabled={!ready}>
+          <legend>Basemap</legend>
+          <div class="basemaps">
+            {#each basemaps as option (option.value)}
+              <label class="basemap {option.value}">
+                <input type="radio" name="basemap" value={option.value} bind:group={basemap} />
+                <img src={option.image} alt="" width="256" height="256" />
+                <span>{option.label}</span>
+              </label>
+            {/each}
+          </div>
+        </fieldset>
+
+        {#if dem}
+          <fieldset disabled={!ready}>
+            <label class="row">
+              <span class="icon terrain" aria-hidden="true"></span>
+              <span class="text">
+                <span class="name">3D terrain</span>
+                <span class="detail">
+                  {view3d ? "Right-drag, or drag with two fingers, to tilt and turn" : "USGS 1 m elevation"}
+                </span>
+              </span>
+              <input class="switch" type="checkbox" role="switch" bind:checked={view3d} />
+            </label>
+          </fieldset>
+        {/if}
+
+        <fieldset disabled={!ready}>
+          <legend>Overlays</legend>
+          <ul>
+            {#each overlays.toReversed() as overlay (overlay.id)}
+              {@const hidden = overlay.visible && ready && zoom < overlay.minzoom}
+              <li>
+                <label class="row">
+                  <span class="icon swatch {overlay.id}" aria-hidden="true"></span>
+                  <span class="text">
+                    <span class="name">{overlay.title}</span>
+                    <span class="detail" class:hint={hidden}>{hidden ? "Zoom in to see" : overlay.detail}</span>
+                  </span>
+                  <input class="switch" type="checkbox" role="switch" bind:checked={overlay.visible} />
+                </label>
+              </li>
+            {/each}
+          </ul>
+        </fieldset>
+
+        {#if qgisLayers.length}
+          <fieldset disabled={!ready}>
+            <legend>Ranch layers</legend>
+            <ul>
+              {#each qgisLayers as name, index (index)}
+                <li>
+                  <label class="row">
+                    <span class="text"><span class="name">{name}</span></span>
+                    <input
+                      class="switch"
+                      type="checkbox"
+                      role="switch"
+                      checked={!qgisHidden.includes(index)}
+                      onchange={(event) => toggleQgis(index, event.currentTarget.checked)}
+                    />
+                  </label>
+                  {#if !qgisHidden.includes(index)}
+                    <img
+                      class="legend-image"
+                      src={`/members/maps/legend/${index}.png`}
+                      alt={`Legend for ${name}`}
+                      loading="lazy"
+                      onload={halveLegend}
+                    />
+                  {/if}
+                </li>
+              {/each}
+            </ul>
+          </fieldset>
         {/if}
       </div>
-    </div>
+    </details>
   </div>
-  <p class="map-credits">
-    <a href={topoSource}>USGS The National Map</a>
-    {#if hasOsm}
-      <span aria-hidden="true">·</span>
-      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors, ODbL</a>
-    {/if}
-    {#if hasCounty}
-      <span aria-hidden="true">·</span>
-      <a href="https://gis.lpcgov.org/arcgis/rest/services/Operational_Layers/Parcels_Search_and_Select/MapServer/0">La Plata County GIS</a>
-    {/if}
-  </p>
 </div>
 
 <style>
-  .map-layout {
+  .member-map {
     container-type: inline-size;
   }
 
-  .map-grid {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  @container (min-width: 43rem) {
-    .map-grid {
-      grid-template-columns: minmax(0, 1fr) 14rem;
-    }
-  }
-
-  .map-content {
+  .map-frame {
     position: relative;
-    min-width: 0;
+    display: grid;
+    gap: var(--space-3);
   }
 
   .map-canvas {
-    height: clamp(20rem, 60svh, 34rem);
+    height: clamp(24rem, 68svh, 44rem);
     border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     background: var(--fcr-aspen);
-    isolation: isolate;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
   }
 
-  .loading {
+  /* Full screen covers the map and its layer panel together. */
+  .map-frame:fullscreen {
+    display: block;
+    background: var(--fcr-aspen);
+  }
+
+  .map-frame:fullscreen .map-canvas {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .map-message {
     position: absolute;
-    inset: var(--space-4) auto auto var(--space-4);
+    inset: var(--space-4) auto auto 50%;
+    z-index: 3;
     margin: 0;
+    padding: var(--space-2) var(--space-3);
+    transform: translateX(-50%);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    font-size: var(--text-sm);
   }
 
-  .map-tools {
-    display: grid;
-    gap: var(--space-3);
-    align-content: start;
-    justify-items: start;
-  }
-
-  fieldset {
-    display: grid;
-    width: 100%;
-    gap: var(--space-2);
-    margin: 0;
-    padding: var(--space-3);
+  /* Layer panel: below the map on narrow screens, floating over it on wide ones. */
+  .map-legend {
+    min-width: 0;
+    padding: var(--space-3) var(--space-4) var(--space-4);
     border: 1px solid var(--border);
+    border-radius: var(--radius-md);
     background: var(--card);
   }
 
-  legend {
-    padding-inline: var(--space-1);
-    font-weight: 700;
+  @container (min-width: 43rem) {
+    .map-legend {
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+      z-index: 2;
+      width: 17rem;
+      max-height: calc(100% - 4rem);
+      overflow-y: auto;
+      background: color-mix(in srgb, var(--card) 94%, transparent);
+      box-shadow: var(--shadow-md);
+      backdrop-filter: blur(6px);
+    }
   }
 
-  label {
+  .map-frame:fullscreen .map-legend {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    z-index: 2;
+    width: min(17rem, calc(100% - 5rem));
+    max-height: calc(100% - 4rem);
+    overflow-y: auto;
+    box-shadow: var(--shadow-md);
+  }
+
+  details:not([open]).map-legend {
+    padding-bottom: var(--space-3);
+  }
+
+  /* Collapsible so the panel can be moved out of the way on the map. */
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    list-style: none;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 120ms;
+  }
+
+  details:not([open]) summary::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+
+  summary:hover {
+    color: var(--foreground);
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .legend-body {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-3);
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset:disabled {
+    opacity: 0.7;
+  }
+
+  legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  /* Basemaps: a picture of each, over the Ranch's common property. */
+  .basemaps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+
+  .basemap {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    cursor: pointer;
+    text-align: center;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--muted-foreground);
+  }
+
+  .basemap input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .basemap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    outline: 1px solid var(--border);
+    background: var(--fcr-aspen);
+    transition: outline-color 120ms;
+  }
+
+  /* Plain shows only the overlays, over the map's background colour. */
+  .basemap.none img {
+    opacity: 0.6;
+  }
+
+  .basemap:hover {
+    color: var(--foreground);
+  }
+
+  .basemap:hover img {
+    outline-color: var(--muted-foreground);
+  }
+
+  .basemap:has(input:checked) {
+    color: var(--foreground);
+  }
+
+  .basemap:has(input:checked) img {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+
+  .basemap:has(input:focus-visible) img {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  fieldset:disabled .basemap {
+    cursor: default;
+  }
+
+  ul {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Overlay rows: what it looks like, what it is, and a switch. */
+  .row {
     display: flex;
     min-width: 0;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    border-radius: var(--radius-md);
+    cursor: pointer;
   }
 
-  label span:last-child {
+  .row:hover {
+    background: var(--muted);
+  }
+
+  fieldset:disabled .row {
+    cursor: default;
+  }
+
+  fieldset:disabled .row:hover {
+    background: none;
+  }
+
+  .text {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.25;
+  }
+
+  .name {
     overflow-wrap: anywhere;
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 
-  input {
-    flex: none;
-    accent-color: var(--primary);
-  }
-
-  .swatch {
-    width: var(--space-4);
-    flex: none;
-    border-top: 3px solid currentColor;
-  }
-
-  .swatch.dashed {
-    border-top-style: dashed;
-  }
-
-  .view-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .map-credits {
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: var(--space-2);
-    margin: var(--space-3) 0 0;
+  .detail {
     font-size: var(--text-xs);
+    color: var(--muted-foreground);
+  }
+
+  .detail.hint {
+    color: var(--fcr-cliff-deep);
+    font-weight: 600;
+  }
+
+  .row:has(.switch:not(:checked)) .icon {
+    opacity: 0.45;
+  }
+
+  .switch {
+    appearance: none;
+    position: relative;
+    flex: none;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 999px;
+    background: var(--border);
+    cursor: inherit;
+    transition: background-color 150ms;
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.25rem - 4px);
+    height: calc(1.25rem - 4px);
+    border-radius: 50%;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+    transition: transform 150ms;
+  }
+
+  .switch:checked {
+    background: var(--primary);
+  }
+
+  .switch:checked::after {
+    transform: translateX(1rem);
+  }
+
+  .switch:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch,
+    .switch::after {
+      transition: none;
+    }
+  }
+
+  /* Icons echo how each layer is drawn. */
+  .icon {
+    width: 2rem;
+    height: 1.5rem;
+    flex: none;
+    border-radius: var(--radius-sm);
+    background: var(--fcr-aspen);
+    outline: 1px solid var(--border);
+    transition: opacity 120ms;
+  }
+
+  .swatch.parcels {
+    background:
+      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 40% 0 / 1.5px 100% no-repeat,
+      linear-gradient(var(--fcr-charcoal-soft), var(--fcr-charcoal-soft)) 0 55% / 100% 1.5px no-repeat,
+      var(--fcr-aspen);
+  }
+
+  .swatch.contours {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 110%, transparent 55%, #ffaa00 56% 62%, transparent 63%),
+      radial-gradient(ellipse 110% 95% at 50% 110%, transparent 63%, #ffaa00 64% 68%, transparent 69%),
+      var(--fcr-aspen);
+  }
+
+  .swatch.public-lands {
+    background: rgb(113 168 0 / 0.35);
+    outline: 1.5px solid rgb(113 168 0);
+    outline-offset: -1.5px;
+  }
+
+  .icon.terrain {
+    background:
+      linear-gradient(160deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 0 0 / 60% 100% no-repeat,
+      linear-gradient(200deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 100% 0 / 60% 100% no-repeat,
+      linear-gradient(#cfe0e8, var(--fcr-aspen));
+  }
+
+  .legend-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 0 var(--space-1);
+  }
+
+  /* Match MapLibre's controls to the site's buttons. */
+  .map-frame :global(.maplibregl-ctrl-group) {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group button) {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-group button + button) {
+    border-top-color: var(--border);
+  }
+
+  .map-frame :global(.maplibregl-ctrl-scale) {
+    border-color: var(--fcr-charcoal-soft);
+    background: color-mix(in srgb, var(--card) 85%, transparent);
+    color: var(--foreground);
+    font-size: 0.6875rem;
+  }
+
+  .map-frame :global(.maplibregl-ctrl-attrib) {
+    font-size: 0.6875rem;
+  }
+
+  .map-frame :global(.maplibregl-popup-content) {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-body);
+  }
+
+  .map-frame :global(.land-popup) {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .map-frame :global(.maplibregl-cooperative-gesture-screen) {
+    font-family: inherit;
   }
 </style>

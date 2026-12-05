@@ -67,3 +67,15 @@ UNIFI_PROTECT_API_KEY=""
 # cron captures 08:00 through 20:00 America/Denver (including DST), retains
 # timestamped history without automatic deletion, and updates spillway/latest.jpg.
 # Failed captures preserve the latest image and do not create archive entries.
+
+# Optional: QGIS Server layer on the member Maps page. Leave unset to hide it.
+# QGIS Server runs from the jpoehnelt/k8s repository (argocd/manifests/gis).
+# QGIS_SERVER_URL is the member export's /ogc/ URL behind a Cloudflare Tunnel;
+# plain http is accepted only for localhost.
+# QGIS_SERVER_LAYERS lists the WMS layer names to draw, comma-separated.
+# The Access service token lets the Worker through Cloudflare Access; set both
+# values or neither.
+# QGIS_SERVER_URL="https://qgis.fallscreekranch.org/ogc/fcr-maps/fcr-maps.qgz"
+# QGIS_SERVER_LAYERS="Common property,Trails"
+# QGIS_ACCESS_CLIENT_ID=""
+# QGIS_ACCESS_CLIENT_SECRET=""

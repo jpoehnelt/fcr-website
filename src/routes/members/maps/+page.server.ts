@@ -1,5 +1,5 @@
 import { redirect } from "@sveltejs/kit";
-import { readMemberMap } from "$lib/server/member-map";
+import { qgisConfig } from "$lib/server/qgis";
 import type { PageServerLoad } from "./$types";
 
 export const load: PageServerLoad = async ({ locals, platform, setHeaders }) => {
@@ -10,5 +10,10 @@ export const load: PageServerLoad = async ({ locals, platform, setHeaders }) => 
     "x-robots-tag": "noindex, nofollow",
   });
 
-  return { email: locals.user.email, publication: await readMemberMap(platform?.env.MEMBER_MAPS) };
+  return {
+    email: locals.user.email,
+    // Only the approved layer names reach the page; the QGIS Server address
+    // and credentials stay on the server.
+    qgisLayers: qgisConfig(platform?.env)?.layers ?? [],
+  };
 };
