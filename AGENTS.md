@@ -32,7 +32,6 @@ static/
 automation/                 # Content, privacy, and integration checks
 .storybook/                 # Component catalog configuration
 terraform/                  # Google Workspace groups
-infra/qgis-server/          # QGIS Server, Mergin Maps sync, and tunnel
 ```
 
 ## Commands
@@ -151,7 +150,8 @@ configured, layers rendered by QGIS Server from a Mergin Maps project
 - QGIS Server is private behind a Cloudflare Tunnel and Access. The Worker
   authenticates with an Access service token; never expose its address or
   credentials to client code, and never forward QGIS error bodies.
-- Deployment files and setup steps live in `infra/qgis-server/`.
+- QGIS Server, Mergin Maps, and the public WMTS are deployed from the
+  `jpoehnelt/k8s` repository (`argocd/manifests/gis` and `gis-public`).
 
 ## Gate dashboard and UniFi Access
 

@@ -80,14 +80,16 @@ Copy `.dev.vars.example` to `.dev.vars` to configure local authentication and ex
 
 The Maps tab in the member area reads a single published release from a
 private `fcr-member-maps` R2 bucket, bound as `MEMBER_MAPS`. It shows the
-county common-property outline and surrounding OpenStreetMap layers over a
-toggleable USGS Topo basemap. Keep bucket public access disabled. The page
+county common-property outline and surrounding OpenStreetMap layers over the
+USGS Topo cache published at `ogc.fallscreekranch.org` (WMTS layer
+`ranch-topo-v1`). Keep bucket public access disabled. The page
 shows an empty state if the bucket has no release.
 
-It can also show a layer rendered by QGIS Server from a Mergin Maps project,
-styled as in QGIS desktop. The Worker proxies tiles for signed-in members; QGIS
-Server stays private behind a Cloudflare Tunnel and Access. See
-[`infra/qgis-server/README.md`](infra/qgis-server/README.md) for setup.
+It can also show layers rendered by QGIS Server from a member export of a
+Mergin Maps project, styled as in QGIS desktop. The Worker proxies tiles and
+legends for signed-in members; QGIS Server stays private behind a Cloudflare
+Tunnel and Access. QGIS Server, Mergin Maps, and the public WMTS run in the
+`jpoehnelt/k8s` repository (`argocd/manifests/gis` and `gis-public`).
 
 Export just the approved layer geometries from QGIS as WGS 84 GeoJSON. Upload
 `member-map.json` with this structure, using the selected layer name and the

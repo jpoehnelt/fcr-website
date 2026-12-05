@@ -69,8 +69,9 @@ UNIFI_PROTECT_API_KEY=""
 # Failed captures preserve the latest image and do not create archive entries.
 
 # Optional: QGIS Server layer on the member Maps page. Leave unset to hide it.
-# See infra/qgis-server/README.md. QGIS_SERVER_URL is the project's /ogc/ URL
-# behind the Cloudflare Tunnel; plain http is accepted only for localhost.
+# QGIS Server runs from the jpoehnelt/k8s repository (argocd/manifests/gis).
+# QGIS_SERVER_URL is the member export's /ogc/ URL behind a Cloudflare Tunnel;
+# plain http is accepted only for localhost.
 # QGIS_SERVER_LAYERS lists the WMS layer names to draw, comma-separated.
 # The Access service token lets the Worker through Cloudflare Access; set both
 # values or neither.

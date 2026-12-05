@@ -178,8 +178,8 @@ async function qgisImage(config: QgisConfig, url: URL, fetcher: typeof fetch): P
   return new Response(upstream.body, {
     headers: {
       "Content-Type": "image/png",
-      // Member-only imagery: browsers may reuse it briefly, shared caches may not.
-      "Cache-Control": "private, max-age=300",
+      // Member-only imagery is never stored; MapLibre keeps loaded tiles in memory.
+      "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex, nofollow",
     },

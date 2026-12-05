@@ -80,7 +80,7 @@ test("tiles are fetched with the Access service token and returned privately", a
   });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("content-type"), "image/png");
-  assert.equal(response.headers.get("cache-control"), "private, max-age=300");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(headers.get("cf-access-client-id"), env.QGIS_ACCESS_CLIENT_ID);
   assert.equal(headers.get("cf-access-client-secret"), env.QGIS_ACCESS_CLIENT_SECRET);
   assert.equal(redirect, "manual");
@@ -122,6 +122,6 @@ test("legends are fetched privately like tiles", async () => {
     return png();
   });
   assert.equal(response.status, 200);
-  assert.equal(response.headers.get("cache-control"), "private, max-age=300");
+  assert.equal(response.headers.get("cache-control"), "private, no-store");
   assert.equal(requested?.searchParams.get("LAYERS"), "Common property");
 });
