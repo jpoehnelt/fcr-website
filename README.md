@@ -81,8 +81,8 @@ Copy `.dev.vars.example` to `.dev.vars` to configure local authentication and ex
 The Maps tab in the member area reads a single published release from a
 private `fcr-member-maps` R2 bucket, bound as `MEMBER_MAPS`. It shows the
 county common-property outline and surrounding OpenStreetMap layers over the
-USGS Topo cache published at `ogc.fallscreekranch.org` (WMTS layer
-`ranch-topo-v1`). Keep bucket public access disabled. The page
+USGS Topo or the 2025 La Plata County aerial, both cached by the public WMTS
+at `ogc.fallscreekranch.org`. Keep bucket public access disabled. The page
 shows an empty state if the bucket has no release.
 
 It can also show layers rendered by QGIS Server from a member export of a

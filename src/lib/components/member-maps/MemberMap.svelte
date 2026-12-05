@@ -31,12 +31,14 @@
   let activeView = $state<MapView>("ranch");
 
   const ranchId = "ranch-common-land";
-  // USGS Topo cached for the Ranch area by the site's public WMTS
-  // (https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml). Its
+  // Basemaps cached for the Ranch area by the site's public WMTS
+  // (https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml): USGS
+  // Topo through zoom 16 and La Plata County's 2025 aerial from zoom 11 to 20.
   // TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
-  const topoTiles = "https://ogc.fallscreekranch.org/wmts/ranch-topo-v1/webmercator/{z}/{x}/{y}.png";
+  const wmts = "https://ogc.fallscreekranch.org/wmts";
+  const topoTiles = `${wmts}/ranch-topo-v1/webmercator/{z}/{x}/{y}.png`;
+  const aerialTiles = `${wmts}/county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg`;
   const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
-  const imagerySource = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer";
   // The county common-property parcel, used to frame the map when no
   // published geometry is available.
   const ranchFallback: Bounds = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
@@ -58,6 +60,7 @@
     usgs: '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>',
     openstreetmap: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
     "county-gis": '<a href="https://gis.lpcgov.org/">La Plata County GIS</a>',
+    aerial: '<a href="https://gis.lpcgov.org/">La Plata County 2025 aerial</a>',
   };
 
   const hasRanch = $derived(layers.some(({ id }) => id === ranchId));
@@ -122,9 +125,9 @@
   function buildStyle(styles: CSSStyleDeclaration, origin: string) {
     const token = (name: string) => styles.getPropertyValue(name).trim();
     const halo = token("--fcr-snow");
-    // USGS caches 256 px tiles at 96 dpi and stops at zoom 16. On high-density
-    // screens, draw each at half size so the next zoom level fills the pixels:
-    // lines and labels stay sharp instead of being stretched twice over.
+    // Both basemaps are 256 px tiles at 96 dpi. On high-density screens, draw
+    // each at half size so the next zoom level fills the pixels: lines, labels,
+    // and photo detail stay sharp instead of being stretched twice over.
     const basemapTile = devicePixelRatio >= 1.5 ? 128 : 256;
     const sources: Record<string, SourceSpecification> = {
       topo: {
@@ -138,11 +141,12 @@
       },
       imagery: {
         type: "raster",
-        tiles: [`${imagerySource}/tile/{z}/{y}/{x}`],
+        tiles: [aerialTiles],
         tileSize: basemapTile,
         bounds: topoExtent,
-        maxzoom: 16,
-        attribution: credits.usgs,
+        minzoom: 11,
+        maxzoom: 20,
+        attribution: credits.aerial,
       },
     };
     const style: LayerSpecification[] = [
@@ -219,8 +223,9 @@
         style: untrack(() => buildStyle(getComputedStyle(container), location.origin)),
         bounds: untrack(() => viewBounds(activeView)),
         fitBoundsOptions: { padding: 40, maxZoom: 17 },
-        // The cached topo covers the Ranch and its surroundings from zoom 10.
-        minZoom: 10,
+        // The cached basemaps cover the Ranch and its surroundings; the county
+        // aerial starts at zoom 11.
+        minZoom: 11,
         maxZoom: 19,
         maxBounds: [[topoExtent[0], topoExtent[1]], [topoExtent[2], topoExtent[3]]],
         maxPitch: 0,
