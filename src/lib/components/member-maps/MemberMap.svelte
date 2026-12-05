@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { FeatureGroup, Map as LeafletMap, PathOptions, TileLayer } from "leaflet";
+  import type { FeatureGroup, LatLngBounds, Layer, Map as LeafletMap, PathOptions, TileLayer } from "leaflet";
   import "leaflet/dist/leaflet.css";
   import { untrack } from "svelte";
   import type { MemberMapLayer } from "$lib/server/member-map";
@@ -10,7 +10,7 @@
   let target = $state<HTMLDivElement>();
   let view = $state<{
     map: LeafletMap;
-    fit: (overlay?: FeatureGroup) => void;
+    fit: (target: MapView) => void;
     topo: TileLayer;
     overlays: Map<string, FeatureGroup>;
   }>();
@@ -22,8 +22,8 @@
   const colorByLayer = new Map([
     ["ranch-common-land", "--fcr-ponderosa"],
     ["osm-nearby-paths", "--fcr-map-trail"],
-    ["osm-restricted-paths", "--fcr-charcoal-soft"],
-    ["osm-roads", "--fcr-cliff-deep"],
+    ["osm-restricted-paths", "--fcr-cliff-deep"],
+    ["osm-roads", "--fcr-charcoal-soft"],
     ["osm-water", "--fcr-creek"],
   ]);
   const ranchId = "ranch-common-land";
@@ -38,6 +38,21 @@
 
   function isArea(layer: MemberMapLayer) {
     return layer.data.features.every(({ geometry }) => geometry.type.endsWith("Polygon"));
+  }
+
+  const lineWeights = new Map([
+    ["osm-nearby-paths", 3],
+    ["osm-restricted-paths", 3],
+    ["osm-roads", 2.5],
+    ["osm-water", 2],
+  ]);
+
+  function outerRings(layer: MemberMapLayer) {
+    return layer.data.features.flatMap(({ geometry }) => {
+      if (geometry.type === "Polygon") return [geometry.coordinates[0]];
+      if (geometry.type === "MultiPolygon") return geometry.coordinates.map((polygon) => polygon[0]);
+      return [];
+    });
   }
 
   function isDashed(layer: MemberMapLayer) {
@@ -70,50 +85,86 @@
         maxNativeZoom: 16,
         maxZoom: 20,
         noWrap: true,
-        opacity: 0.7,
         referrerPolicy: "no-referrer",
       });
       leaflet.control.scale({ imperial: true, metric: false, position: "bottomright" }).addTo(activeMap);
       const overlays = new Map<string, FeatureGroup>();
       const bounds = leaflet.latLngBounds([]);
+      let ranchBounds: LatLngBounds | undefined;
+
+      // Fixed stacking: mask and fills, then line casings, lines, and the
+      // Ranch boundary on top, whatever order layers are toggled in.
+      for (const [pane, zIndex] of [["fcr-fill", 350], ["fcr-casing", 410], ["fcr-line", 420], ["fcr-boundary", 430]] as const) {
+        activeMap.createPane(pane).style.zIndex = String(zIndex);
+      }
+      const casingStyle = (weight: number): PathOptions => ({
+        color: halo, weight: weight + 3, opacity: 0.9, fill: false, lineCap: "round", lineJoin: "round",
+      });
 
       for (const [index, layer] of sourceLayers.entries()) {
         const color = styles.getPropertyValue(colorToken(layer.id, index)).trim();
-        const area = isArea(layer);
-        const weight = area ? 2.5 : 3;
-        const style: PathOptions = {
-          color,
-          weight,
-          lineCap: "round",
-          lineJoin: "round",
-          fillColor: color,
-          fillOpacity: area ? 0.12 : 0,
-        };
-        if (isDashed(layer)) style.dashArray = "6 6";
-        // A light casing under each line keeps overlays legible over busy
-        // topo contours and hillshade.
-        const casing = leaflet.geoJSON(layer.data, {
-          style: { color: halo, weight: weight + 3, opacity: 0.85, fill: false, lineCap: "round", lineJoin: "round" },
-          filter: ({ geometry }) => !geometry.type.endsWith("Point"),
-          interactive: false,
-        });
-        const overlay = leaflet.geoJSON(layer.data, {
-          style,
-          interactive: false,
-          pointToLayer: (_feature, location) => leaflet.circleMarker(location, {
-            color: halo, weight: 2, fillColor: color, radius: 6, fillOpacity: 1,
-          }),
-        });
-        const group = leaflet.featureGroup([casing, overlay]);
+        const parts: Layer[] = [];
+        let extent: LatLngBounds;
+
+        if (isArea(layer)) {
+          // Fill respects holes such as private lots, but only the outer
+          // boundary gets a stroke so the holes do not read as features.
+          const outer = outerRings(layer).map((ring) => ring.map(([lng, lat]) => leaflet.latLng(lat, lng)));
+          if (layer.id === ranchId) {
+            // Soften everything outside the Ranch so its boundary leads.
+            const world = [[-90, -180], [-90, 180], [90, 180], [90, -180]].map(([lat, lng]) => leaflet.latLng(lat, lng));
+            parts.push(leaflet.polygon([world, ...outer], {
+              stroke: false, fillColor: halo, fillOpacity: 0.5, interactive: false, pane: "fcr-fill",
+            }));
+          }
+          const outline = leaflet.polyline(outer, { color, weight: 3, lineJoin: "round", interactive: false, pane: "fcr-boundary" });
+          extent = outline.getBounds();
+          parts.push(
+            leaflet.geoJSON(layer.data, {
+              style: { stroke: false, fillColor: color, fillOpacity: 0.06 }, interactive: false, pane: "fcr-fill",
+            }),
+            leaflet.polyline(outer, { ...casingStyle(3), interactive: false, pane: "fcr-boundary" }),
+            outline,
+          );
+          if (layer.id === ranchId) ranchBounds = extent;
+        } else {
+          const weight = lineWeights.get(layer.id) ?? 3;
+          const style: PathOptions = { color, weight, fill: false, lineCap: "round", lineJoin: "round" };
+          if (isDashed(layer)) style.dashArray = "1 6";
+          // A light casing keeps lines legible over topo contours and hillshade.
+          const line = leaflet.geoJSON(layer.data, {
+            style,
+            interactive: false,
+            pane: "fcr-line",
+            pointToLayer: (_feature, location) => leaflet.circleMarker(location, {
+              color: halo, weight: 2, fillColor: color, radius: 6, fillOpacity: 1, pane: "fcr-line",
+            }),
+          });
+          extent = line.getBounds();
+          parts.push(
+            leaflet.geoJSON(layer.data, {
+              style: casingStyle(weight),
+              filter: ({ geometry }) => !geometry.type.endsWith("Point"),
+              interactive: false,
+              pane: "fcr-casing",
+            }),
+            line,
+          );
+        }
+
+        const group = leaflet.featureGroup(parts);
         overlays.set(layer.id, group);
-        bounds.extend(group.getBounds());
+        // Measure drawn features, not the world-sized Ranch mask.
+        bounds.extend(extent);
       }
 
-      const fit = (overlay?: FeatureGroup) => activeMap.fitBounds(overlay?.getBounds() ?? bounds, {
-        padding: [32, 32], maxZoom: 17, animate: false,
-      });
-      const ranch = overlays.get(ranchId);
-      fit(untrack(() => activeView) === "ranch" ? ranch : undefined);
+      // Streams and roads can run for miles, so the wider view is a margin
+      // around the Ranch rather than the extent of every feature.
+      const fit = (target: MapView) => {
+        const area = ranchBounds ? (target === "ranch" ? ranchBounds : ranchBounds.pad(1.25)) : bounds;
+        activeMap.fitBounds(area, { padding: [32, 32], maxZoom: 17, animate: false });
+      };
+      fit(untrack(() => activeView));
       view = { map: activeMap, fit, overlays, topo };
     }).catch(() => {
       if (disposed) return;
@@ -138,8 +189,6 @@
       if (hidden.includes(id)) overlay.remove();
       else overlay.addTo(view.map);
     }
-    // Keep the common-property outline above the paths that cross it.
-    view.overlays.get(ranchId)?.bringToFront();
   });
 
   function toggleLayer(id: string, visible: boolean) {
@@ -148,7 +197,7 @@
 
   function showView(next: MapView) {
     activeView = next;
-    view?.fit(next === "ranch" ? view.overlays.get(ranchId) : undefined);
+    view?.fit(next);
   }
 </script>
 
@@ -175,8 +224,10 @@
       {/if}
     {/if}
 
-    <fieldset class="map-legend" disabled={!view}>
-      <legend>Layers</legend>
+    <details class="map-legend" open>
+      <summary>Layers</summary>
+      <fieldset disabled={!view}>
+      <legend class="sr-only">Map layers</legend>
       <ul>
         {#each layers as layer, index (layer.id)}
           <li>
@@ -202,7 +253,8 @@
         <input type="checkbox" bind:checked={showTopo} />
         <span class="name">Topographic basemap</span>
       </label>
-    </fieldset>
+      </fieldset>
+    </details>
   </div>
 
   <p class="map-credits">
@@ -320,14 +372,28 @@
     }
   }
 
-  .map-legend:disabled {
+  fieldset {
+    min-width: 0;
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  fieldset:disabled {
     opacity: 0.7;
   }
 
-  legend {
-    float: left;
-    width: 100%;
-    margin-bottom: var(--space-2);
+  /* Collapsible so the legend can be moved out of the way on the map. */
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2));
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    list-style: none;
     font-size: var(--text-xs);
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -335,8 +401,38 @@
     color: var(--muted-foreground);
   }
 
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: "";
+    width: 0.45rem;
+    height: 0.45rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform 120ms;
+  }
+
+  details:not([open]) summary::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+
+  summary:hover {
+    color: var(--foreground);
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  details:not([open]).map-legend {
+    padding-bottom: var(--space-3);
+  }
+
   ul {
-    clear: both;
     display: grid;
     gap: 1px;
     margin: 0;

@@ -49,7 +49,7 @@
   --fcr-charcoal-soft: #52605c; /* secondary text (AA on aspen) */
 
   /* Map overlay on the USGS topo basemap */
-  --fcr-map-trail: #174a85;
+  --fcr-map-trail: #b8431c;
 
   /* shadcn-svelte semantic tokens, mapped to the brand palette */
   --background: var(--fcr-aspen);
