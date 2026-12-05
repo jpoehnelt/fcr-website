@@ -2,10 +2,11 @@
   import BookUserIcon from "@lucide/svelte/icons/book-user";
   import CalendarCheckIcon from "@lucide/svelte/icons/calendar-check";
   import KeyRoundIcon from "@lucide/svelte/icons/key-round";
+  import MapIcon from "@lucide/svelte/icons/map";
   import MegaphoneIcon from "@lucide/svelte/icons/megaphone";
   import type { Snippet } from "svelte";
 
-  type MemberSection = "announcements" | "directory" | "gate" | "tennis";
+  type MemberSection = "announcements" | "directory" | "gate" | "maps" | "tennis";
 
   interface Props {
     active: MemberSection;
@@ -37,6 +38,13 @@
       <small>Find a Ranch neighbor</small>
     </span>
   </a>
+  <a href="/members/maps/" aria-current={active === "maps" ? "page" : undefined}>
+    <MapIcon aria-hidden="true" />
+    <span>
+      <strong>Maps</strong>
+      <small>Explore Ranch layers</small>
+    </span>
+  </a>
   <a href="/members/tennis/" aria-current={active === "tennis" ? "page" : undefined}>
     <CalendarCheckIcon aria-hidden="true" />
     <span>
@@ -53,7 +61,7 @@
 <style>
   .member-sections {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 1px;
     margin-top: var(--space-4);
     border: 1px solid var(--fcr-aspen-line);
@@ -114,7 +122,13 @@
   }
   @media (max-width: 50rem) {
     .member-sections {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .member-sections a {
+      grid-column: span 2;
+    }
+    .member-sections a:nth-last-child(-n + 2) {
+      grid-column: span 3;
     }
   }
   @media (max-width: 36rem) {

@@ -1,6 +1,7 @@
 /// <reference types="@cloudflare/workers-types" />
 /// <reference types="@sveltejs/adapter-cloudflare" />
 
+import type { MemberMapStore } from "./lib/server/member-map";
 import type { SnapshotArchiveStore } from "./lib/server/snapshot-store";
 
 declare global {
@@ -22,6 +23,7 @@ declare global {
         UNIFI_HOST?: string;
         UNIFI_PROTECT_API_KEY?: string;
         SPILLWAY_SNAPSHOTS?: SnapshotArchiveStore;
+        MEMBER_MAPS?: MemberMapStore;
         [key: string]: unknown;
       };
     }
