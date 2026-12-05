@@ -3,18 +3,28 @@
   // MapLibre resolves its worker relative to its own module, which a bundle
   // breaks; give it the URL of the emitted worker file instead.
   import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-  import type { LayerSpecification, Map as MapLibreMap, SourceSpecification } from "maplibre-gl";
+  import type {
+    ExpressionSpecification,
+    LayerSpecification,
+    Map as MapLibreMap,
+    MapLayerMouseEvent,
+    SourceSpecification,
+  } from "maplibre-gl";
   import { untrack } from "svelte";
-  import { findDemLayer, type DemLayer } from "./wmts";
+  import { loadTileJson, ogc, terrainTileJson, vectorTileJson, type TileSet } from "./tilejson";
 
+  type MapLibre = typeof import("maplibre-gl");
   type Basemap = "imagery" | "topo" | "none";
   type OverlayId = "public-lands" | "contours" | "parcels";
   type Overlay = {
     id: OverlayId;
     title: string;
+    // WMTS layer, drawn until the vector tiles take over.
     layer: string;
+    // Layer in the county vector tiles.
+    vector: string;
     credit: string;
-    // Zoom at which the county starts drawing the layer.
+    // Zoom from which the layer is drawn.
     minzoom: number;
     visible: boolean;
   };
@@ -29,30 +39,44 @@
   let zoom = $state(0);
   let basemap = $state<Basemap>("imagery");
   let qgisHidden = $state<number[]>([]);
-  // Set once the WMTS publishes an elevation layer; until then there is no 3D.
-  let dem = $state.raw<DemLayer>();
+  // Set once the terrain TileJSON loads; until then there is no 3D.
+  let dem = $state.raw<TileSet>();
+  let vectors = $state(false);
   let view3d = $state(false);
 
-  // Every layer comes from the Ranch's public WMTS, which caches USGS and
-  // La Plata County data for the Ranch area:
+  // Every layer comes from the Ranch's public OGC server, which caches USGS
+  // and La Plata County data within 5 km of the Ranch:
   // https://ogc.fallscreekranch.org/wmts/1.0.0/WMTSCapabilities.xml
-  // TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
-  const wmts = "https://ogc.fallscreekranch.org/wmts";
-  const extent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
+  // WMTS TileMatrix identifiers are two digits, so {z} matches from zoom 10 up.
+  const wmts = `${ogc}/wmts`;
+  const extent: [number, number, number, number] = [-107.92858747, 37.32282105, -107.79337998, 37.4463172];
+  // The USGS Topo extract is a little smaller than the county buffer.
+  const topoExtent: [number, number, number, number] = [-107.9159, 37.3336, -107.806035, 37.435774];
   // The Ranch's common property, where the map opens.
   const ranch: [[number, number], [number, number]] = [[-107.8722, 37.3679], [-107.8498, 37.4013]];
+  const minZoom = 11;
   const county = (name: string) => `<a href="https://gis.lpcgov.org/">La Plata County ${name}</a>`;
+  const usgs3dep = '<a href="https://www.usgs.gov/3d-elevation-program">USGS 3DEP</a>';
   const basemaps: [Basemap, string][] = [["imagery", "Aerial"], ["topo", "Topo"], ["none", "None"]];
   const views: [boolean, string][] = [[false, "2D"], [true, "3D"]];
   // Hills read best a little taller than life at the Ranch's scale.
   const terrain = { source: "dem", exaggeration: 1.5 };
+  const landGreen = "rgb(113, 168, 0)";
+  const contourOrange = "#ffaa00";
 
   // Drawn bottom to top; listed in the panel top to bottom.
   let overlays = $state<Overlay[]>([
-    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", credit: county("public lands"), minzoom: 0, visible: false },
-    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", credit: county("contours"), minzoom: 15.5, visible: false },
-    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", credit: county("parcels"), minzoom: 0, visible: true },
+    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), minzoom: 0, visible: false },
+    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), minzoom: 15.5, visible: false },
+    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), minzoom: 0, visible: true },
   ]);
+
+  // MapLibre layers drawn from the county vector tiles, per overlay.
+  const vectorIds: Record<OverlayId, string[]> = {
+    "public-lands": ["public-lands-fill", "public-lands-line"],
+    contours: ["contours-line"],
+    parcels: ["parcels-line"],
+  };
 
   const visibility = (visible: boolean) => (visible ? "visible" : "none");
   // Topo has nothing finer than zoom 16; the aerial and overlays go further.
@@ -62,18 +86,20 @@
     "raster-brightness-min": choice === "imagery" ? 1 : 0,
     "raster-opacity": choice === "imagery" ? 0.75 : 0.55,
   });
+  const titleCase = (text: string) => text.toLowerCase().replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+  const parcelColor =(choice: Basemap) => (choice === "imagery" ? "rgba(255, 255, 255, 0.85)" : "rgba(38, 38, 38, 0.7)");
 
   function buildStyle(styles: CSSStyleDeclaration, origin: string, initial: Basemap) {
     // WMTS tiles are 256 px at 96 dpi. On high-density screens, draw each at
     // half size so the next zoom level fills the pixels: lines, labels, and
     // photo detail stay sharp instead of being stretched twice over.
     const tileSize = devicePixelRatio >= 1.5 ? 128 : 256;
-    const raster = (path: string, minzoom: number, maxzoom: number, attribution: string): SourceSpecification =>
-      ({ type: "raster", tiles: [`${wmts}/${path}`], tileSize, bounds: extent, minzoom, maxzoom, attribution });
+    const raster = (path: string, minzoom: number, maxzoom: number, attribution: string, bounds = extent): SourceSpecification =>
+      ({ type: "raster", tiles: [`${wmts}/${path}`], tileSize, bounds, minzoom, maxzoom, attribution });
 
     const sources: Record<string, SourceSpecification> = {
       topo: raster("ranch-topo-v1/webmercator/{z}/{x}/{y}.png", 10, 16,
-        '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>'),
+        '<a href="https://www.usgs.gov/programs/national-geospatial-program/national-map">USGS The National Map</a>', topoExtent),
       imagery: raster("county-aerial-2025-v1/webmercator-aerial/{z}/{x}/{y}.jpeg", 11, 20, county("2025 aerial")),
     };
     const layers: LayerSpecification[] = [
@@ -132,9 +158,9 @@
         style: untrack(() => buildStyle(getComputedStyle(container), location.origin, basemap)),
         bounds: ranch,
         fitBoundsOptions: { padding: 40, maxZoom: 17 },
-        // The cached layers cover the Ranch and its surroundings; the county
+        // The cached layers cover the Ranch and 5 km around it; the county
         // aerial starts at zoom 11.
-        minZoom: 11,
+        minZoom,
         maxZoom: untrack(() => maxZoomFor(basemap)),
         maxBounds: [[extent[0], extent[1]], [extent[2], extent[3]]],
         maxPitch: 0,
@@ -166,6 +192,7 @@
         zoom = created.getZoom();
         map = created;
         ready = true;
+        void addVectors(maplibre, created, () => disposed);
         void addTerrain(created, () => disposed);
       });
     }).catch(() => {
@@ -179,22 +206,109 @@
       instance?.remove();
       map = undefined;
       ready = false;
+      dem = undefined;
+      vectors = false;
     };
   });
 
-  // Offers 3D once the WMTS lists an elevation layer. A missing or failed
-  // capabilities document leaves the map in 2D.
+  // County vector tiles keep the county's full detail at every zoom, so lines
+  // stay crisp and drape cleanly over 3D terrain. The WMTS overlays still draw
+  // below the zoom where each vector layer starts, and everywhere if the
+  // vector tiles are unavailable.
+  async function addVectors(maplibre: MapLibre, instance: MapLibreMap, disposed: () => boolean) {
+    const set = await loadTileJson(vectorTileJson);
+    if (!set || disposed()) return;
+    if (!overlays.every((overlay) => set.layers[overlay.vector])) return;
+    instance.addSource("county", {
+      type: "vector",
+      tiles: set.tiles,
+      minzoom: set.minzoom,
+      maxzoom: set.maxzoom,
+      ...(set.bounds ? { bounds: set.bounds } : {}),
+      attribution: county("GIS"),
+    });
+
+    // True for contours on a multiple of `feet`.
+    const every = (feet: number): ExpressionSpecification => ["==", ["%", ["round", ["get", "elevation_ft"]], feet], 0];
+    const specs: Record<OverlayId, (minzoom: number, visible: boolean) => LayerSpecification[]> = {
+      "public-lands": (minzoom, visible) => [
+        { id: "public-lands-fill", type: "fill", source: "county", "source-layer": "public_lands", minzoom, layout: { visibility: visibility(visible) }, paint: { "fill-color": landGreen, "fill-opacity": 0.28 } },
+        { id: "public-lands-line", type: "line", source: "county", "source-layer": "public_lands", minzoom, layout: { visibility: visibility(visible) }, paint: { "line-color": landGreen, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1, 18, 2.5] } },
+      ],
+      contours: (minzoom, visible) => [
+        {
+          id: "contours-line",
+          type: "line",
+          source: "county",
+          "source-layer": "contours_5ft",
+          minzoom,
+          layout: { visibility: visibility(visible), "line-join": "round" },
+          paint: {
+            "line-color": contourOrange,
+            // 5 ft lines are a solid wall on the Ranch's slopes when zoomed
+            // out: show every 50 ft first, then every 25 ft, then all.
+            "line-opacity": [
+              "interpolate", ["linear"], ["zoom"],
+              15, ["case", every(50), 0.9, 0],
+              16, ["case", every(50), 0.9, every(25), 0.8, 0],
+              17, ["case", every(25), 0.9, 0],
+              17.5, ["case", every(25), 0.9, 0.6],
+            ],
+            "line-width": ["interpolate", ["linear"], ["zoom"], 15, ["case", every(25), 1.2, 0.5], 19, ["case", every(25), 2, 1]],
+          },
+        },
+      ],
+      parcels: (minzoom, visible) => [
+        {
+          id: "parcels-line",
+          type: "line",
+          source: "county",
+          "source-layer": "parcel_outlines",
+          minzoom,
+          layout: { visibility: visibility(visible), "line-join": "round" },
+          paint: { "line-color": parcelColor(basemap), "line-width": ["interpolate", ["linear"], ["zoom"], 14, 0.75, 19, 2] },
+        },
+      ],
+    };
+
+    overlays.forEach((overlay, index) => {
+      const minzoom = set.layers[overlay.vector].minzoom;
+      // Draw each vector layer just above its WMTS counterpart.
+      const before = overlays[index + 1]?.id ?? (qgisLayers.length ? "qgis-0" : undefined);
+      for (const spec of specs[overlay.id](minzoom, overlay.visible)) instance.addLayer(spec, before);
+      instance.setLayerZoomRange(overlay.id, 0, minzoom);
+      overlay.minzoom = Math.min(overlay.minzoom, minzoom);
+    });
+
+    // Name of the public land, on click. The county stores names in capitals
+    // and the land type as an agency code, so only the name is shown.
+    instance.on("click", "public-lands-fill", (event: MapLayerMouseEvent) => {
+      const feature = event.features?.[0];
+      if (!feature) return;
+      const content = document.createElement("strong");
+      content.className = "land-popup";
+      content.textContent = titleCase(String(feature.properties.name || "Public land"));
+      new maplibre.Popup({ closeButton: false, maxWidth: "16rem" }).setLngLat(event.lngLat).setDOMContent(content).addTo(instance);
+    });
+    instance.on("mouseenter", "public-lands-fill", () => (instance.getCanvas().style.cursor = "pointer"));
+    instance.on("mouseleave", "public-lands-fill", () => (instance.getCanvas().style.cursor = ""));
+    vectors = true;
+  }
+
+  // USGS 3DEP 1 m bare-earth terrain. If it is unavailable the map stays 2D.
   async function addTerrain(instance: MapLibreMap, disposed: () => boolean) {
-    let found: DemLayer | undefined;
-    try {
-      const response = await fetch(`${wmts}/1.0.0/WMTSCapabilities.xml`);
-      found = response.ok ? findDemLayer(await response.text(), wmts) : undefined;
-    } catch {
-      return;
-    }
-    if (!found || disposed()) return;
-    const { id: _id, ...source } = found;
-    instance.addSource("dem", { type: "raster-dem", encoding: "terrarium", ...source, attribution: county("elevation") });
+    const set = await loadTileJson(terrainTileJson);
+    if (!set || disposed()) return;
+    instance.addSource("dem", {
+      type: "raster-dem",
+      encoding: "terrarium",
+      tileSize: 256,
+      tiles: set.tiles,
+      minzoom: set.minzoom,
+      maxzoom: set.maxzoom,
+      ...(set.bounds ? { bounds: set.bounds } : {}),
+      attribution: usgs3dep,
+    });
     // Shaded relief sits under the overlays and gives Topo and None depth.
     instance.addLayer({
       id: "hillshade",
@@ -203,7 +317,7 @@
       layout: { visibility: "none" },
       paint: { "hillshade-exaggeration": 0.35 },
     }, overlays[0].id);
-    dem = found;
+    dem = set;
   }
 
   // Keep the map in step with the basemap choice and layer toggles.
@@ -212,10 +326,16 @@
     const instance = map;
     instance.setLayoutProperty("topo", "visibility", visibility(basemap === "topo"));
     instance.setLayoutProperty("imagery", "visibility", visibility(basemap === "imagery"));
-    for (const overlay of overlays) instance.setLayoutProperty(overlay.id, "visibility", visibility(overlay.visible));
+    for (const overlay of overlays) {
+      instance.setLayoutProperty(overlay.id, "visibility", visibility(overlay.visible));
+      if (vectors) {
+        for (const id of vectorIds[overlay.id]) instance.setLayoutProperty(id, "visibility", visibility(overlay.visible));
+      }
+    }
     const parcels = parcelPaint(basemap);
     instance.setPaintProperty("parcels", "raster-brightness-min", parcels["raster-brightness-min"]);
     instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
+    if (vectors) instance.setPaintProperty("parcels-line", "line-color", parcelColor(basemap));
     qgisLayers.forEach((_name, index) => {
       instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
     });
@@ -229,13 +349,17 @@
     if (!map || !ready || !dem) return;
     const instance = map;
     const on = view3d;
+    const terrainMin = dem.minzoom;
     untrack(() => {
       if (on) {
         instance.setMaxPitch(75);
+        // Elevation starts at its own minimum zoom; any further out is flat.
+        instance.setMinZoom(Math.max(minZoom, terrainMin));
         instance.setTerrain(terrain);
         instance.easeTo({ pitch: 60, duration: 900 });
       } else {
         instance.setTerrain(null);
+        instance.setMinZoom(minZoom);
         instance.easeTo({ pitch: 0, bearing: 0, duration: 600 });
         instance.once("moveend", () => {
           if (!view3d) instance.setMaxPitch(0);
@@ -505,7 +629,8 @@
 
   .segmented {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     padding: 3px;
     gap: 3px;
     border: 1px solid var(--border);
@@ -670,6 +795,18 @@
 
   .map-frame :global(.maplibregl-ctrl-attrib) {
     font-size: 0.6875rem;
+  }
+
+  .map-frame :global(.maplibregl-popup-content) {
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-body);
+  }
+
+  .map-frame :global(.land-popup) {
+    font-size: var(--text-sm);
+    font-weight: 600;
   }
 
   .map-frame :global(.maplibregl-cooperative-gesture-screen) {

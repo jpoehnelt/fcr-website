@@ -79,15 +79,16 @@ Copy `.dev.vars.example` to `.dev.vars` to configure local authentication and ex
 ### Member maps
 
 The Maps tab in the member area loads every layer from the Ranch's public WMTS
-at `ogc.fallscreekranch.org`, which caches USGS and La Plata County data for
-the Ranch area. The map opens on the 2025 county aerial with parcel lines; USGS
+at `ogc.fallscreekranch.org`, which caches USGS and La Plata County data within
+5 km of the Ranch. The map opens on the 2025 county aerial with parcel lines; USGS
 Topo, 5 ft contours, and public lands are also available.
 
-3D terrain turns on by itself when the WMTS advertises an elevation layer named
-like `ranch-dem-v1`; the highest `-dem-vN` wins. It must serve Terrarium-encoded
-PNG tiles (elevation in metres = R × 256 + G + B / 256 − 32768) of 256 or 512
-pixels on a Web Mercator tile matrix set with two-digit TileMatrix ids. Until
-then the map has no 2D/3D control.
+Zoomed in, the parcel lines, contours, and public lands switch to the
+county's vector tiles (`/vector/county-v1/tilejson.json`), which keep full
+detail at every zoom; clicking public land shows its name. A 2D/3D switch tilts
+the map over USGS 3DEP 1 m terrain (`/terrain/3dep-v1/tilejson.json`). If
+either TileJSON fails to load, the map falls back to the WMTS overlays or stays
+in 2D.
 
 It can also show layers rendered by QGIS Server from a member export of a
 Mergin Maps project, styled as in QGIS desktop. The Worker proxies tiles and
