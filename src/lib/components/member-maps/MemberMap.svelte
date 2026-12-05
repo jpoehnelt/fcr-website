@@ -48,6 +48,8 @@
   // A short how-to shown over the map, such as how to tilt in 3D.
   let tip = $state<string>();
   let tipTimer: ReturnType<typeof setTimeout> | undefined;
+  // Height from the map's top edge to the bottom of the window, in pixels.
+  let fillHeight = $state<number>();
   // The on-map 3D button, kept in step with `view3d`.
   let viewButton: HTMLButtonElement | undefined;
 
@@ -226,6 +228,21 @@
       dem = undefined;
       vectors = false;
     };
+  });
+
+  // On wide screens the map fills the window below the page header. Measure
+  // from the top of the page so scrolling does not change the height.
+  $effect(() => {
+    const canvas = target;
+    if (!canvas) return;
+    const measure = () => {
+      const top = canvas.getBoundingClientRect().top + scrollY;
+      fillHeight = Math.round(innerHeight - top - 16);
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    addEventListener("resize", measure);
+    return () => removeEventListener("resize", measure);
   });
 
   // County vector tiles keep the county's full detail at every zoom, so lines
@@ -465,7 +482,13 @@
     {#if failed}
       <p class="map-message" role="alert">{failed}</p>
     {:else}
-      <div class="map-canvas" bind:this={target} role="region" aria-label="Interactive Ranch map"></div>
+      <div
+        class="map-canvas"
+        bind:this={target}
+        role="region"
+        aria-label="Interactive Ranch map"
+        style:--map-fill={fillHeight ? `${fillHeight}px` : undefined}
+      ></div>
       <noscript><p class="map-message">Enable JavaScript to use the interactive map.</p></noscript>
       {#if !ready}
         <p class="map-message" role="status">Loading map…</p>
@@ -605,6 +628,11 @@
   }
 
   @container (min-width: 43rem) {
+    /* Fill the window below the header, but never shorter than on phones. */
+    .map-canvas {
+      height: max(24rem, var(--map-fill, 68svh));
+    }
+
     .map-legend {
       position: absolute;
       top: var(--space-3);
