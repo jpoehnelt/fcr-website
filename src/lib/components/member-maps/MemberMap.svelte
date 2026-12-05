@@ -45,6 +45,11 @@
   let dem = $state.raw<TileSet>();
   let vectors = $state(false);
   let view3d = $state(false);
+  // A short how-to shown over the map, such as how to tilt in 3D.
+  let tip = $state<string>();
+  let tipTimer: ReturnType<typeof setTimeout> | undefined;
+  // The on-map 3D button, kept in step with `view3d`.
+  let viewButton: HTMLButtonElement | undefined;
 
   // Every layer comes from the Ranch's public OGC server, which caches USGS
   // and La Plata County data within 5 km of the Ranch:
@@ -73,9 +78,9 @@
 
   // Drawn bottom to top; listed in the panel top to bottom.
   let overlays = $state<Overlay[]>([
-    { id: "public-lands", title: "Public lands", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), detail: "Select an area for its name", minzoom: 0, visible: false },
-    { id: "contours", title: "5 ft contours", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), detail: "Heavier line every 25 ft", minzoom: 15.5, visible: false },
-    { id: "parcels", title: "Parcel lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), detail: "La Plata County parcels", minzoom: 0, visible: true },
+    { id: "public-lands", title: "Public land", layer: "county-public-lands-v1", vector: "public_lands", credit: county("public lands"), detail: "Tap or click an area to see its name", minzoom: 0, visible: false },
+    { id: "contours", title: "Elevation lines", layer: "county-contours-5ft-v1", vector: "contours_5ft", credit: county("contours"), detail: "A line every 5 ft of height", minzoom: 15.5, visible: false },
+    { id: "parcels", title: "Property lines", layer: "county-parcel-outlines-v1", vector: "parcel_outlines", credit: county("parcels"), detail: "County parcel boundaries", minzoom: 0, visible: true },
   ]);
 
   // MapLibre layers drawn from the county vector tiles, per overlay.
@@ -182,6 +187,11 @@
         trackUserLocation: true,
       }), "top-left");
       if (frame) created.addControl(new maplibre.FullscreenControl({ container: frame }), "top-left");
+      created.addControl(buttonControl([controlButton({
+        label: "Back to the Ranch",
+        content: homeIcon,
+        onclick: () => created.fitBounds(ranch, { padding: 40, maxZoom: 17, bearing: 0, pitch: view3d ? 60 : 0 }),
+      })]), "top-left");
       // Credits stay written out on wide maps and fold behind ⓘ on narrow ones.
       const compact = container.clientWidth < 640;
       created.addControl(new maplibre.AttributionControl({ compact }), "bottom-right");
@@ -325,6 +335,53 @@
       paint: { "hillshade-exaggeration": 0.35 },
     }, overlays[0].id);
     dem = set;
+    viewButton = controlButton({ label: "Show in 3D", content: "3D", onclick: () => (view3d = !view3d) });
+    viewButton.setAttribute("aria-pressed", String(view3d));
+    instance.addControl(buttonControl([viewButton]), "top-left");
+  }
+
+  type ControlButton = { label: string; content: string; onclick: () => void };
+
+  // A MapLibre control group of buttons styled like the built-in ones.
+  function buttonControl(buttons: HTMLButtonElement[]) {
+    let group: HTMLDivElement | undefined;
+    return {
+      onAdd() {
+        group = document.createElement("div");
+        group.className = "maplibregl-ctrl maplibregl-ctrl-group";
+        group.append(...buttons);
+        return group;
+      },
+      onRemove() {
+        group?.remove();
+      },
+    };
+  }
+
+  function controlButton({ label, content, onclick }: ControlButton) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.className = "map-button";
+    // `content` is a fixed icon or label from this file, never user data.
+    button.innerHTML = content;
+    button.addEventListener("click", onclick);
+    return button;
+  }
+
+  const homeIcon =
+    '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+
+  function showTip(text: string) {
+    clearTimeout(tipTimer);
+    tip = text;
+    tipTimer = setTimeout(() => (tip = undefined), 6000);
+  }
+
+  // Zoom just far enough for a layer that is switched on but not drawn yet.
+  function zoomTo(level: number) {
+    map?.easeTo({ zoom: level + 0.25 });
   }
 
   // Keep the map in step with the basemap choice and layer toggles.
@@ -357,14 +414,24 @@
     const instance = map;
     const on = view3d;
     const terrainMin = dem.minzoom;
+    if (viewButton) {
+      viewButton.textContent = on ? "2D" : "3D";
+      viewButton.title = on ? "Show flat map" : "Show in 3D";
+      viewButton.setAttribute("aria-label", viewButton.title);
+      viewButton.setAttribute("aria-pressed", String(on));
+    }
     untrack(() => {
       if (on) {
+        showTip(matchMedia("(pointer: coarse)").matches
+          ? "Drag with two fingers to tilt and turn the map."
+          : "Right-drag, or Ctrl + drag, to tilt and turn the map.");
         instance.setMaxPitch(75);
         // Elevation starts at its own minimum zoom; any further out is flat.
         instance.setMinZoom(Math.max(minZoom, terrainMin));
         instance.setTerrain(terrain);
         instance.easeTo({ pitch: 60, duration: 900 });
       } else {
+        if (tip?.includes("tilt")) tip = undefined;
         instance.setTerrain(null);
         instance.setMinZoom(minZoom);
         instance.easeTo({ pitch: 0, bearing: 0, duration: 600 });
@@ -402,6 +469,8 @@
       <noscript><p class="map-message">Enable JavaScript to use the interactive map.</p></noscript>
       {#if !ready}
         <p class="map-message" role="status">Loading map…</p>
+      {:else if tip}
+        <p class="map-message tip" role="status">{tip}</p>
       {/if}
     {/if}
 
@@ -421,23 +490,9 @@
           </div>
         </fieldset>
 
-        {#if dem}
-          <fieldset disabled={!ready}>
-            <label class="row">
-              <span class="icon terrain" aria-hidden="true"></span>
-              <span class="text">
-                <span class="name">3D terrain</span>
-                <span class="detail">
-                  {view3d ? "Right-drag, or drag with two fingers, to tilt and turn" : "USGS 1 m elevation"}
-                </span>
-              </span>
-              <input class="switch" type="checkbox" role="switch" bind:checked={view3d} />
-            </label>
-          </fieldset>
-        {/if}
 
         <fieldset disabled={!ready}>
-          <legend>Overlays</legend>
+          <legend>Show on map</legend>
           <ul>
             {#each overlays.toReversed() as overlay (overlay.id)}
               {@const hidden = overlay.visible && ready && zoom < overlay.minzoom}
@@ -446,10 +501,15 @@
                   <span class="icon swatch {overlay.id}" aria-hidden="true"></span>
                   <span class="text">
                     <span class="name">{overlay.title}</span>
-                    <span class="detail" class:hint={hidden}>{hidden ? "Zoom in to see" : overlay.detail}</span>
+                    <span class="detail">{overlay.detail}</span>
                   </span>
                   <input class="switch" type="checkbox" role="switch" bind:checked={overlay.visible} />
                 </label>
+                {#if hidden}
+                  <button type="button" class="zoom-in" onclick={() => zoomTo(overlay.minzoom)}>
+                    Zoom in to see {overlay.title.toLowerCase()}
+                  </button>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -762,9 +822,37 @@
     color: var(--muted-foreground);
   }
 
-  .detail.hint {
+  /* Zooms the map to where the layer appears. */
+  .zoom-in {
+    display: block;
+    margin: calc(-1 * var(--space-1)) 0 var(--space-1) calc(2rem + var(--space-3));
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--fcr-cliff-deep);
+    font: inherit;
+    font-size: var(--text-xs);
     font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+
+  .zoom-in::before {
+    content: "+ ";
+  }
+
+  .zoom-in:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .map-message.tip {
+    inset: auto auto var(--space-7) 50%;
+    max-width: calc(100% - 2rem);
+    text-align: center;
+    pointer-events: none;
   }
 
   .row:has(.switch:not(:checked)) .icon {
@@ -848,13 +936,6 @@
     outline-offset: -1.5px;
   }
 
-  .icon.terrain {
-    background:
-      linear-gradient(160deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 0 0 / 60% 100% no-repeat,
-      linear-gradient(200deg, transparent 52%, var(--fcr-charcoal-soft) 53% 56%, transparent 57%) 100% 0 / 60% 100% no-repeat,
-      linear-gradient(#cfe0e8, var(--fcr-aspen));
-  }
-
   .legend-image {
     display: block;
     max-width: 100%;
@@ -877,6 +958,18 @@
 
   .map-frame :global(.maplibregl-ctrl-group button + button) {
     border-top-color: var(--border);
+  }
+
+  .map-frame :global(.map-button) {
+    display: grid;
+    place-items: center;
+    color: var(--fcr-charcoal);
+    font: 700 0.8125rem/1 var(--font-body);
+  }
+
+  .map-frame :global(.map-button[aria-pressed="true"]) {
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 
   .map-frame :global(.maplibregl-ctrl-scale) {

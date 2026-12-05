@@ -13,7 +13,7 @@
 </svelte:head>
 
 <div class="member-launchpad">
-  <MemberPageHeader email={data.email} title="Ranch maps" lede="Explore the map layers available to Ranch members." />
+  <MemberPageHeader email={data.email} title="Ranch maps" lede="Aerial photos, property lines, elevation, and public land around the Ranch. Pinch, or hold Ctrl or ⌘ and scroll, to zoom." />
 
   <MemberSectionTabs active="maps">
     <MemberMap qgisLayers={data.qgisLayers} />
