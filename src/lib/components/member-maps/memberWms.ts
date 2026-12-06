@@ -38,7 +38,8 @@ export type RanchGroup = {
 /**
  * The drawable layers in a WMS capabilities document, top of the QGIS layer
  * tree first, under the project's top-level groups. Nested groups fold into
- * the top-level group that holds them.
+ * the top-level group that holds them; a group with nothing to draw is left
+ * out.
  */
 export function readCapabilities(root: XmlElement): RanchGroup[] {
   const capability = childrenNamed(root, "Capability")[0];
@@ -48,7 +49,10 @@ export function readCapabilities(root: XmlElement): RanchGroup[] {
     const nested = childrenNamed(layer, "Layer");
     if (nested.length) return nested.flatMap(leaves);
     const name = childText(layer, "Name");
-    if (!layerName.test(name) || seen.has(name)) return [];
+    // Tables without geometry, such as inspection records and attachments,
+    // are listed with no extent and draw nothing.
+    const spatial = childrenNamed(layer, "EX_GeographicBoundingBox").length > 0;
+    if (!spatial || !layerName.test(name) || seen.has(name)) return [];
     seen.add(name);
     return [{ name, title: childText(layer, "Title") || name }];
   };

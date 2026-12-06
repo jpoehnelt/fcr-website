@@ -42,7 +42,7 @@
     <MapIcon aria-hidden="true" />
     <span>
       <strong>Maps</strong>
-      <small>Explore Ranch layers</small>
+      <small>Explore FCR layers</small>
     </span>
   </a>
   <a href="/members/tennis/" aria-current={active === "tennis" ? "page" : undefined}>

@@ -9,10 +9,11 @@ import {
 
 const node = (localName: string, children: XmlElement[] = [], textContent: string | null = null): XmlElement =>
   ({ localName, children, textContent });
-const layer = (name: string | null, title: string, children: XmlElement[] = []) =>
+const layer = (name: string | null, title: string, children: XmlElement[] = [], extent = true) =>
   node("Layer", [
     ...(name === null ? [] : [node("Name", [], name)]),
     node("Title", [], title),
+    ...(extent ? [node("EX_GeographicBoundingBox")] : []),
     ...children,
   ]);
 const capabilities = (...layers: XmlElement[]) =>
@@ -50,6 +51,20 @@ test("a project without groups is one untitled list", () => {
   ]);
   assert.deepEqual(readCapabilities(capabilities(layer("only", "Only"))), [
     { title: null, layers: [{ name: "only", title: "Only" }] },
+  ]);
+});
+
+test("tables without geometry are left out with their group", () => {
+  const root = capabilities(layer(null, "Root", [
+    layer("Recreation", "Recreation", [layer("trails", "Trails")]),
+    layer("Inspections and attachments", "Inspections and attachments", [
+      layer("inspections", "Inspections", [], false),
+      layer("attachments", "Attachments", [], false),
+    ], false),
+    layer("notes", "Notes", [], false),
+  ]));
+  assert.deepEqual(readCapabilities(root), [
+    { title: "Recreation", layers: [{ name: "trails", title: "Trails" }] },
   ]);
 });
 

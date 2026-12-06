@@ -477,7 +477,7 @@
     untrack(() => map?.jumpTo({ zoom: map.getZoom() }));
   });
 
-  // Redraw the Ranch layers whenever the switched-on set changes.
+  // Redraw the FCR layers whenever the switched-on set changes.
   $effect(() => {
     if (!map || !ready || !ranchLayers.length) return;
     const shown = ranchLayers.filter((layer) => ranchShown.includes(layer.name)).map((layer) => layer.name);
@@ -581,7 +581,7 @@
 
         {#if ranchLayers.length}
           <fieldset disabled={!ready}>
-            <legend>Ranch layers</legend>
+            <legend>FCR layers</legend>
             {#each ranchGroups as group, index (group.title ?? `ungrouped-${index}`)}
               {#if group.title === null}
                 {@render ranchRows(group.layers)}

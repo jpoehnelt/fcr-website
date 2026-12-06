@@ -93,7 +93,7 @@ in 2D.
 Signed-in members also see the Ranch archive layers, which QGIS Server
 renders from the Ranch's GIS archive. The website serves them as WMS at
 `/members/ogc/` to signed-in members only, and the map draws the switched-on
-layers in one request per tile. If that WMS is unavailable, the Ranch layers
+layers in one request per tile. If that WMS is unavailable, the FCR layers
 section stays hidden. QGIS Server, Mergin Maps, the member WMS gateway,
 and the public WMTS run in the `jpoehnelt/k8s` repository
 (`argocd/manifests/gis` and `gis-public`).
