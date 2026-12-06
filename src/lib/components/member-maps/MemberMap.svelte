@@ -12,7 +12,7 @@
     SourceSpecification,
   } from "maplibre-gl";
   import { untrack } from "svelte";
-  import { legendImage, loadRanchLayers, mapTiles, type RanchLayer } from "./memberWms";
+  import { legendImage, loadRanchLayers, mapTiles, type RanchGroup, type RanchLayer } from "./memberWms";
   import { loadTileJson, ogc, terrainTileJson, vectorTileJson, type TileSet } from "./tilejson";
 
   type MapLibre = typeof import("maplibre-gl");
@@ -40,9 +40,12 @@
   let failed = $state<string>();
   let zoom = $state(0);
   let basemap = $state<Basemap>("imagery");
-  // The Ranch archive layers members may draw, and the names switched on.
-  let ranchLayers = $state.raw<RanchLayer[]>([]);
+  // The Ranch archive layers members may draw, under their QGIS groups, the
+  // names switched on, and the group headings opened.
+  let ranchGroups = $state.raw<RanchGroup[]>([]);
+  const ranchLayers = $derived(ranchGroups.flatMap((group) => group.layers));
   let ranchShown = $state<string[]>([]);
+  let ranchOpen = $state<string[]>([]);
   // Set once the terrain TileJSON loads; until then there is no 3D.
   let dem = $state.raw<TileSet>();
   let vectors = $state(false);
@@ -218,7 +221,7 @@
       ready = false;
       dem = undefined;
       vectors = false;
-      ranchLayers = [];
+      ranchGroups = [];
     };
   });
 
@@ -352,7 +355,8 @@
   // The Ranch archive, drawn above the county layers in one WMS request per
   // tile. Without a member WMS the section stays hidden.
   async function addRanchLayers(instance: MapLibreMap, disposed: () => boolean) {
-    const layers = await loadRanchLayers();
+    const groups = await loadRanchLayers();
+    const layers = groups.flatMap((group) => group.layers);
     if (!layers.length || disposed()) return;
     instance.addSource("ranch", {
       type: "raster",
@@ -364,7 +368,7 @@
       attribution: "Falls Creek Ranch",
     });
     instance.addLayer({ id: "ranch", type: "raster", source: "ranch", layout: { visibility: "none" } });
-    ranchLayers = layers;
+    ranchGroups = groups;
   }
 
   type ControlButton = { label: string; content: string; onclick: () => void };
@@ -481,10 +485,38 @@
     if (shown.length) map.getSource<RasterTileSource>("ranch")?.setTiles([mapTiles(shown, devicePixelRatio >= 1.5 ? 2 : 1)]);
   });
 
-  function toggleRanch(name: string, visible: boolean) {
-    ranchShown = visible ? [...ranchShown, name] : ranchShown.filter((value) => value !== name);
+  function toggleRanch(names: string[], visible: boolean) {
+    const rest = ranchShown.filter((value) => !names.includes(value));
+    ranchShown = visible ? [...rest, ...names] : rest;
+  }
+
+  function toggleGroup(title: string) {
+    ranchOpen = ranchOpen.includes(title) ? ranchOpen.filter((value) => value !== title) : [...ranchOpen, title];
   }
 </script>
+
+{#snippet ranchRows(layers: RanchLayer[])}
+  <ul>
+    {#each layers as layer (layer.name)}
+      {@const shown = ranchShown.includes(layer.name)}
+      <li>
+        <label class="row">
+          <span class="text"><span class="name">{layer.title}</span></span>
+          <input
+            class="switch"
+            type="checkbox"
+            role="switch"
+            checked={shown}
+            onchange={(event) => toggleRanch([layer.name], event.currentTarget.checked)}
+          />
+        </label>
+        {#if shown}
+          <img class="legend-image" src={legendImage(layer.name)} alt={`Key for ${layer.title}`} loading="lazy" />
+        {/if}
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 <div class="member-map">
   <div class="map-frame" bind:this={frame}>
@@ -550,26 +582,40 @@
         {#if ranchLayers.length}
           <fieldset disabled={!ready}>
             <legend>Ranch layers</legend>
-            <ul>
-              {#each ranchLayers as layer (layer.name)}
-                {@const shown = ranchShown.includes(layer.name)}
-                <li>
-                  <label class="row">
-                    <span class="text"><span class="name">{layer.title}</span></span>
+            {#each ranchGroups as group, index (group.title ?? `ungrouped-${index}`)}
+              {#if group.title === null}
+                {@render ranchRows(group.layers)}
+              {:else}
+                {@const names = group.layers.map((layer) => layer.name)}
+                {@const on = names.filter((name) => ranchShown.includes(name)).length}
+                {@const open = ranchOpen.includes(group.title)}
+                {@const id = `ranch-group-${index}`}
+                <div class="group">
+                  <div class="group-head">
+                    <button type="button" class="group-toggle" aria-expanded={open} aria-controls={id} onclick={() => toggleGroup(group.title!)}>
+                      <span class="text">
+                        <span class="name">{group.title}</span>
+                        <span class="detail">
+                          {on ? `${on} of ${names.length} on` : `${names.length} ${names.length === 1 ? "layer" : "layers"}`}
+                        </span>
+                      </span>
+                    </button>
                     <input
                       class="switch"
                       type="checkbox"
                       role="switch"
-                      checked={shown}
-                      onchange={(event) => toggleRanch(layer.name, event.currentTarget.checked)}
+                      aria-label={`Show all ${group.title}`}
+                      checked={on === names.length}
+                      indeterminate={on > 0 && on < names.length}
+                      onchange={(event) => toggleRanch(names, event.currentTarget.checked)}
                     />
-                  </label>
-                  {#if shown}
-                    <img class="legend-image" src={legendImage(layer.name)} alt={`Key for ${layer.title}`} loading="lazy" />
-                  {/if}
-                </li>
-              {/each}
-            </ul>
+                  </div>
+                  <div {id} hidden={!open}>
+                    {@render ranchRows(group.layers)}
+                  </div>
+                </div>
+              {/if}
+            {/each}
           </fieldset>
         {/if}
       </div>
@@ -925,6 +971,15 @@
     transform: translateX(1rem);
   }
 
+  /* Some of a group's layers are on. */
+  .switch:indeterminate {
+    background: color-mix(in srgb, var(--primary) 55%, var(--border));
+  }
+
+  .switch:indeterminate::after {
+    transform: translateX(0.5rem);
+  }
+
   .switch:focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -966,6 +1021,82 @@
     background: rgb(113 168 0 / 0.35);
     outline: 1.5px solid rgb(113 168 0);
     outline-offset: -1.5px;
+  }
+
+  /* Ranch layer groups: a heading that opens the group, and a switch for
+     every layer in it. */
+  .group + .group,
+  ul + .group,
+  .group + ul {
+    margin-top: var(--space-1);
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--space-2));
+    padding-right: var(--space-2);
+    border-radius: var(--radius-md);
+  }
+
+  .group-head:hover {
+    background: var(--muted);
+  }
+
+  fieldset:disabled .group-head:hover {
+    background: none;
+  }
+
+  .group-toggle {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2);
+    border: 0;
+    border-radius: var(--radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .group-toggle::before {
+    content: "";
+    flex: none;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-inline: 0.2rem 0.1rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 120ms;
+  }
+
+  .group-toggle[aria-expanded="true"]::before {
+    transform: rotate(45deg);
+  }
+
+  .group-toggle:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: -2px;
+  }
+
+  fieldset:disabled .group-toggle {
+    cursor: default;
+  }
+
+  .group > div:last-child {
+    padding-left: var(--space-4);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .group-toggle::before {
+      transition: none;
+    }
   }
 
   .legend-image {

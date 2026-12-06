@@ -18,22 +18,38 @@ const layer = (name: string | null, title: string, children: XmlElement[] = []) 
 const capabilities = (...layers: XmlElement[]) =>
   node("WMS_Capabilities", [node("Service"), node("Capability", [node("Request"), ...layers])]);
 
-test("capabilities list leaf layers top first and skip groups", () => {
+test("capabilities keep the top-level groups, top first", () => {
   const root = capabilities(
     layer("falls-creek-ranch", "Falls Creek Ranch", [
-      layer("utilities", "Water system", [
-        layer("water_mains", "Water mains"),
-        layer("valves", "Valves and hydrants"),
-      ]),
       layer("ranch_boundary", "Ranch boundary"),
-      layer("lots", ""),
+      layer("roads", "Roads"),
+      layer("water-system", "Water system", [
+        layer("water_mains", "Water mains"),
+        layer("hydrants", "Hydrants", [layer("fire_hydrants", "Fire hydrants")]),
+      ]),
+      layer(null, "Untitled group without a name", [layer("lots", "")]),
+      layer("empty", "Empty group", [layer("bad,name", "Bad")]),
+      layer("wells", "Wells"),
     ]),
   );
   assert.deepEqual(readCapabilities(root), [
-    { name: "water_mains", title: "Water mains" },
-    { name: "valves", title: "Valves and hydrants" },
-    { name: "ranch_boundary", title: "Ranch boundary" },
-    { name: "lots", title: "lots" },
+    { title: null, layers: [{ name: "ranch_boundary", title: "Ranch boundary" }, { name: "roads", title: "Roads" }] },
+    {
+      title: "Water system",
+      layers: [{ name: "water_mains", title: "Water mains" }, { name: "fire_hydrants", title: "Fire hydrants" }],
+    },
+    { title: "Untitled group without a name", layers: [{ name: "lots", title: "lots" }] },
+    { title: null, layers: [{ name: "wells", title: "Wells" }] },
+  ]);
+});
+
+test("a project without groups is one untitled list", () => {
+  const root = capabilities(layer(null, "Root", [layer("roads", "Roads"), layer("wells", "Wells")]));
+  assert.deepEqual(readCapabilities(root), [
+    { title: null, layers: [{ name: "roads", title: "Roads" }, { name: "wells", title: "Wells" }] },
+  ]);
+  assert.deepEqual(readCapabilities(capabilities(layer("only", "Only"))), [
+    { title: null, layers: [{ name: "only", title: "Only" }] },
   ]);
 });
 
@@ -44,7 +60,7 @@ test("names that would break a WMS layer list are dropped", () => {
     layer("roads", "Roads"),
     layer("roads", "Duplicate"),
   ]));
-  assert.deepEqual(readCapabilities(root), [{ name: "roads", title: "Roads" }]);
+  assert.deepEqual(readCapabilities(root), [{ title: null, layers: [{ name: "roads", title: "Roads" }] }]);
 });
 
 test("other XML documents yield no layers", () => {
