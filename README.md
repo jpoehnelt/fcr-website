@@ -90,8 +90,11 @@ the map over USGS 3DEP 1 m terrain (`/terrain/3dep-v1/tilejson.json`). If
 either TileJSON fails to load, the map falls back to the WMTS overlays or stays
 in 2D.
 
-It can also show layers rendered by QGIS Server from a member export of a
-Mergin Maps project, styled as in QGIS desktop. The Worker proxies tiles and
-legends for signed-in members; QGIS Server stays private behind a Cloudflare
-Tunnel and Access. QGIS Server, Mergin Maps, and the public WMTS run in the
-`jpoehnelt/k8s` repository (`argocd/manifests/gis` and `gis-public`).
+Signed-in members also see the Ranch archive layers, which QGIS Server
+renders from the Ranch's GIS archive. The map reads them from the member WMS at
+`/members/ogc/`, drawing the switched-on layers in one request per tile. A
+separate Cloudflare Worker on that path checks the visitor's session with this
+website before forwarding fixed WMS requests; if it is unavailable, the Ranch
+layers section stays hidden. QGIS Server, Mergin Maps, the member WMS gateway,
+and the public WMTS run in the `jpoehnelt/k8s` repository
+(`argocd/manifests/gis`, `gis-public`, and `terraform/cloudflare`).
