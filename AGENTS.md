@@ -141,14 +141,16 @@ the 2025 county aerial (default) or USGS Topo, with county parcel lines,
 5 ft contours, and public lands. Signed-in members also get the Ranch archive
 layers from the member WMS at `/members/ogc/` (`memberWms.ts`).
 
-- `/members/ogc/` belongs to a separate Cloudflare Worker route, not this
-  app. That Worker validates the visitor's `fcr_session` by asking this site
-  for `/login?next=/members/ogc/` through a service binding and accepting only
-  a 302 to exactly `/members/ogc/`. Keep that login redirect behavior intact.
+- `src/routes/members/ogc/+server.ts` serves that WMS through
+  `src/lib/server/member-ogc.ts`. It requires `locals.user`, authenticates to
+  the gateway on `ogc.fallscreekranch.org` with `MEMBER_OGC_ORIGIN_TOKEN`,
+  and returns private, uncached responses. Successful 256 or 512 px
+  EPSG:3857 tiles are kept for an hour in a named Worker cache, read only
+  after the session check. Never expose the token to client code.
 - The map reads GetCapabilities and draws the switched-on layers with one
   GetMap request per tile, plus GetLegendGraphic for keys. The gateway allows
   only those operations and a fixed parameter set; do not add others to
-  requests. Without the gateway the Ranch layers section stays hidden.
+  requests. If the WMS is unavailable the Ranch layers section stays hidden.
 - The same host serves TileJSON for county vector tiles
   (`/vector/county-v1/`) and Terrarium-encoded USGS 3DEP terrain
   (`/terrain/3dep-v1/`). `tilejson.ts` validates them and rejects tiles on
@@ -158,8 +160,8 @@ layers from the member WMS at `/members/ogc/` (`memberWms.ts`).
   stays hidden. Bump the versioned paths when the server publishes a new
   release.
 - QGIS Server, Mergin Maps, the member WMS gateway, and the public WMTS are
-  deployed from the `jpoehnelt/k8s` repository (`argocd/manifests/gis`,
-  `gis-public`, and `terraform/cloudflare`).
+  deployed from the `jpoehnelt/k8s` repository (`argocd/manifests/gis` and
+  `gis-public`).
 
 ## Gate dashboard and UniFi Access
 

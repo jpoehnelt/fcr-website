@@ -67,3 +67,7 @@ UNIFI_PROTECT_API_KEY=""
 # cron captures 08:00 through 20:00 America/Denver (including DST), retains
 # timestamped history without automatic deletion, and updates spillway/latest.jpg.
 # Failed captures preserve the latest image and do not create archive entries.
+
+# The staged Ranch WMS origin credential. Set on the existing website Worker
+# for the authenticated /members/ogc/ endpoint.
+MEMBER_OGC_ORIGIN_TOKEN=""

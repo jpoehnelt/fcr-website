@@ -1,9 +1,7 @@
 /**
- * The Ranch archive layers, served to signed-in members as WMS at
- * `/members/ogc/` on this site. A separate Cloudflare Worker on that path
- * checks the visitor's member session with this website and forwards only
- * fixed WMS operations to QGIS Server (jpoehnelt/k8s, `gis-public`). The
- * browser sends the session cookie because the path is same-origin.
+ * The Ranch archive layers, served as WMS to signed-in members at
+ * `/members/ogc/` by this site (`src/lib/server/member-ogc.ts`). The path is
+ * same-origin, so the browser sends the member session cookie.
  */
 
 export const memberWms = "/members/ogc/";

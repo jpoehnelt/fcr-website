@@ -91,10 +91,9 @@ either TileJSON fails to load, the map falls back to the WMTS overlays or stays
 in 2D.
 
 Signed-in members also see the Ranch archive layers, which QGIS Server
-renders from the Ranch's GIS archive. The map reads them from the member WMS at
-`/members/ogc/`, drawing the switched-on layers in one request per tile. A
-separate Cloudflare Worker on that path checks the visitor's session with this
-website before forwarding fixed WMS requests; if it is unavailable, the Ranch
-layers section stays hidden. QGIS Server, Mergin Maps, the member WMS gateway,
+renders from the Ranch's GIS archive. The website serves them as WMS at
+`/members/ogc/` to signed-in members only, and the map draws the switched-on
+layers in one request per tile. If that WMS is unavailable, the Ranch layers
+section stays hidden. QGIS Server, Mergin Maps, the member WMS gateway,
 and the public WMTS run in the `jpoehnelt/k8s` repository
-(`argocd/manifests/gis`, `gis-public`, and `terraform/cloudflare`).
+(`argocd/manifests/gis` and `gis-public`).
