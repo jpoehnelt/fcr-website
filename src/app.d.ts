@@ -22,6 +22,7 @@ declare global {
         UNIFI_HOST?: string;
         UNIFI_PROTECT_API_KEY?: string;
         SPILLWAY_SNAPSHOTS?: SnapshotArchiveStore;
+        MEMBER_OGC_ORIGIN_TOKEN?: string;
         QGIS_SERVER_URL?: string;
         QGIS_SERVER_LAYERS?: string;
         QGIS_ACCESS_CLIENT_ID?: string;
