@@ -79,3 +79,7 @@ UNIFI_PROTECT_API_KEY=""
 # QGIS_SERVER_LAYERS="Common property,Trails"
 # QGIS_ACCESS_CLIENT_ID=""
 # QGIS_ACCESS_CLIENT_SECRET=""
+
+# The staged Ranch WMS origin credential. Set on the existing website Worker
+# for the authenticated /members/ogc/ endpoint.
+MEMBER_OGC_ORIGIN_TOKEN=""

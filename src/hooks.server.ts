@@ -53,6 +53,12 @@ export const handle: Handle = async ({ event, resolve }) => {
   }
 
   if (isMemberPage && !email) {
+    if (pathname === "/members/ogc/" || pathname === "/members/ogc") {
+      return new Response(null, {
+        status: 302,
+        headers: { Location: "/login/?next=%2Fmembers%2Fogc%2F", "Cache-Control": "private, no-store" },
+      });
+    }
     throw redirect(302, "/login/?error=required");
   }
 
