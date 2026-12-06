@@ -8,9 +8,11 @@
     LayerSpecification,
     Map as MapLibreMap,
     MapLayerMouseEvent,
+    RasterTileSource,
     SourceSpecification,
   } from "maplibre-gl";
   import { untrack } from "svelte";
+  import { legendImage, loadRanchLayers, mapTiles, type RanchLayer } from "./memberWms";
   import { loadTileJson, ogc, terrainTileJson, vectorTileJson, type TileSet } from "./tilejson";
 
   type MapLibre = typeof import("maplibre-gl");
@@ -31,8 +33,6 @@
     visible: boolean;
   };
 
-  let { qgisLayers = [] }: { qgisLayers?: string[] } = $props();
-
   let frame = $state<HTMLDivElement>();
   let target = $state<HTMLDivElement>();
   let map = $state.raw<MapLibreMap>();
@@ -40,7 +40,9 @@
   let failed = $state<string>();
   let zoom = $state(0);
   let basemap = $state<Basemap>("imagery");
-  let qgisHidden = $state<number[]>([]);
+  // The Ranch archive layers members may draw, and the names switched on.
+  let ranchLayers = $state.raw<RanchLayer[]>([]);
+  let ranchShown = $state<string[]>([]);
   // Set once the terrain TileJSON loads; until then there is no 3D.
   let dem = $state.raw<TileSet>();
   let vectors = $state(false);
@@ -103,7 +105,7 @@
   const titleCase = (text: string) => text.toLowerCase().replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
   const parcelColor =(choice: Basemap) => (choice === "imagery" ? "rgba(255, 255, 255, 0.85)" : "rgba(38, 38, 38, 0.7)");
 
-  function buildStyle(styles: CSSStyleDeclaration, origin: string, initial: Basemap) {
+  function buildStyle(styles: CSSStyleDeclaration, initial: Basemap) {
     // WMTS tiles are 256 px at 96 dpi. On high-density screens, draw each at
     // half size so the next zoom level fills the pixels: lines, labels, and
     // photo detail stay sharp instead of being stretched twice over.
@@ -134,18 +136,6 @@
       });
     }
 
-    // QGIS layers, drawn in the approved order, tiled by the Worker.
-    qgisLayers.forEach((_name, index) => {
-      sources[`qgis-${index}`] = {
-        type: "raster",
-        tiles: [`${origin}/members/maps/tiles/${index}/{z}/{x}/{y}.png`],
-        tileSize: 256,
-        minzoom: 10,
-        maxzoom: 19,
-      };
-      layers.push({ id: `qgis-${index}`, type: "raster", source: `qgis-${index}` });
-    });
-
     // Only visible once the map is tilted for 3D.
     const sky = {
       "sky-color": "#9fc1d6",
@@ -169,7 +159,7 @@
       maplibre.setWorkerUrl(workerUrl);
       const created = new maplibre.Map({
         container,
-        style: untrack(() => buildStyle(getComputedStyle(container), location.origin, basemap)),
+        style: untrack(() => buildStyle(getComputedStyle(container), basemap)),
         bounds: ranch,
         fitBoundsOptions: { padding: 40, maxZoom: 17 },
         // The cached layers cover the Ranch and 5 km around it; the county
@@ -213,6 +203,7 @@
         ready = true;
         void addVectors(maplibre, created, () => disposed);
         void addTerrain(created, () => disposed);
+        void addRanchLayers(created, () => disposed);
       });
     }).catch(() => {
       if (disposed) return;
@@ -227,6 +218,7 @@
       ready = false;
       dem = undefined;
       vectors = false;
+      ranchLayers = [];
     };
   });
 
@@ -308,7 +300,7 @@
     overlays.forEach((overlay, index) => {
       const minzoom = set.layers[overlay.vector].minzoom;
       // Draw each vector layer just above its WMTS counterpart.
-      const before = overlays[index + 1]?.id ?? (qgisLayers.length ? "qgis-0" : undefined);
+      const before = overlays[index + 1]?.id ?? (instance.getLayer("ranch") ? "ranch" : undefined);
       for (const spec of specs[overlay.id](minzoom, overlay.visible)) instance.addLayer(spec, before);
       instance.setLayerZoomRange(overlay.id, 0, minzoom);
       overlay.minzoom = Math.min(overlay.minzoom, minzoom);
@@ -355,6 +347,24 @@
     viewButton = controlButton({ label: "Show in 3D", content: "3D", onclick: () => (view3d = !view3d) });
     viewButton.setAttribute("aria-pressed", String(view3d));
     instance.addControl(buttonControl([viewButton]), "top-left");
+  }
+
+  // The Ranch archive, drawn above the county layers in one WMS request per
+  // tile. Without a member WMS the section stays hidden.
+  async function addRanchLayers(instance: MapLibreMap, disposed: () => boolean) {
+    const layers = await loadRanchLayers();
+    if (!layers.length || disposed()) return;
+    instance.addSource("ranch", {
+      type: "raster",
+      tiles: [mapTiles([layers[0].name], devicePixelRatio >= 1.5 ? 2 : 1)],
+      tileSize: 256,
+      bounds: extent,
+      minzoom: minZoom,
+      maxzoom: 20,
+      attribution: "Falls Creek Ranch",
+    });
+    instance.addLayer({ id: "ranch", type: "raster", source: "ranch", layout: { visibility: "none" } });
+    ranchLayers = layers;
   }
 
   type ControlButton = { label: string; content: string; onclick: () => void };
@@ -417,9 +427,6 @@
     instance.setPaintProperty("parcels", "raster-brightness-min", parcels["raster-brightness-min"]);
     instance.setPaintProperty("parcels", "raster-opacity", parcels["raster-opacity"]);
     if (vectors) instance.setPaintProperty("parcels-line", "line-color", parcelColor(basemap));
-    qgisLayers.forEach((_name, index) => {
-      instance.setLayoutProperty(`qgis-${index}`, "visibility", visibility(!qgisHidden.includes(index)));
-    });
     if (dem) {
       instance.setLayoutProperty("hillshade", "visibility", visibility(basemap === "none" || (view3d && basemap === "topo")));
     }
@@ -466,14 +473,16 @@
     untrack(() => map?.jumpTo({ zoom: map.getZoom() }));
   });
 
-  function toggleQgis(index: number, visible: boolean) {
-    qgisHidden = visible ? qgisHidden.filter((value) => value !== index) : [...qgisHidden, index];
-  }
+  // Redraw the Ranch layers whenever the switched-on set changes.
+  $effect(() => {
+    if (!map || !ready || !ranchLayers.length) return;
+    const shown = ranchLayers.filter((layer) => ranchShown.includes(layer.name)).map((layer) => layer.name);
+    map.setLayoutProperty("ranch", "visibility", visibility(shown.length > 0));
+    if (shown.length) map.getSource<RasterTileSource>("ranch")?.setTiles([mapTiles(shown, devicePixelRatio >= 1.5 ? 2 : 1)]);
+  });
 
-  // QGIS legends are rendered at 192 DPI; show them at their 96 DPI size.
-  function halveLegend(event: Event) {
-    const image = event.currentTarget as HTMLImageElement;
-    image.style.width = `${image.naturalWidth / 2}px`;
+  function toggleRanch(name: string, visible: boolean) {
+    ranchShown = visible ? [...ranchShown, name] : ranchShown.filter((value) => value !== name);
   }
 </script>
 
@@ -538,30 +547,25 @@
           </ul>
         </fieldset>
 
-        {#if qgisLayers.length}
+        {#if ranchLayers.length}
           <fieldset disabled={!ready}>
             <legend>Ranch layers</legend>
             <ul>
-              {#each qgisLayers as name, index (index)}
+              {#each ranchLayers as layer (layer.name)}
+                {@const shown = ranchShown.includes(layer.name)}
                 <li>
                   <label class="row">
-                    <span class="text"><span class="name">{name}</span></span>
+                    <span class="text"><span class="name">{layer.title}</span></span>
                     <input
                       class="switch"
                       type="checkbox"
                       role="switch"
-                      checked={!qgisHidden.includes(index)}
-                      onchange={(event) => toggleQgis(index, event.currentTarget.checked)}
+                      checked={shown}
+                      onchange={(event) => toggleRanch(layer.name, event.currentTarget.checked)}
                     />
                   </label>
-                  {#if !qgisHidden.includes(index)}
-                    <img
-                      class="legend-image"
-                      src={`/members/maps/legend/${index}.png`}
-                      alt={`Legend for ${name}`}
-                      loading="lazy"
-                      onload={halveLegend}
-                    />
+                  {#if shown}
+                    <img class="legend-image" src={legendImage(layer.name)} alt={`Key for ${layer.title}`} loading="lazy" />
                   {/if}
                 </li>
               {/each}
