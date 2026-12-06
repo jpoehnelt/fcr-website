@@ -27,31 +27,53 @@ const childText = (element: XmlElement, name: string) =>
   childrenNamed(element, name)[0]?.textContent?.trim() ?? "";
 
 /**
- * The drawable layers in a WMS capabilities document, top of the QGIS layer
- * tree first. Groups are skipped in favour of the layers inside them.
+ * A heading in the layer panel: a top-level QGIS group with the drawable
+ * layers inside it, or a run of ungrouped layers with no title.
  */
-export function readCapabilities(root: XmlElement): RanchLayer[] {
+export type RanchGroup = {
+  title: string | null;
+  layers: RanchLayer[];
+};
+
+/**
+ * The drawable layers in a WMS capabilities document, top of the QGIS layer
+ * tree first, under the project's top-level groups. Nested groups fold into
+ * the top-level group that holds them.
+ */
+export function readCapabilities(root: XmlElement): RanchGroup[] {
   const capability = childrenNamed(root, "Capability")[0];
   if (root.localName !== "WMS_Capabilities" || !capability) return [];
-  const layers: RanchLayer[] = [];
   const seen = new Set<string>();
-  const visit = (layer: XmlElement) => {
+  const leaves = (layer: XmlElement): RanchLayer[] => {
     const nested = childrenNamed(layer, "Layer");
-    if (nested.length) {
-      nested.forEach(visit);
-      return;
-    }
+    if (nested.length) return nested.flatMap(leaves);
     const name = childText(layer, "Name");
-    if (!layerName.test(name) || seen.has(name)) return;
+    if (!layerName.test(name) || seen.has(name)) return [];
     seen.add(name);
-    layers.push({ name, title: childText(layer, "Title") || name });
+    return [{ name, title: childText(layer, "Title") || name }];
   };
-  childrenNamed(capability, "Layer").forEach(visit);
-  return layers;
+  const groups: RanchGroup[] = [];
+  const add = (title: string | null, layers: RanchLayer[]) => {
+    if (!layers.length) return;
+    const last = groups.at(-1);
+    if (title === null && last && last.title === null) last.layers.push(...layers);
+    else groups.push({ title, layers });
+  };
+  // QGIS wraps the whole project in one root layer; its children are the
+  // top level of the layer tree.
+  for (const project of childrenNamed(capability, "Layer")) {
+    const top = childrenNamed(project, "Layer");
+    if (!top.length) add(null, leaves(project));
+    for (const child of top) {
+      const grouped = childrenNamed(child, "Layer").length > 0;
+      add(grouped ? childText(child, "Title") || childText(child, "Name") || null : null, leaves(child));
+    }
+  }
+  return groups;
 }
 
 /** Loads the archive layers, or none when the member WMS is unavailable. */
-export async function loadRanchLayers(): Promise<RanchLayer[]> {
+export async function loadRanchLayers(): Promise<RanchGroup[]> {
   try {
     const query = new URLSearchParams({ SERVICE: "WMS", REQUEST: "GetCapabilities", VERSION: "1.3.0" });
     const response = await fetch(`${memberWms}?${query}`, { credentials: "same-origin", redirect: "error" });
