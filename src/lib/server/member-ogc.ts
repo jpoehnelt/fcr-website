@@ -64,7 +64,7 @@ export async function memberOgc(request: MemberRequest, fetcher: typeof fetch = 
     };
     const response = await fetcher(origin + search, options);
     const contentType = response.headers.get("Content-Type")?.split(";")[0].trim();
-    if (response.status !== 200 || !contentType || !["application/xml", "text/xml", "image/png"].includes(contentType)) {
+    if (response.status !== 200 || !contentType || !["application/xml", "text/xml", "image/png", "application/json"].includes(contentType)) {
       await response.body?.cancel();
       return new Response(null, {
         status: response.status === 400 ? 400 : 502,

@@ -63,3 +63,16 @@ test("a missing origin credential prevents access", async () => {
     async () => assert.fail("Unexpected origin request"));
   assert.equal(response.status, 503);
 });
+
+test("trail feature info passes through private and uncached", async (ctx) => {
+  const open = ctx.mock.fn(async () => { throw new Error("Unexpected cache open"); });
+  const search = "?SERVICE=WMS&REQUEST=GetFeatureInfo&QUERY_LAYERS=trails_v6&INFO_FORMAT=application/json";
+  const answer = await memberOgc({ signedIn: true, method: "GET", search, token, caches: { open } }, async () =>
+    new Response('{"type":"FeatureCollection","features":[]}', {
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+    }));
+  assert.equal(answer.status, 200);
+  assert.equal(answer.headers.get("Content-Type"), "application/json");
+  assert.equal(answer.headers.get("Cache-Control"), "private, no-store");
+  assert.equal(open.mock.callCount(), 0);
+});

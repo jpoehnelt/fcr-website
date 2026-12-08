@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  isTrailLayer,
   legendImage,
   mapTiles,
+  mercatorMetres,
   readCapabilities,
+  readTrailInfo,
+  trailInfoUrl,
   type XmlElement,
 } from "../src/lib/components/member-maps/memberWms.ts";
 
@@ -102,4 +106,48 @@ test("legend requests name one layer", () => {
   assert.equal(query.get("REQUEST"), "GetLegendGraphic");
   assert.equal(query.get("LAYER"), "Ranch boundary");
   assert.equal(query.get("FORMAT"), "image/png");
+});
+
+test("only versioned trail layers answer clicks", () => {
+  assert.ok(isTrailLayer("trails_v6"));
+  assert.ok(isTrailLayer("trails_v12"));
+  for (const name of ["trails", "trails_v", "trails_v6,parcels", "parcels", "Trails_v6"]) assert.ok(!isTrailLayer(name), name);
+});
+
+test("a trail query is a small box centred on the click, in gateway limits", () => {
+  const { x, y } = mercatorMetres({ x: 0.5, y: 0.5 });
+  assert.equal(x, 0);
+  assert.equal(y, 0);
+  const query = new URLSearchParams(trailInfoUrl("trails_v6", 1000, -2000, 17).split("?")[1]);
+  // The gateway allows exactly these parameters for a feature query.
+  assert.deepEqual([...query.keys()].sort(), [
+    "BBOX", "CRS", "FEATURE_COUNT", "FI_LINE_TOLERANCE", "HEIGHT", "I", "INFO_FORMAT", "J",
+    "LAYERS", "QUERY_LAYERS", "REQUEST", "SERVICE", "STYLES", "VERSION", "WIDTH",
+  ]);
+  assert.equal(query.get("VERSION"), "1.3.0");
+  assert.equal(query.get("LAYERS"), "trails_v6");
+  assert.equal(query.get("QUERY_LAYERS"), "trails_v6");
+  assert.equal(query.get("INFO_FORMAT"), "application/json");
+  const [minX, minY, maxX, maxY] = query.get("BBOX")!.split(",").map(Number);
+  assert.ok(Math.abs((minX + maxX) / 2 - 1000) < 0.01 && Math.abs((minY + maxY) / 2 + 2000) < 0.01);
+  // MapLibre zoom 17 is about 0.6 m per pixel, so 21 px is about 12.5 m.
+  assert.ok(Math.abs(maxX - minX - 12.54) < 0.05, String(maxX - minX));
+  assert.equal(query.get("I"), "10");
+  assert.equal(Number(query.get("I")) * 2 + 1, Number(query.get("WIDTH")));
+});
+
+test("trail answers keep well-formed trails only", () => {
+  const properties = {
+    fid: 3, trail_id: "T9", kind: "trail", name: " Sample Loop ", section: 2,
+    grade_pct: -5, elev_from: 7400, elev_to: 7300, uses: 1, length_ft: 2000,
+  };
+  assert.deepEqual(readTrailInfo({ features: [{ properties: { ...properties, kind: "road" } }, { properties }] }), {
+    id: "T9", kind: "trail", name: "Sample Loop", section: 2, gradePct: -5,
+    lowFt: 7300, highFt: 7400, lengthFt: 2000,
+  });
+  assert.equal(readTrailInfo({ features: [{ properties: { ...properties, name: null } }] })?.name, null);
+  assert.equal(readTrailInfo({ features: [{ properties: { ...properties, length_ft: "2000" } }] }), undefined);
+  assert.equal(readTrailInfo({ features: [{ properties: { ...properties, trail_id: "<b>" } }] }), undefined);
+  assert.equal(readTrailInfo({ features: [] }), undefined);
+  assert.equal(readTrailInfo(null), undefined);
 });
