@@ -8,11 +8,24 @@
     LayerSpecification,
     Map as MapLibreMap,
     MapLayerMouseEvent,
+    MapMouseEvent,
+    Popup,
     RasterTileSource,
     SourceSpecification,
   } from "maplibre-gl";
   import { untrack } from "svelte";
-  import { legendImage, loadRanchLayers, mapTiles, type RanchGroup, type RanchLayer } from "./memberWms";
+  import {
+    isTrailLayer,
+    legendImage,
+    loadRanchLayers,
+    loadTrailInfo,
+    mapTiles,
+    mercatorMetres,
+    trailInfoUrl,
+    type RanchGroup,
+    type RanchLayer,
+    type TrailInfo,
+  } from "./memberWms";
   import { loadTileJson, ogc, terrainTileJson, vectorTileJson, type TileSet } from "./tilejson";
 
   type MapLibre = typeof import("maplibre-gl");
@@ -57,6 +70,8 @@
   let fillHeight = $state<number>();
   // The on-map 3D button, kept in step with `view3d`.
   let viewButton: HTMLButtonElement | undefined;
+  // The one open click popup; a newer click replaces it.
+  let popup: Popup | undefined;
 
   // Every layer comes from the Ranch's public OGC server, which caches USGS
   // and La Plata County data within 5 km of the Ranch:
@@ -206,7 +221,7 @@
         ready = true;
         void addVectors(maplibre, created, () => disposed);
         void addTerrain(created, () => disposed);
-        void addRanchLayers(created, () => disposed);
+        void addRanchLayers(maplibre, created, () => disposed);
       });
     }).catch(() => {
       if (disposed) return;
@@ -222,6 +237,7 @@
       dem = undefined;
       vectors = false;
       ranchGroups = [];
+      popup = undefined;
     };
   });
 
@@ -317,7 +333,8 @@
       const content = document.createElement("strong");
       content.className = "land-popup";
       content.textContent = titleCase(String(feature.properties.name || "Public land"));
-      new maplibre.Popup({ closeButton: false, maxWidth: "16rem" }).setLngLat(event.lngLat).setDOMContent(content).addTo(instance);
+      popup?.remove();
+      popup = new maplibre.Popup({ closeButton: false, maxWidth: "16rem" }).setLngLat(event.lngLat).setDOMContent(content).addTo(instance);
     });
     instance.on("mouseenter", "public-lands-fill", () => (instance.getCanvas().style.cursor = "pointer"));
     instance.on("mouseleave", "public-lands-fill", () => (instance.getCanvas().style.cursor = ""));
@@ -354,7 +371,7 @@
 
   // The Ranch archive, drawn above the county layers in one WMS request per
   // tile. Without a member WMS the section stays hidden.
-  async function addRanchLayers(instance: MapLibreMap, disposed: () => boolean) {
+  async function addRanchLayers(maplibre: MapLibre, instance: MapLibreMap, disposed: () => boolean) {
     const groups = await loadRanchLayers();
     const layers = groups.flatMap((group) => group.layers);
     if (!layers.length || disposed()) return;
@@ -369,6 +386,48 @@
     });
     instance.addLayer({ id: "ranch", type: "raster", source: "ranch", layout: { visibility: "none" } });
     ranchGroups = groups;
+
+    // A click on a switched-on trail asks the member WMS which trail it is.
+    let asking: AbortController | undefined;
+    instance.on("click", async (event: MapMouseEvent) => {
+      const layer = ranchShown.findLast(isTrailLayer);
+      asking?.abort();
+      if (!layer) return;
+      asking = new AbortController();
+      const { x, y } = mercatorMetres(maplibre.MercatorCoordinate.fromLngLat(event.lngLat));
+      const trail = await loadTrailInfo(trailInfoUrl(layer, x, y, instance.getZoom()), asking.signal);
+      if (!trail || disposed() || !ranchShown.includes(layer)) return;
+      popup?.remove();
+      popup = new maplibre.Popup({ closeButton: false, maxWidth: "16rem" })
+        .setLngLat(event.lngLat)
+        .setDOMContent(trailPopup(trail))
+        .addTo(instance);
+    });
+  }
+
+  const kindNames = { trail: "Trail", connector: "Connector", spur: "Spur" } as const;
+  const feet = new Intl.NumberFormat("en-US");
+
+  // Trail details from the WMS, written as text so nothing in them is markup.
+  function trailPopup(trail: TrailInfo) {
+    const content = document.createElement("div");
+    content.className = "trail-popup";
+    const kind = `${kindNames[trail.kind]} ${trail.id}`;
+    const lines = [
+      trail.name ?? kind,
+      [trail.name ? kind : null, trail.kind === "trail" ? `section ${trail.section}` : null].filter(Boolean).join(" · "),
+      [`${feet.format(trail.lengthFt)} ft`, trail.gradePct === null ? null : `${Math.abs(trail.gradePct)}% grade`]
+        .filter(Boolean).join(" · "),
+      trail.lowFt === null || trail.highFt === null
+        ? null
+        : `${feet.format(trail.lowFt)}–${feet.format(trail.highFt)} ft elevation`,
+    ];
+    lines.filter(Boolean).forEach((text, index) => {
+      const line = document.createElement(index ? "span" : "strong");
+      line.textContent = text;
+      content.append(line);
+    });
+    return content;
   }
 
   type ControlButton = { label: string; content: string; onclick: () => void };
@@ -1151,6 +1210,19 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
     font-family: var(--font-body);
+  }
+
+  .map-frame :global(.trail-popup) {
+    display: grid;
+    gap: 0.125rem;
+    font-size: var(--text-xs);
+    color: var(--muted-foreground);
+  }
+
+  .map-frame :global(.trail-popup strong) {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--foreground);
   }
 
   .map-frame :global(.land-popup) {

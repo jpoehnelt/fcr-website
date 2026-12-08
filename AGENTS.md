@@ -148,9 +148,12 @@ layers from the member WMS at `/members/ogc/` (`memberWms.ts`).
   EPSG:3857 tiles are kept for an hour in a named Worker cache, read only
   after the session check. Never expose the token to client code.
 - The map reads GetCapabilities and draws the switched-on layers with one
-  GetMap request per tile, plus GetLegendGraphic for keys. The gateway allows
-  only those operations and a fixed parameter set; do not add others to
-  requests. If the WMS is unavailable the FCR layers section stays hidden.
+  GetMap request per tile, plus GetLegendGraphic for keys. A click on a
+  switched-on trail layer (`trails_vN`) sends one GetFeatureInfo for that
+  layer, as JSON with no geometry, and shows the trail in a popup. The
+  gateway allows only those operations, feature queries only for the trail
+  layer, and a fixed parameter set; do not add others to requests. If the WMS
+  is unavailable the FCR layers section stays hidden.
 - The same host serves TileJSON for county vector tiles
   (`/vector/county-v1/`) and Terrarium-encoded USGS 3DEP terrain
   (`/terrain/3dep-v1/`). `tilejson.ts` validates them and rejects tiles on

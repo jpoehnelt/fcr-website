@@ -127,3 +127,103 @@ export function legendImage(layer: string): string {
   });
   return `${memberWms}?${query}`;
 }
+
+// The trail layer is the one Ranch layer that answers clicks; the gateway
+// refuses feature queries for any other. The name gains a version with each
+// republished release (trails_v6, trails_v7, ...).
+const trailLayerName = /^trails_v\d{1,3}$/;
+
+export const isTrailLayer = (name: string) => trailLayerName.test(name);
+
+// Web Mercator metres across the world, and MapLibre's 512 px zoom-0 tile.
+const worldMetres = 2 * Math.PI * 6378137;
+const clickBox = 21;
+
+/**
+ * A GetFeatureInfo URL for the trail under a click: a small image centred on
+ * the click, at the map's scale, so the line tolerance is in screen pixels.
+ * `x` and `y` are Web Mercator metres.
+ */
+export function trailInfoUrl(layer: string, x: number, y: number, zoom: number): string {
+  const half = (clickBox / 2) * (worldMetres / (512 * 2 ** zoom));
+  const centre = String((clickBox - 1) / 2);
+  const query = new URLSearchParams({
+    SERVICE: "WMS",
+    REQUEST: "GetFeatureInfo",
+    VERSION: "1.3.0",
+    LAYERS: layer,
+    QUERY_LAYERS: layer,
+    STYLES: "",
+    CRS: "EPSG:3857",
+    BBOX: [x - half, y - half, x + half, y + half].map((value) => value.toFixed(2)).join(","),
+    WIDTH: String(clickBox),
+    HEIGHT: String(clickBox),
+    I: centre,
+    J: centre,
+    INFO_FORMAT: "application/json",
+    FEATURE_COUNT: "1",
+    FI_LINE_TOLERANCE: "8",
+  });
+  return `${memberWms}?${query}`;
+}
+
+/** Web Mercator metres for a MapLibre MercatorCoordinate (0-1 across the world). */
+export const mercatorMetres = (unit: { x: number; y: number }) => ({
+  x: (unit.x - 0.5) * worldMetres,
+  y: (0.5 - unit.y) * worldMetres,
+});
+
+export type TrailInfo = {
+  id: string;
+  kind: "trail" | "connector" | "spur";
+  name: string | null;
+  section: number;
+  // Connectors and spurs carry no grade or elevation.
+  gradePct: number | null;
+  lowFt: number | null;
+  highFt: number | null;
+  lengthFt: number;
+};
+
+const kinds = new Set(["trail", "connector", "spur"]);
+const whole = (value: unknown): value is number => Number.isInteger(value);
+const wholeOrNull = (value: unknown): value is number | null => value === null || whole(value);
+
+/** The first well-formed trail in a GetFeatureInfo GeoJSON answer. */
+export function readTrailInfo(answer: unknown): TrailInfo | undefined {
+  const features = (answer as { features?: unknown })?.features;
+  if (!Array.isArray(features)) return;
+  for (const feature of features) {
+    const p = (feature as { properties?: Record<string, unknown> })?.properties;
+    if (!p) continue;
+    const { trail_id: id, kind, name, section, grade_pct: grade, elev_from: from, elev_to: to, length_ft: length } = p;
+    if (
+      typeof id !== "string" || !/^[A-Z]\d{1,3}$/.test(id) ||
+      typeof kind !== "string" || !kinds.has(kind) ||
+      !(name === null || (typeof name === "string" && name.length <= 80)) ||
+      !whole(section) || !whole(length) || !wholeOrNull(grade) ||
+      !wholeOrNull(from) || !wholeOrNull(to) || (from === null) !== (to === null)
+    ) continue;
+    return {
+      id,
+      kind: kind as TrailInfo["kind"],
+      name: name?.trim() || null,
+      section,
+      gradePct: grade,
+      lowFt: from === null || to === null ? null : Math.min(from, to),
+      highFt: from === null || to === null ? null : Math.max(from, to),
+      lengthFt: length,
+    };
+  }
+}
+
+/** The trail under a click, or nothing when there is none or the query fails. */
+export async function loadTrailInfo(url: string, signal?: AbortSignal): Promise<TrailInfo | undefined> {
+  try {
+    const response = await fetch(url, { credentials: "same-origin", redirect: "error", signal });
+    if (!response.ok || !/^application\/json\b/.test(response.headers.get("Content-Type") ?? "")) return;
+    return readTrailInfo(await response.json());
+  } catch {
+    return;
+  }
+}
