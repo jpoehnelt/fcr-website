@@ -146,6 +146,12 @@ test("trail answers keep well-formed trails only", () => {
     lowFt: 7300, highFt: 7400, lengthFt: 2000,
   });
   assert.equal(readTrailInfo({ features: [{ properties: { ...properties, name: null } }] })?.name, null);
+  const spur = { ...properties, trail_id: "S3", kind: "spur", grade_pct: null, elev_from: null, elev_to: null };
+  assert.deepEqual(readTrailInfo({ features: [{ properties: spur }] }), {
+    id: "S3", kind: "spur", name: "Sample Loop", section: 2, gradePct: null,
+    lowFt: null, highFt: null, lengthFt: 2000,
+  });
+  assert.equal(readTrailInfo({ features: [{ properties: { ...properties, elev_to: null } }] }), undefined);
   assert.equal(readTrailInfo({ features: [{ properties: { ...properties, length_ft: "2000" } }] }), undefined);
   assert.equal(readTrailInfo({ features: [{ properties: { ...properties, trail_id: "<b>" } }] }), undefined);
   assert.equal(readTrailInfo({ features: [] }), undefined);

@@ -178,14 +178,16 @@ export type TrailInfo = {
   kind: "trail" | "connector" | "spur";
   name: string | null;
   section: number;
-  gradePct: number;
-  lowFt: number;
-  highFt: number;
+  // Connectors and spurs carry no grade or elevation.
+  gradePct: number | null;
+  lowFt: number | null;
+  highFt: number | null;
   lengthFt: number;
 };
 
 const kinds = new Set(["trail", "connector", "spur"]);
 const whole = (value: unknown): value is number => Number.isInteger(value);
+const wholeOrNull = (value: unknown): value is number | null => value === null || whole(value);
 
 /** The first well-formed trail in a GetFeatureInfo GeoJSON answer. */
 export function readTrailInfo(answer: unknown): TrailInfo | undefined {
@@ -199,7 +201,8 @@ export function readTrailInfo(answer: unknown): TrailInfo | undefined {
       typeof id !== "string" || !/^[A-Z]\d{1,3}$/.test(id) ||
       typeof kind !== "string" || !kinds.has(kind) ||
       !(name === null || (typeof name === "string" && name.length <= 80)) ||
-      !whole(section) || !whole(grade) || !whole(from) || !whole(to) || !whole(length)
+      !whole(section) || !whole(length) || !wholeOrNull(grade) ||
+      !wholeOrNull(from) || !wholeOrNull(to) || (from === null) !== (to === null)
     ) continue;
     return {
       id,
@@ -207,8 +210,8 @@ export function readTrailInfo(answer: unknown): TrailInfo | undefined {
       name: name?.trim() || null,
       section,
       gradePct: grade,
-      lowFt: Math.min(from, to),
-      highFt: Math.max(from, to),
+      lowFt: from === null || to === null ? null : Math.min(from, to),
+      highFt: from === null || to === null ? null : Math.max(from, to),
       lengthFt: length,
     };
   }

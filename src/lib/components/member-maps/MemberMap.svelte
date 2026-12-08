@@ -416,8 +416,11 @@
     const lines = [
       trail.name ?? kind,
       [trail.name ? kind : null, trail.kind === "trail" ? `section ${trail.section}` : null].filter(Boolean).join(" · "),
-      `${feet.format(trail.lengthFt)} ft · ${Math.abs(trail.gradePct)}% grade`,
-      `${feet.format(trail.lowFt)}–${feet.format(trail.highFt)} ft elevation`,
+      [`${feet.format(trail.lengthFt)} ft`, trail.gradePct === null ? null : `${Math.abs(trail.gradePct)}% grade`]
+        .filter(Boolean).join(" · "),
+      trail.lowFt === null || trail.highFt === null
+        ? null
+        : `${feet.format(trail.lowFt)}–${feet.format(trail.highFt)} ft elevation`,
     ];
     lines.filter(Boolean).forEach((text, index) => {
       const line = document.createElement(index ? "span" : "strong");
