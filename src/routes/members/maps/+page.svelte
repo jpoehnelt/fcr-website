@@ -2,6 +2,8 @@
   import MemberPageHeader from "$lib/components/MemberPageHeader.svelte";
   import MemberSectionTabs from "$lib/components/MemberSectionTabs.svelte";
   import MemberMap from "$lib/components/member-maps/MemberMap.svelte";
+  import * as Alert from "$lib/components/ui/alert/index.js";
+  import ConstructionIcon from "@lucide/svelte/icons/construction";
   import type { PageData } from "./$types";
 
   let { data }: { data: PageData } = $props();
@@ -16,6 +18,14 @@
   <MemberPageHeader email={data.email} title="Ranch maps" lede="Aerial photos, property lines, elevation, and public land around the Ranch. Pinch, or hold Ctrl or ⌘ and scroll, to zoom." />
 
   <MemberSectionTabs active="maps">
+    <Alert.Root class="mb-4">
+      <ConstructionIcon class="size-4" />
+      <Alert.Title>Under construction</Alert.Title>
+      <Alert.Description>
+        This map is still being built. Layers, trail lines, and styling may change, and some data may be incomplete or
+        inaccurate. Don't rely on it for property boundaries or navigation.
+      </Alert.Description>
+    </Alert.Root>
     <MemberMap />
   </MemberSectionTabs>
 </div>
