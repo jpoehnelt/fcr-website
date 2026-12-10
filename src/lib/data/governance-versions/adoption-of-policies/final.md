@@ -6,7 +6,7 @@ PURPOSE: To adopt a standard procedure to be used in developing Policies in orde
 
 AUTHORITY: The Protective Covenants, Articles of Incorporation and Bylaws of the Association and Colorado law.
 
-EFFECTIVE DATE: [30 days after written adoption notice and website posting; adopted DATE]
+EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: The Association hereby adopts the following procedures to be followed in adopting Policies of the Association:
 

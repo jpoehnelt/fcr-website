@@ -1,4 +1,4 @@
-Falls Creek Ranch Association, Inc. Capital Reserve Fund Investment Governance Policy Effective [30 days after written adoption notice and website posting; adopted DATE]
+Falls Creek Ranch Association, Inc. Capital Reserve Fund Investment Governance Policy Effective February 1, 2027
 
 The Colorado Common Interest Ownership Act (CCIOA) requires that HOAs have a policy for how reserve funds shall be invested.
 
@@ -26,4 +26,4 @@ g) One or more banks may be used for investment options.
 
 h) Interest earned through investments shall remain with the designated capital fund. i) All reserve investment decisions shall be approved by a majority of the Board and noted in meeting minutes.
 
-Approved [DATE] Falls Creek Ranch Board of Directors
+Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)

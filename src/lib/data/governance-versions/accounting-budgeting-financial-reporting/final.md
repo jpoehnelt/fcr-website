@@ -1,4 +1,4 @@
-Falls Creek Ranch Association, Inc. Accounting, Budgeting and Financial Reporting Policies Effective [DATE]
+Falls Creek Ranch Association, Inc. Accounting, Budgeting and Financial Reporting Policies Effective February 1, 2027
 
 CPA and bookkeeping services provided by FredrickZink and Associates, Certified Public Accountants. 954 E 2nd Avenue, Ste 201, Durango CO 81301. A change in CPA or Bookkeeper (bonded) will require board approval.
 
@@ -62,4 +62,4 @@ The above financial Treasurer generated financial reports are reviewed and accep
 
 Income tax: Under the Internal Revenue Code, homeowners' associations may file and pay taxes as a Corporation or may elect, in certain circumstances stipulated by Internal Revenue Code Section 528, to file as a Homeowners' Association. FCR qualifies as a tax-exempt homeowners' association under IRC Section 528. Under that Section, the Association is not taxed on income and expenses related to its exempt purpose, which is the acquisition, construction, management, maintenance, and care of Association property. The Association's tax returns are to be filed by November 15 annually for the preceding fiscal year.
 
-Approved [DATE] Falls Creek Ranch Board of Directors
+Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)

@@ -1,5 +1,3 @@
-DRAFT
-
 FALLS CREEK RANCH ASSOCIATION RETENTION AND DESTRUCTION OF RECORDS POLICY
 
 In accordance with CCIOA and the Colorado Revised Nonprofit Corporation Act, and in addition to any records specifically defined in the Association's governing documents or expressly required by Section 38-33.3-209.4, Falls Creek Ranch Association shall maintain the following records of the Association for purposes of document retention and production to owners, and according to the guidelines below:

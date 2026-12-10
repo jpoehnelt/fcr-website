@@ -8,7 +8,7 @@ PURPOSE: To adopt a uniform procedure to be followed when enforcing covenants an
 
 AUTHORITY: The Protective Covenants, Articles of Incorporation and Bylaws of the Association, and Colorado law.
 
-EFFECTIVE DATE: [30 days after written adoption notice and website posting; adopted DATE]
+EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: The Association hereby adopts the following procedures to be followed when enforcing the covenants and rules of the Association:
 

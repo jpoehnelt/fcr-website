@@ -6,7 +6,7 @@ PURPOSE: To facilitate the efficient operation of Owner and Board meetings and t
 
 AUTHORITY: The Protective Covenants, Articles of Incorporation, and Bylaws of the Association and Colorado law.
 
-EFFECTIVE DATE: [30 days after written adoption notice and website posting; adopted DATE]
+EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: 1. The Association hereby adopts the following procedures regarding the conduct of meetings:
 

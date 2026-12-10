@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinkedPolicyText from "$lib/components/LinkedPolicyText.svelte";
   import MemberPageHeader from "$lib/components/MemberPageHeader.svelte";
   import PolicyVersionDiff, {
     type CompareLayout,
@@ -133,6 +134,7 @@
       value === "original" ||
       value === "proposed" ||
       value === "final" ||
+      value === "lean" ||
       value === "working"
     );
   }
@@ -516,9 +518,7 @@
         <div class="detail-title-block">
           <h2 class="detail-title">{selectedDraft.title}</h2>
           <p class="detail-meta">
-            {selectedDraft.source} · {categoryFullLabel(selectedDraft)}{selectedDraft.ccioaTopic
-              ? ` (${selectedDraft.ccioaTopic})`
-              : ""}{(todoCounts[selectedDraft.id] ?? 0) > 0
+            {selectedDraft.source} · {categoryFullLabel(selectedDraft)}{#if selectedDraft.ccioaTopic}{" "}(<LinkedPolicyText text={selectedDraft.ccioaTopic} highlightTodos={false} />){/if}{(todoCounts[selectedDraft.id] ?? 0) > 0
               ? ` · ${todoCounts[selectedDraft.id]} open`
               : ""}
           </p>
@@ -605,12 +605,16 @@
           Review notes &amp; key terms ({selectedDraft.reviewFlags.length} notes)
         </summary>
         <div class="context-drawer-body">
-          <p class="draft-summary">{selectedDraft.summary}</p>
+          <p class="draft-summary">
+            <LinkedPolicyText text={selectedDraft.summary} highlightTodos={false} />
+          </p>
 
           {#if selectedDraft.reviewFlags.length > 0}
             <ul class="review-flags-list">
               {#each selectedDraft.reviewFlags as flag (flag)}
-                <li>{flag}</li>
+                <li>
+                  <LinkedPolicyText text={flag} highlightTodos={false} />
+                </li>
               {/each}
             </ul>
           {/if}
@@ -633,7 +637,11 @@
                       {#each selectedDraft.versions as version (version.key)}
                         {@const val = row.values[version.key] ?? ""}
                         <td class:is-todo={val.includes("[TODO")}>
-                          {val || "N/A"}
+                          {#if val}
+                            <LinkedPolicyText text={val} />
+                          {:else}
+                            N/A
+                          {/if}
                         </td>
                       {/each}
                     </tr>
@@ -712,6 +720,19 @@
                 <span class="doc-desc">{doc.description}</span>
               </li>
             {/each}
+            <li>
+              <a
+                href="https://leg.colorado.gov/laws/colorado-revised-statutes"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Colorado Revised Statutes (Official General Assembly Index)
+                <ExternalLinkIcon size={12} />
+              </a>
+              <span class="doc-desc">
+                Official state statute portal (CCIOA Title 38 Article 33.3 and Nonprofit Act Title 7). Inline C.R.S. links in this viewer open directly to colorado.public.law section text.
+              </span>
+            </li>
           </ul>
         </div>
       </details>

@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   computeDocumentDiff,
   countTodoMarkers,
+  getCrsUrl,
+  splitCrsSegments,
   splitLeadingHeading,
   splitTodoSegments,
 } from "../src/lib/governance-diff.ts";
@@ -105,4 +107,66 @@ test("splitLeadingHeading separates policy labels and numbered clauses", () => {
     heading: null,
     body: "Plain paragraph without prefix.",
   });
+});
+
+test("splitCrsSegments links C.R.S. sections and ignores non-statute numbers", () => {
+  assert.equal(getCrsUrl("38-33.3-209.5"), "https://colorado.public.law/statutes/crs_38-33.3-209.5");
+
+  assert.deepEqual(
+    splitCrsSegments("C.R.S. 38-33.3-209.5(1)(b)(I) and 38-33.3-308, 7-127-203."),
+    [
+      {
+        kind: "crs",
+        text: "C.R.S. 38-33.3-209.5(1)(b)(I)",
+        section: "38-33.3-209.5",
+        href: "https://colorado.public.law/statutes/crs_38-33.3-209.5",
+      },
+      { kind: "text", text: " and " },
+      {
+        kind: "crs",
+        text: "38-33.3-308",
+        section: "38-33.3-308",
+        href: "https://colorado.public.law/statutes/crs_38-33.3-308",
+      },
+      { kind: "text", text: ", " },
+      {
+        kind: "crs",
+        text: "7-127-203",
+        section: "7-127-203",
+        href: "https://colorado.public.law/statutes/crs_7-127-203",
+      },
+      { kind: "text", text: "." },
+    ],
+  );
+
+  assert.deepEqual(
+    splitCrsSegments(
+      "section 7-136-106, C.R.S., section 24-71.3-105, C.R.S., and section 38-33-110 (7)",
+    ).filter((s) => s.kind === "crs"),
+    [
+      {
+        kind: "crs",
+        text: "7-136-106",
+        section: "7-136-106",
+        href: "https://colorado.public.law/statutes/crs_7-136-106",
+      },
+      {
+        kind: "crs",
+        text: "24-71.3-105",
+        section: "24-71.3-105",
+        href: "https://colorado.public.law/statutes/crs_24-71.3-105",
+      },
+      {
+        kind: "crs",
+        text: "38-33-110 (7)",
+        section: "38-33-110",
+        href: "https://colorado.public.law/statutes/crs_38-33-110",
+      },
+    ],
+  );
+
+  const nonStatutes = "FY 22-2324-25, phone (970) 247-0506, date 2/18/26, typo 18-33.3-303.";
+  assert.deepEqual(splitCrsSegments(nonStatutes), [
+    { kind: "text", text: nonStatutes },
+  ]);
 });

@@ -1,5 +1,3 @@
-DRAFT
-
 FALLS CREEK RANCH ASSOCIATION GOVERNANCE POLICY
 
 INSPECTION AND COPYING OF ASSOCIATION RECORDS
@@ -72,6 +70,6 @@ INSPECTION AND COPYING OF ASSOCIATION RECORDS
 
 (7) Association records and the information contained within those records shall not be used for commercial purposes.
 
-Effective Date: [30 days after written adoption notice and website posting; adopted DATE]
+Effective Date: February 1, 2027
 
 Approved by FCR Board of Directors (companion Bylaws Section 7.2 amendment recommended under Section 12.1).

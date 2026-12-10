@@ -25,6 +25,12 @@ test("proposed governance catalog covers all 14 drafts with unique ids and readi
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
     assert.ok(draft.source.length > 0, `${draft.id} needs source`);
     assert.ok(draft.keyTerms.length >= 2, `${draft.id} should define keyTerms`);
+    for (const term of draft.keyTerms) {
+      assert.ok(
+        typeof term.values.lean === "string" && term.values.lean.trim().length > 0,
+        `${draft.id} keyTerm "${term.label}" needs a lean summary`,
+      );
+    }
   }
 });
 
@@ -53,8 +59,13 @@ test("all referenced current policy and governing document uploads exist in stat
 test("every policy version slot has a clean normalized snapshot without synthetic cover notes", () => {
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
     assert.ok(
-      draft.versions.length >= 2 && draft.versions.length <= 3,
-      `${draft.id} should have 2 or 3 version slots`,
+      draft.versions.length >= 3 && draft.versions.length <= 4,
+      `${draft.id} should have 3 or 4 version slots`,
+    );
+    assert.equal(
+      draft.versions.some((v) => v.key === "lean"),
+      true,
+      `${draft.id} should include a lean version slot`,
     );
     const hasOriginal = draft.versions.some((v) => v.key === "original");
     if (draft.currentPolicyHref) {
@@ -82,6 +93,11 @@ test("every policy version slot has a clean normalized snapshot without syntheti
         false,
         `${diskPath} still starts with synthetic cover note`,
       );
+      assert.notEqual(
+        content.split(/\r?\n/, 1)[0].trim().toUpperCase(),
+        "DRAFT",
+        `${diskPath} still starts with standalone DRAFT heading`,
+      );
       assert.equal(
         content.includes("\ufffd"),
         false,
@@ -92,14 +108,43 @@ test("every policy version slot has a clean normalized snapshot without syntheti
         false,
         `${diskPath} contains pilcrow character`,
       );
-      if (version.key === "final") {
+      if (version.key === "final" || version.key === "lean") {
         assert.equal(
           content.includes("§"),
           false,
           `${diskPath} contains section symbol`,
         );
+        assert.equal(
+          content.includes("[DATE]") ||
+            content.includes("[30 days after written adoption notice"),
+          false,
+          `${diskPath} still contains placeholder effective date`,
+        );
       }
     }
+  }
+
+  const deduplicatedPolicies = [
+    "conduct-of-meetings",
+    "conflict-of-interests",
+    "inspection-and-copying-of-records",
+    "retention-and-destruction",
+    "adr",
+    "collection",
+    "enforcement",
+    "capital-reserve-fund-governance",
+    "capital-reserve-fund-investment",
+    "accounting-budgeting-financial-reporting",
+  ];
+  for (const id of deduplicatedPolicies) {
+    const finalText = fs.readFileSync(path.join(versionsRoot, id, "final.md"), "utf8");
+    const leanText = fs.readFileSync(path.join(versionsRoot, id, "lean.md"), "utf8");
+    const finalWords = finalText.trim().split(/\s+/).length;
+    const leanWords = leanText.trim().split(/\s+/).length;
+    assert.ok(
+      leanWords < finalWords,
+      `${id}/lean.md (${leanWords} words) should be shorter than final.md (${finalWords} words)`,
+    );
   }
 
   const serializedCatalog = JSON.stringify({

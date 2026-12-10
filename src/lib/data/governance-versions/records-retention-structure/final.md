@@ -1,5 +1,3 @@
-DRAFT
-
 FALLS CREEK RANCH ASSOCIATION RECORDS RETENTION STRUCTURE
 
 SUGGESTED DIGITAL FILE STRUCTURE FOR BOARD AND MEMBER ACCESS ONLY 1. Create folders specific to general areas. 2. Board member(s), or the Board's designee(s) are responsible for adding files, purging files when necessary or editing files within the appropriate folder(s) according to record retention guidelines. 3. Access/security levels will be determined for specific individuals (e.g., Board members, Committee Chairs/members, etc.).
@@ -36,4 +34,4 @@ Current known vendors/contracts (in no particular order):
 
 Ranch Manager (do we have a written contract? - not in Ranch records) Kern Rucker (do we have a written contract? - not in Ranch records) Waste Management (dumpsters) Altitude Community Law (HOA attorney) Western Chipseal (chipseal FC Main) Ryder Mountain Customs LLC (snowplowing and road maintenance) Visionary (internet support and free accounts for Ranch infrastructure) Basin Coop (generators' propane) Stone Peak Power (annual maint for two water treatment building generators) Pioneer Energy Management (water meter reading, billing, data reporting) Tom Riley, LLC (water system ORC) Randal McKown (agreement re new access road to private lot and upper water tank) Brown's Hill Engineering (SCADA system vendor - no contract; call as needed) Fire mitigation recurring vendors?? Others?
 
-Internal Operations Guide (Draft 2/18/26 Mary Ann Bryant; [TODO: obtain written contracts for Ranch Manager and Kern Rucker and confirm ACC spreadsheet access]).
+Internal Operations Guide (Draft 2/18/26, Mary Ann Bryant, Recordkeeper)

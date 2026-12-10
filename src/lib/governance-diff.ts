@@ -320,3 +320,48 @@ export function splitLeadingHeading(text: string): {
     body: match[2],
   };
 }
+
+export type CrsTextSegment =
+  | { kind: "text"; text: string }
+  | { kind: "crs"; text: string; section: string; href: string };
+
+const CRS_CITATION_REGEX =
+  /(?<![0-9.-])(?:C\.R\.S\.?\s+)?((?:38-33(?:\.3)?|7-1\d\d|24-71\.3)-\d+(?:\.\d+)?)(?![0-9]|\.\d)(?:\([0-9a-zA-Z.]+\)|\s\(\d[0-9a-zA-Z.]*\))*/g;
+
+/**
+ * Builds the canonical colorado.public.law URL for a C.R.S. section number.
+ */
+export function getCrsUrl(section: string): string {
+  return `https://colorado.public.law/statutes/crs_${section}`;
+}
+
+/**
+ * Splits text into plain text segments and linked Colorado Revised Statutes citations.
+ */
+export function splitCrsSegments(text: string): CrsTextSegment[] {
+  if (!text) return [];
+  const segments: CrsTextSegment[] = [];
+  let cursor = 0;
+
+  for (const match of text.matchAll(CRS_CITATION_REGEX)) {
+    const start = match.index ?? 0;
+    const fullMatch = match[0];
+    const section = match[1];
+    if (start > cursor) {
+      segments.push({ kind: "text", text: text.slice(cursor, start) });
+    }
+    segments.push({
+      kind: "crs",
+      text: fullMatch,
+      section,
+      href: getCrsUrl(section),
+    });
+    cursor = start + fullMatch.length;
+  }
+
+  if (cursor < text.length) {
+    segments.push({ kind: "text", text: text.slice(cursor) });
+  }
+
+  return segments;
+}

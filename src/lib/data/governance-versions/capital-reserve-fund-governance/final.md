@@ -1,4 +1,4 @@
-Falls Creek Ranch Association, Inc. Capital Reserve Fund Governance Policy Effective [30 days after written adoption notice and website posting; adopted DATE]
+Falls Creek Ranch Association, Inc. Capital Reserve Fund Governance Policy Effective February 1, 2027
 
 Colorado Common Interest Ownership Act (CCIOA) does not require a capital reserve study be conducted, but it does recommend it as good business practice for HOAs. CCIOA does require a policy for how and when a reserve study may be done and how reserve funds shall be invested.
 
@@ -24,4 +24,4 @@ The Board maintains the authority to adjust the level of contributions periodica
 
 6. This policy shall remain in place until such time as any other governance structure relating to reserve funds or capital project governance is approved by the Board or modified by state law at which time our reserve policy will be reassessed.
 
-Approved [DATE] Falls Creek Ranch Board of Directors
+Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)

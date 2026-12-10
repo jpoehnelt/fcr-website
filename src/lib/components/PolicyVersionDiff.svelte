@@ -1,4 +1,5 @@
 <script lang="ts">
+  import LinkedPolicyText from "$lib/components/LinkedPolicyText.svelte";
   import { getPolicyVersionText } from "$lib/data/governanceVersionTexts.js";
   import type {
     ComparableVersionKey,
@@ -9,7 +10,6 @@
     computeDocumentDiff,
     splitLeadingHeading,
     splitParagraphs,
-    splitTodoSegments,
   } from "$lib/governance-diff.js";
   import {
     applyWorkingEdits,
@@ -558,32 +558,14 @@
                   <p class="para-text">
                     {#if split.heading}
                       <strong class="clause-heading">
-                        {#each splitTodoSegments(split.heading) as seg, si (si)}
-                          {#if seg.kind === "todo"}
-                            <span class="todo-marker">{seg.text}</span>
-                          {:else}
-                            {seg.text}
-                          {/if}
-                        {/each}
+                        <LinkedPolicyText text={split.heading} />
                       </strong>
                       {#if split.body}
                         {" "}
-                        {#each splitTodoSegments(split.body) as seg, si (si)}
-                          {#if seg.kind === "todo"}
-                            <span class="todo-marker">{seg.text}</span>
-                          {:else}
-                            {seg.text}
-                          {/if}
-                        {/each}
+                        <LinkedPolicyText text={split.body} />
                       {/if}
                     {:else}
-                      {#each splitTodoSegments(para) as seg, si (si)}
-                        {#if seg.kind === "todo"}
-                          <span class="todo-marker">{seg.text}</span>
-                        {:else}
-                          {seg.text}
-                        {/if}
-                      {/each}
+                      <LinkedPolicyText text={para} />
                     {/if}
                   </p>
 
@@ -736,53 +718,29 @@
           >
             {#if block.type === "equal"}
               <p class="diff-para">
-                {#each splitTodoSegments(block.text) as seg, si (si)}
-                  {#if seg.kind === "todo"}
-                    <span class="todo-marker">{seg.text}</span>
-                  {:else}
-                    {seg.text}
-                  {/if}
-                {/each}
+                <LinkedPolicyText text={block.text} />
               </p>
             {:else if block.type === "add"}
               <p class="diff-para diff-para-add">
                 <span class="diff-tag diff-tag-add">Added</span>
-                {#each splitTodoSegments(block.text) as seg, si (si)}
-                  {#if seg.kind === "todo"}
-                    <span class="todo-marker">{seg.text}</span>
-                  {:else}
-                    {seg.text}
-                  {/if}
-                {/each}
+                <LinkedPolicyText text={block.text} />
               </p>
             {:else if block.type === "remove"}
               <p class="diff-para diff-para-remove">
                 <span class="diff-tag diff-tag-remove">Removed</span>
-                {block.text}
+                <LinkedPolicyText text={block.text} highlightTodos={false} />
               </p>
             {:else}
               <p class="diff-para diff-para-modify">
                 {#each block.tokens as token, ti (ti)}
                   {#if token.type === "add"}
                     <ins class="word-ins">
-                      {#each splitTodoSegments(token.text) as seg, si (si)}
-                        {#if seg.kind === "todo"}
-                          <span class="todo-marker">{seg.text}</span>
-                        {:else}
-                          {seg.text}
-                        {/if}
-                      {/each}
+                      <LinkedPolicyText text={token.text} />
                     </ins>
                   {:else if token.type === "remove"}
                     <del class="word-del">{token.text}</del>
                   {:else}
-                    {#each splitTodoSegments(token.text) as seg, si (si)}
-                      {#if seg.kind === "todo"}
-                        <span class="todo-marker">{seg.text}</span>
-                      {:else}
-                        {seg.text}
-                      {/if}
-                    {/each}
+                    <LinkedPolicyText text={token.text} />
                   {/if}
                 {/each}
               </p>
@@ -809,9 +767,13 @@
           >
             <div class="side-cell side-cell-left">
               {#if block.type === "equal"}
-                <p class="diff-para">{block.text}</p>
+                <p class="diff-para">
+                  <LinkedPolicyText text={block.text} highlightTodos={false} />
+                </p>
               {:else if block.type === "remove"}
-                <p class="diff-para diff-para-remove">{block.text}</p>
+                <p class="diff-para diff-para-remove">
+                  <LinkedPolicyText text={block.text} highlightTodos={false} />
+                </p>
               {:else if block.type === "add"}
                 <p class="diff-placeholder">Not in {fromMeta.shortLabel}</p>
               {:else}
@@ -820,7 +782,7 @@
                     {#if token.type === "remove"}
                       <del class="word-del">{token.text}</del>
                     {:else if token.type === "equal"}
-                      {token.text}
+                      <LinkedPolicyText text={token.text} highlightTodos={false} />
                     {/if}
                   {/each}
                 </p>
@@ -830,23 +792,11 @@
             <div class="side-cell side-cell-right">
               {#if block.type === "equal"}
                 <p class="diff-para">
-                  {#each splitTodoSegments(block.text) as seg, si (si)}
-                    {#if seg.kind === "todo"}
-                      <span class="todo-marker">{seg.text}</span>
-                    {:else}
-                      {seg.text}
-                    {/if}
-                  {/each}
+                  <LinkedPolicyText text={block.text} />
                 </p>
               {:else if block.type === "add"}
                 <p class="diff-para diff-para-add">
-                  {#each splitTodoSegments(block.text) as seg, si (si)}
-                    {#if seg.kind === "todo"}
-                      <span class="todo-marker">{seg.text}</span>
-                    {:else}
-                      {seg.text}
-                    {/if}
-                  {/each}
+                  <LinkedPolicyText text={block.text} />
                 </p>
               {:else if block.type === "remove"}
                 <p class="diff-placeholder">Removed in {toMeta.shortLabel}</p>
@@ -855,22 +805,10 @@
                   {#each block.tokens as token, ti (ti)}
                     {#if token.type === "add"}
                       <ins class="word-ins">
-                        {#each splitTodoSegments(token.text) as seg, si (si)}
-                          {#if seg.kind === "todo"}
-                            <span class="todo-marker">{seg.text}</span>
-                          {:else}
-                            {seg.text}
-                          {/if}
-                        {/each}
+                        <LinkedPolicyText text={token.text} />
                       </ins>
                     {:else if token.type === "equal"}
-                      {#each splitTodoSegments(token.text) as seg, si (si)}
-                        {#if seg.kind === "todo"}
-                          <span class="todo-marker">{seg.text}</span>
-                        {:else}
-                          {seg.text}
-                        {/if}
-                      {/each}
+                      <LinkedPolicyText text={token.text} />
                     {/if}
                   {/each}
                 </p>
@@ -1202,14 +1140,6 @@
     border-radius: 4px;
     font-size: 0.85rem;
     color: var(--fcr-charcoal, #1e2421);
-  }
-
-  .todo-marker {
-    background: #fef3c7;
-    color: #78350f;
-    padding: 0.05rem 0.25rem;
-    border-radius: 3px;
-    font-weight: 500;
   }
 
   .empty-note {

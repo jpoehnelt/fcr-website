@@ -8,7 +8,7 @@ PURPOSE: To adopt a standard procedure to be followed for alternative dispute re
 
 AUTHORITY: The Protective Covenants, Articles and Bylaws of the Association and Colorado law.
 
-EFFECTIVE DATE: [30 days after written adoption notice and website posting; adopted DATE]
+EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: The Association hereby adopts the following Policy and Procedures:
 

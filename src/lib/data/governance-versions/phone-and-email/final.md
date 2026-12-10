@@ -6,7 +6,7 @@ PURPOSE: To provide a policy and procedure by which owners and their designated 
 
 AUTHORITY: The Protective Covenants, Bylaws, Articles, and the Act.
 
-EFFECTIVE DATE: [30 days after written adoption notice and website posting; adopted DATE]
+EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: 1. The Association gives notice of its adoption of the following Policy and Procedure (“Policy”) pursuant to which Owners and their designated contacts, if applicable, are requested to register their phone number and email address with the Association for notification purposes pursuant to the Act. The Policy is as follows:
 

@@ -1,5 +1,3 @@
-DRAFT
-
 FALLS CREEK RANCH ASSOCIATION RECORDS RETENTION STRUCTURE
 
 SUGGESTED DIGITAL FILE STRUCTURE FOR BOARD AND MEMBER ACCESS ONLY 1. Create folders specific to general areas. 2. Board member(s), or the Board's designee(s) are responsible for adding files, purging files when necessary or editing files within the appropriate folder(s) according to record retention guidelines. 3. Access/security levels will be determined for specific individuals (e.g., Board members, Committee Chairs/members, etc.).

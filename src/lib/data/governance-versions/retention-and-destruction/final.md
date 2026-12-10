@@ -1,5 +1,3 @@
-DRAFT
-
 FALLS CREEK RANCH ASSOCIATION RETENTION AND DESTRUCTION OF RECORDS POLICY
 
 In accordance with CCIOA and the Colorado Revised Nonprofit Corporation Act, and in addition to any records specifically defined in the Association's governing documents or expressly required by Section 38-33.3-209.4, Falls Creek Ranch Association shall maintain the following records of the Association for purposes of document retention and production to owners, and according to the guidelines below:
@@ -56,6 +54,6 @@ In accordance with CCIOA and the Colorado Revised Nonprofit Corporation Act, and
 
 6. Security measures for storage of records Any records allowed to be viewed by the public shall be posted to the Association website for "read-only" access. Association member access/restriction levels will be established for: viewing only, editing, adding, moving or removing files and folders. Records shall be stored on a secure cloud platform with encryption, access controls and an automatic backup system. Any paper records shall be centrally stored in a secure, locked facility on the Association property.
 
-Effective Date: [30 days after written adoption notice and website posting; adopted DATE]
+Effective Date: February 1, 2027
 
 Approved by FCR Board of Directors.
