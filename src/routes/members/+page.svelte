@@ -11,6 +11,7 @@
   import FileTextIcon from "@lucide/svelte/icons/file-text";
   import FlameIcon from "@lucide/svelte/icons/flame";
   import MailIcon from "@lucide/svelte/icons/mail";
+  import ScaleIcon from "@lucide/svelte/icons/scale";
   import type { PageData } from "./$types";
 
   const { data }: { data: PageData } = $props();
@@ -45,6 +46,12 @@
       description: "Wildfire preparation and Ranch safety resources",
       href: "/fire_safety/",
       icon: FlameIcon,
+    },
+    {
+      title: "Proposed 2026 policies",
+      description: "Draft governance policy updates under Board review",
+      href: "/members/governance-review/",
+      icon: ScaleIcon,
     },
     {
       title: "Contact the board",
