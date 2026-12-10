@@ -9,8 +9,8 @@ description: "Manages the upkeep and use of the court for members."
 
   const frontmatter = {
     committee: {
-      chairs: [],
-      members: [],
+      chairs: ["Gary Steinbach"],
+      members: ["Lisa Bayer"],
       email: "tennis-pickleball@fallscreekranch.org"
     }
   };
