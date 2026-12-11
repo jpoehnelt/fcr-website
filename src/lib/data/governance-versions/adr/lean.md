@@ -4,7 +4,7 @@ EFFECTIVE DATE: February 1, 2027
 
 AUTHORITY: Bylaws Section 10.1 and C.R.S. 38-33.3-209.5(1)(b)(VIII) and 38-33.3-124.
 
-1. Bylaws Alignment and Scope. Pursuant to Bylaws Section 10.1 (which is incorporated here and not restated), mediation is a mandatory precondition to filing a legal complaint between an Owner and the Association after Notice and Hearing procedures have been exhausted, except where immediate injunctive relief is required for public health or safety, where a statute of limitations would expire before mediation can occur, or for statutory collection/foreclosure pre-filing notices governed by the Collection Policy and HB24-1337. Alternative Dispute Resolution ("ADR") includes mediation or, if mutually agreed in writing, non-binding or binding arbitration.
+1. Bylaws Alignment and Scope. Pursuant to Bylaws Section 10.1 (which is incorporated here and not restated), mediation is a mandatory precondition to filing a legal complaint between an Owner and the Association after Notice and Hearing procedures have been exhausted, except where immediate injunctive relief is required for public health or safety, where a statute of limitations would expire before mediation can occur, or for statutory collection/foreclosure pre-filing notices governed by the Collection Policy and C.R.S. 38-33.3-316. Alternative Dispute Resolution ("ADR") includes mediation or, if mutually agreed in writing, non-binding or binding arbitration.
 
 2. Initiation and Procedural Rules.
 

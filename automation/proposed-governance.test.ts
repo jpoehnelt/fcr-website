@@ -62,11 +62,12 @@ test("every policy version slot has a clean normalized snapshot without syntheti
       draft.versions.length >= 3 && draft.versions.length <= 4,
       `${draft.id} should have 3 or 4 version slots`,
     );
-    assert.equal(
-      draft.versions.some((v) => v.key === "lean"),
-      true,
-      `${draft.id} should include a lean version slot`,
-    );
+    const finalVersion = draft.versions.find((v) => v.key === "final");
+    const leanVersion = draft.versions.find((v) => v.key === "lean");
+    assert.equal(finalVersion?.label, "Full (Reconciled)");
+    assert.equal(finalVersion?.shortLabel, "Full");
+    assert.equal(leanVersion?.label, "Final (Lean)");
+    assert.equal(leanVersion?.shortLabel, "Final");
     const hasOriginal = draft.versions.some((v) => v.key === "original");
     if (draft.currentPolicyHref) {
       assert.equal(

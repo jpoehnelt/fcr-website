@@ -56,14 +56,14 @@ function makeVersions(
   });
   list.push({
     key: "final",
-    label: "Final (Draft)",
-    shortLabel: "Final",
+    label: "Full (Reconciled)",
+    shortLabel: "Full",
     date: "February 1, 2027",
   });
   list.push({
     key: "lean",
-    label: "Lean (No Bylaws / CCIOA Duplication)",
-    shortLabel: "Lean",
+    label: "Final (Lean)",
+    shortLabel: "Final",
     date: "February 1, 2027",
   });
   return list;
