@@ -12,7 +12,7 @@ AUTHORITY: Bylaws Section 11.2 (Fiscal Year), Bylaws Sections 4.7 and 11.6 (Rese
 
 (b) Capitalization & Depreciation: Equipment and property costing $5,000 or more with an estimated useful life of 3+ years are capitalized and tracked on the Fixed Asset Depreciation Schedule; items under those thresholds are expensed when incurred. Qualifying Common Property capital assets meeting the 4-part Reserve Component test are tracked under the Capital Reserve Fund Governance Policy and not restated here.
 
-(c) Four Accounting Classes (Funds): Financial transactions are classified into four funds: (i) Operating Fund; (ii) General Capital Reserve Fund; (iii) Water Capital Reserve Fund; and (iv) Grant Reserve Fund (holding $30,000 Operating cash seed returned upon dissolution, sweeping balances above $30,000 back to Operating; [TODO: Treasurer/Board to confirm whether Grant Reserve Fund still maintains $30,000 Operating cash]).
+(c) Four Accounting Classes (Funds): Financial transactions are classified into four funds: (i) Operating Fund; (ii) General Capital Reserve Fund; (iii) Water Capital Reserve Fund; and (iv) Grant Reserve Fund (tracking restricted grant resources and grant-specific obligations).
 
 3. Budgeting Policies.
 
@@ -22,8 +22,8 @@ AUTHORITY: Bylaws Section 11.2 (Fiscal Year), Bylaws Sections 4.7 and 11.6 (Rese
 
 (c) Operating Expenses, Payroll, and Reimbursements: Line-item adjustments require Board approval. Payroll runs through The Payroll Department (Durango, CO) and allocates labor by function (Caretaker, common property, lake, dam, fire mitigation, grants). Residents submit receipts with the Expense Reimbursement Form to the Treasurer. Each budget fund projects its year-end cash balance using assigned operating vs. capital account codes.
 
-(d) Donations and Grants: Member donations are non-deductible, tracked as "miscellaneous income" for Ranch operations, acknowledged in writing (copies to Treasurer and CPA), and never used for charitable pass-throughs out of HOA income. Grant applications require Board approval; grant matching (cash or documented volunteer hours) and reimbursements are tracked separately. [TODO: Board to confirm whether equipment sharing with other HOAs remains active.]
+(d) Donations and Grants: Member donations are non-deductible, tracked as "miscellaneous income" for Ranch operations, acknowledged in writing (copies to Treasurer and CPA), and never used for charitable pass-throughs out of HOA income. Grant applications require Board approval; grant matching (cash or documented volunteer hours) and reimbursements are tracked separately. FCR cooperates with other HOAs to allow use of mitigation equipment and an operator in exchange for operating-expense reimbursement recorded as Miscellaneous Income.
 
-4. Financial Reporting and Tax Filings. Monthly CPA packages (Statements of Assets/Liabilities/Fund Balances, Revenues/Expenditures, and Budget-to-Actual across all four funds) are reviewed by the Board monthly and posted to fallscreekranch.org ([TODO: Board to confirm quarterly vs. semi-annual financial report posting cadence on fallscreekranch.org]). FCR files federal income taxes under IRC Section 528 by November 15 each year.
+4. Financial Reporting and Tax Filings. Monthly CPA packages (Statements of Assets/Liabilities/Fund Balances, Revenues/Expenditures, and Budget-to-Actual across all four funds) are reviewed by the Board monthly, and financial reports are posted semi-annually (as of January 31 and July 31) on fallscreekranch.org. FCR files federal income taxes under IRC Section 528 by November 15 each year.
 
 Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)

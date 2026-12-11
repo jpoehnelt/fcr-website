@@ -18,7 +18,7 @@ c) Investments shall only be made in low-risk FDIC-insured accounts and investme
 
 d) A variety of timed investments to maintain liquidity and return on investment may be considered.
 
-e) No more than one-half, or $150,000, of reserves (whichever is less) may be invested at any time ([TODO: specify whether cap applies combined across General and Water reserve accounts or per fund]).
+e) No more than one-half, or $150,000 (whichever is less), of each reserve fund (General Capital Reserve Fund and Water System Capital Reserve Fund separately) may be invested in term investments at any time.
 
 f) Investments shall be reviewed annually during budget preparation for any needed changes.
 

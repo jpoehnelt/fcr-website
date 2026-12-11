@@ -10,7 +10,7 @@ AUTHORITY: Protective Covenants Sections 11 and 31; Bylaws Sections 2.2(m), 2.2(
 
 3. Cure Notices and Fine Schedule. All written enforcement notices and cure confirmations follow the language-preference, visual-evidence cure verification, and inspection rules of C.R.S. 38-33.3-209.5(1.7)(b) (not restated verbatim here):
 
-(a) Public Safety or Health Threats (72-Hour Cure): The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured (subject to Bylaws Section 5.2's compliance-limit standard; [TODO: confirm whether to add a review cap]) and pursue legal remedies. Only one hearing opportunity applies.
+(a) Public Safety or Health Threats (72-Hour Cure): The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured (subject to Bylaws Section 5.2; at $500.00 / 20 days, the Board shall review compliance necessity before continuing fines or seeking injunctive relief) and pursue legal remedies. Only one hearing opportunity applies.
 
 (b) Standard Violations (10-Day Warning + Dual 30-Day Cure Periods):
   - Warning Letter: Discretionary first notice offering up to 10 days to cure (no fine).

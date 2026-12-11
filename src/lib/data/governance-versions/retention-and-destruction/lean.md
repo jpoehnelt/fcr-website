@@ -20,6 +20,6 @@ AUTHORITY: Inspection and Copying of Association Records Policy and C.R.S. 38-33
 
 3. Storage, Security, and Responsible Officer. The Board (or designee, e.g., Recordkeeper) oversees compliance. Public-facing records require Board approval and post read-only on fallscreekranch.org; member-accessible records reside on role-restricted, encrypted, backed-up cloud drives; confidential Board/attorney/violation files remain restricted; paper archives remain locked in the FCR Record Shed.
 
-4. Annual Review and Destruction. Each [TODO: choose month, e.g. August], the Board or its designee shall audit year-prefixed records eligible for disposal under Section 2, approve destruction in writing, and securely shred physical records or permanently delete digital files (shredding charged to administrative budget).
+4. Annual Review and Destruction. Annually, the Board or its designee shall audit year-prefixed records eligible for disposal under Section 2, approve destruction in writing, and securely shred physical records or permanently delete digital files (shredding charged to administrative budget).
 
 Approved by the FCR Board of Directors (Effective February 1, 2027).

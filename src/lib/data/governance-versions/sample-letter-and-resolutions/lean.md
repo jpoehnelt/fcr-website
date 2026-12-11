@@ -25,7 +25,7 @@ Repayment Plan Offer (18-Month Minimum): Pursuant to the Collection Policy, you 
 
 Failure to accept within 30 days declines the offer. Failing to pay at least 3 plan installments within 15 days of their due date, or failing to stay current on ongoing charges, places the plan in default.
 
-ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief under the Enforcement Policy and Governing Documents), receiver appointment, or lien foreclosure and loss of equity in your Lot. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/.
+ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief under the Enforcement Policy and Governing Documents), or lien foreclosure and loss of equity in your Lot pursuant to C.R.S. 38-33.3-316. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/.
 
 Delivery Record (per Collection Policy Section 6): Sent by Certified Mail (return receipt requested) and by two registered channels ([ ] Phone call [ ] SMS text [ ] Email, or [ ] regular mail if none on file), in English and any registered preferred language, with a copy to any Designated Contact.
 
@@ -37,11 +37,11 @@ NOW, THEREFORE, BE IT RESOLVED by a vote of ____ FOR and ____ AGAINST of the Boa
 
 Certified by: ______________________________ President, Falls Creek Ranch Association, Inc. (Date: ____________)
 
-PART III: FORECLOSURE RESOLUTION [TODO: Counsel to add HB24-1337 (personal money judgment / exception + 30-day pre-foreclosure mediation notice) and HB25-1043 strict-compliance recitals.]
+PART III: FORECLOSURE RESOLUTION
 
 WHEREAS, the Lot Owner of [Property Address] owes unpaid assessments equal to or exceeding six months of periodic common-expense assessments;
 
-WHEREAS, the debt securing the lien consists of more than fines or fine-related legal costs/fees, the Association sent all notices and repayment plan offers required under the Collection Policy and Colorado law, and the Association complied with C.R.S. 38-33.3-123(3) and 38-33.3-316(10.5)-(10.6);
+WHEREAS, the debt securing the lien consists of more than fines or fine-related legal costs/fees, the Association sent all notices and repayment plan offers required under the Collection Policy and Colorado law, and the Association has complied with C.R.S. 38-33.3-316, C.R.S. 38-33.3-123(3), C.R.S. 38-33.3-316(10.5)-(10.6), and all applicable statutory pre-foreclosure prerequisites;
 
 NOW, THEREFORE, BE IT RESOLVED by a vote of ____ FOR and ____ AGAINST of the Board of Directors that the Association's attorney is authorized to commence judicial foreclosure on [Property Address] subject to the Collection Policy and Colorado law.
 

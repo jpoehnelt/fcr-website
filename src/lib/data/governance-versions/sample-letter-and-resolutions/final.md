@@ -48,7 +48,7 @@ This letter has been sent to you by the following means:
 
 COLLECTION TURNOVER RESOLUTION OF FALLS CREEK RANCH ASSOCIATION, INC.
 
-WHEREAS, the Owner of (PROPERTY ADDRESS) is currently delinquent in payment of assessments and other charges in the amount of $______________ which amount includes late fees, penalties, interest, attorney fees and/or covenant enforcement violation fines; and
+WHEREAS, the Owner of (PROPERTY ADDRESS) is currently delinquent in payment of assessments and other charges in the amount of $______________ which amount includes interest, return check charges, attorney fees, collection costs, and/or covenant enforcement violation fines; and
 
 WHEREAS, the Association, on (DATE OF REQUIRED LETTER) did notify such Owner of the delinquent assessments and did offer the Owner a payment plan pursuant to the Association's Collection Policy for the repayment of the delinquent assessments; and
 
@@ -62,7 +62,7 @@ Falls Creek Ranch Association, Inc., a Colorado nonprofit corporation
 
 By: ______________________________ Its: President
 
-FORECLOSURE RESOLUTION OF FALLS CREEK RANCH ASSOCIATION, INC. [TODO: Counsel to add HB24-1337 (personal judgment / exception + 30-day mediation notice) and HB25-1043 strict-compliance recitals.]
+FORECLOSURE RESOLUTION OF FALLS CREEK RANCH ASSOCIATION, INC.
 
 WHEREAS, the Owner of (PROPERTY ADDRESS) is currently delinquent in payment of assessments in an amount equal to or exceeding six months of common expense assessments allocated to the Owner's Lot/Lot pursuant to the Association's annual budget; and
 
@@ -74,7 +74,7 @@ WHEREAS, the Association, on (DATE OF NOTICE) did notify such owner of the delin
 
 WHEREAS, the Owner did default in the terms and conditions of the payment plan by failing to pay at least three (3) of the monthly installments within fifteen (15) days after the monthly installments were due or, conversely, failed to enter into a payment plan with the Association; and
 
-WHEREAS, the Association has complied with any and all applicable association lien or foreclosure provisions as required by C.R.S. 38-33.3-123(3); and
+WHEREAS, the Association has complied with all applicable lien, pre-foreclosure notice, mediation, and judicial foreclosure requirements under C.R.S. 38-33.3-316, C.R.S. 38-33.3-123(3), and Colorado law; and
 
 WHEREAS, the Association did comply with the provisions of C.R.S. 38-33.3-316(10.5) or determined that this provision is not applicable to the Lot pursuant to C.R.S. 38-33.3-316(10.6); and
 

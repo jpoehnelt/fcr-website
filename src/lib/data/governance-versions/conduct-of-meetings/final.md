@@ -114,31 +114,7 @@ Owner Input. After a motion and second has been made on any matter to be discuss
 
 (2) Following Owner input, the chair will declare Owner input closed and there shall be no further Owner participation on the motion at hand unless a majority of the Board of Directors votes to open the discussion to further Owner participation.
 
-Action Without a Meeting. [TODO: Board to choose Option A (keep Bylaws Section 2.11 unanimous written consent of all Directors) OR Option B (adopt C.R.S. 7-128-202 notice-and-deadline voting below paired with a companion Bylaws Section 2.11 amendment under Section 12.1).]
-
-(1) Notice of Action Without a Meeting. [TODO: Board to choose Option A (keep Bylaws Section 2.11 unanimous written consent of all Directors) OR Option B (adopt C.R.S. 7-128-202 notice-and-deadline voting below paired with a companion Bylaws Section 2.11 amendment under Section 12.1).] Notice of the proposed action must be transmitted in writing to each director. The notice must contain the following information:
-
-(A) The action to be taken;
-
-(B) The deadline (date and time) by which a director must respond to the written notice; and
-
-(C) That failure by a director to respond by the deadline stated in the notice will have the same effect as abstaining in writing or failing to demand in writing that the action be taken at a meeting. (2)
-
-(d) Voting. By the deadline stated in the written notice, each director may:
-
-(A) Vote in writing for such action;
-
-(B) Vote in writing against such action;
-
-(C) Fail to respond or vote; or
-
-(D) Demand in writing that the action be taken at a meeting. If any director demands, by the deadline date, that action be taken at a meeting, action without a meeting is no longer available. The Board must then hold a Board meeting to take action on such matter.
-
-(3) Effective Date of Action. Once the deadline stated on the notice has expired, and assuming no director demands that action be taken at a meeting, the action is deemed effective if the number of votes received in favor of the action are equal to or exceed the number of votes that would be required to pass the action if all the directors then in office were voting.
-
-(4) Electronic Communications/Authenticity of Signatures. All written communications of directors pursuant to this section may be transmitted or received by facsimile, e-mail, or other form of wireless communication. The Association may accept any electronic vote received as valid unless it has a reasonable, good faith basis to doubt its validity.
-
-(5) Minutes/Ratification. If action is taken pursuant to the above procedures, such action(s) shall be noted in the minutes of the next meeting of the Board and ratified at that time.
+Action Without a Meeting. Pursuant to Bylaws Section 2.11, any action required or permitted to be taken at a meeting of the Board of Directors may be taken without a meeting if unanimous written consent to the action is given by all Directors then in office. Unanimous written consents may be transmitted or received electronically (including email) and shall be noted in the minutes of the next Board meeting.
 
 Executive Sessions.
 

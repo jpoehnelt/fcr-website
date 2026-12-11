@@ -169,8 +169,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "No $25 flat late fee; $25 NSF fee",
           proposed: "$25/mo flat late charge; $20 NSF fee",
-          final: "[TODO: confirm $25/mo late fee & $20 vs. $25 NSF fee]",
-          lean: "[TODO: confirm $25/mo late fee & $20 vs. $25 NSF fee]",
+          final: "8% per annum only (no monthly flat late charge; $20.00 NSF fee; no $10 threshold)",
+          lean: "8% per annum only (no monthly flat late charge; $20.00 NSF fee; no $10 threshold)",
         },
       },
       {
@@ -196,8 +196,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FCR Secretary/Board handles; 6-month Board resolution",
           proposed: "Authorizes managing agent; missing HB24-1337/HB25-1043",
-          final: "Removes managing agent per Bylaws Section 2.3; [TODO: counsel HB24-1337/HB25-1043 & acceleration/receiver]",
-          lean: "Single Bylaws Section 2.3 rule + C.R.S. 38-33.3-316 foreclosure ref ([TODO])",
+          final: "Removes managing agent (Bylaws Section 2.3), acceleration & receivership; foreclosure follows C.R.S. 38-33.3-316",
+          lean: "Single Bylaws Section 2.3 rule; foreclosure & remedies follow C.R.S. 38-33.3-316 (no acceleration/receivership)",
         },
       },
     ],
@@ -274,7 +274,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Unanimous written consent of all Directors (Bylaws Section 2.11)",
           proposed: "Majority written vote unless a Director demands a meeting (C.R.S. 7-128-202)",
-          final: "[TODO: choose Bylaws Section 2.11 unanimity OR amend Bylaws Section 2.11 for C.R.S. 7-128-202]",
+          final: "Keeps Bylaws Section 2.11 unanimous written consent of all Directors",
           lean: "Cross-references Bylaws Section 2.11 unanimous written consent directly",
         },
       },
@@ -341,8 +341,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Immediate abatement / injunctive relief without prior hearing",
           proposed: "72-hour cure, then $50 every other day with no total cap",
-          final: "72-hour cure, then $50 every other day (subject to Bylaws Section 5.2 compliance limit; [TODO])",
-          lean: "72-hour cure, then $50 every other day under Bylaws Section 5.2 limit ([TODO])",
+          final: "72-hour cure, then $50 every other day; $500 (20-day) Board review checkpoint under Bylaws Section 5.2",
+          lean: "72-hour cure, then $50 every other day; $500 (20-day) Board review checkpoint under Bylaws Section 5.2",
         },
       },
       {
@@ -437,7 +437,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Bylaws Section 10.1 & 2012 Policy allow mandatory mediation precondition",
           proposed: "Voluntary only (\"if agreed upon by the parties\")",
-          final: "[TODO: choose Bylaws Section 10.1 mandatory precondition OR amend Section 10.1]",
+          final: "Keeps Bylaws Section 10.1 mandatory mediation precondition (narrow safety/statutory carveouts)",
           lean: "Cross-references Bylaws Section 10.1 mandatory mediation precondition (conflict resolved)",
         },
       },
@@ -446,8 +446,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Exempts collection, present dangers, and statute-of-limitations claims",
           proposed: "Exempts covenant enforcement, collection, and lien foreclosure",
-          final: "Exempts enforcement/collection/foreclosure except HB24-1337 30d mediation notice",
-          lean: "Allows urgent safety/limitations filings & HB24-1337 notices without duplicating Collection Policy",
+          final: "Exempts urgent safety/limitations filings & C.R.S. 38-33.3-316 collection/foreclosure notices",
+          lean: "Allows urgent safety/limitations filings & C.R.S. 38-33.3-316 collection/foreclosure notices",
         },
       },
       {
@@ -493,8 +493,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Up to 50% or $150,000 of reserves (whichever is less)",
           proposed: "Up to 50% or $150,000 (unchanged wording after fund split)",
-          final: "[TODO: clarify whether $150,000/50% cap is combined or per reserve fund]",
-          lean: "[TODO: clarify whether $150,000/50% cap is combined or per reserve fund]",
+          final: "Up to 50% or $150,000 separately per reserve fund (General & Water each)",
+          lean: "Up to 50% or $150,000 separately per reserve fund (General & Water each)",
         },
       },
     ],
@@ -524,8 +524,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Single Capital Reserve Fund ($150k min / $500k cap)",
           proposed: "Two accounts: General ($150k min) & Water ($100k min); open cap question",
-          final: "General ($150k min) & Water ($100k min); [TODO: set or remove caps]",
-          lean: "General ($150k min) & Water ($100k min); cross-references Bylaws Sections 4.7/11.6",
+          final: "General ($150k min) & Water ($100k min); no fixed maximum cap",
+          lean: "General ($150k min) & Water ($100k min); no fixed cap; cites Bylaws Sections 4.7/11.6",
         },
       },
       {
@@ -542,8 +542,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Mentions periodic study; omits funding-plan & physical/financial basis",
           proposed: "Mentions periodic study; omits funding-plan & physical/financial basis",
-          final: "Adds all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures; [TODO: confirm study schedule]",
-          lean: "Keeps all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures ([TODO: confirm study schedule])",
+          final: "Adds all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures (annual internal review; discretionary external study)",
+          lean: "Keeps all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures (annual internal review; discretionary external study)",
         },
       },
       {
@@ -551,7 +551,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Allowed on 75% Board vote with replenishment",
           proposed: "Allowed on 75% Board vote with replenishment",
-          final: "[TODO: omit to match Bylaws Sections 4.7/11.6 OR adopt Bylaws Section 4.7 amendment]",
+          final: "Removed 75% operating-borrowing exception to comply with Bylaws Sections 4.7 & 11.6",
           lean: "Removed 75% operating-borrowing exception to match Bylaws Sections 4.7 & 11.6",
         },
       },
@@ -631,8 +631,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Foreclosure resolution recitals",
         values: {
           proposed: "Cites C.R.S. 38-33.3-123(3) & 38-33.3-316(10.5)/(10.6) (had encoding glitches)",
-          final: "Fixes encoding glitches and \"Lot\"; [TODO: counsel to add HB24-1337/HB25-1043 recitals]",
-          lean: "Streamlined recitals citing Collection Policy & C.R.S.; [TODO: HB24-1337/HB25-1043]",
+          final: "Fixes encoding glitches & \"Lot\"; general C.R.S. 38-33.3-316 & Colorado law compliance recital",
+          lean: "Streamlined recitals citing Collection Policy, C.R.S. 38-33.3-316 & Colorado law",
         },
       },
     ],
@@ -678,8 +678,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Quarterly website report posting; $30k Grant seed; HOA equipment sharing",
           proposed: "3 inline parenthetical Board questions",
-          final: "[TODO: confirm Grant $30k seed, HOA equipment sharing, and website posting cadence]",
-          lean: "[TODO: confirm Grant $30k seed, HOA equipment sharing, and website posting cadence]",
+          final: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual site posting (Jan 31 / Jul 31)",
+          lean: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual site posting (Jan 31 / Jul 31)",
         },
       },
     ],
@@ -714,8 +714,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Annual purge workflow (Section 5)",
         values: {
           proposed: "Inline note asking Justin about Google auto-purge",
-          final: "Annual Board/designee review with standardized year-prefixed files; [TODO: pick month]",
-          lean: "Annual Board/designee review with standardized year-prefixed files; [TODO: pick month]",
+          final: "Annual Board/designee review with standardized year-prefixed files (no fixed month)",
+          lean: "Annual Board/designee review with standardized year-prefixed files (no fixed month)",
         },
       },
     ],

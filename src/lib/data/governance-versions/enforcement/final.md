@@ -66,7 +66,7 @@ First Notice
 
 Initial Letter (Paragraph 7)
 
-After an Owner has failed to cure a violation which threatens public safety or health within seventy-two (72) hours of being provided written notice of such violation, the Association may fine the Owner fifty dollars ($50.00) every other day until the violation is cured (subject to Bylaws Section 5.2's standard that fines not exceed the amount necessary to ensure compliance; [TODO: confirm whether to add a review cap]) and may turn over to an attorney to file suit. Any fine notice shall notify the Owner that failure to cure may result in a fine every other day and only one hearing shall be held.
+After an Owner has failed to cure a violation which threatens public safety or health within seventy-two (72) hours of being provided written notice of such violation, the Association may fine the Owner fifty dollars ($50.00) every other day until the violation is cured (subject to Bylaws Section 5.2's standard that fines not exceed the amount necessary to ensure compliance; upon reaching $500.00 in accrued fines after 20 days, the Board shall review the violation before assessing additional fines or referring the matter to legal counsel for injunctive relief) and may turn over to an attorney to file suit. Any fine notice shall notify the Owner that failure to cure may result in a fine every other day and only one hearing shall be held.
 
 16. Fine Schedule for Violations that do not Threaten Public Safety or Health. The following fine schedule has been adopted for all covenant violations that do not threaten public safety or health. The total amount of fines imposed per violation may not exceed five hundred dollars ($500.00): First notice of violation Up to ten (10) days to comply
 

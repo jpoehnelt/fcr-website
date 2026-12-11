@@ -14,7 +14,7 @@ AUTHORITY: Bylaws Sections 4.7 and 11.6; C.R.S. 38-33.3-209.5(1)(b)(VI).
 
 (b) Permitted Instruments (more conservative than Bylaws Section 11.6): Investments are limited to FDIC-insured accounts, Certificates of Deposit (including laddered CDs), insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government (such as U.S. Treasury bills). Equities and mutual funds are not permitted under this Policy.
 
-(c) Concentration Limit: No more than the lesser of 50% of reserves or $150,000 may be placed in term investments at any one time ([TODO: specify whether cap applies combined across General and Water reserve accounts or per fund]); multiple FDIC-insured institutions may be used to maintain full federal deposit coverage.
+(c) Concentration Limit: No more than the lesser of 50% or $150,000 of each separate reserve fund (General Capital Reserve Fund and Water System Capital Reserve Fund individually) may be placed in term investments at any one time; multiple FDIC-insured institutions may be used to maintain full federal deposit coverage.
 
 4. Earnings, Approvals, and Annual Review. All interest and investment earnings remain inside the designated capital reserve fund that generated them. Every investment placement or renewal requires a majority vote of the Board recorded in meeting minutes, and the Treasurer shall review all reserve investments annually during budget preparation.
 

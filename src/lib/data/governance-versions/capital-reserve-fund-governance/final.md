@@ -6,7 +6,7 @@ Colorado Common Interest Ownership Act (CCIOA) does not require a capital reserv
 
 2. Reserve Study Policy (C.R.S. 38-33.3-209.5(1)(b)(IX)):
 
-(a) Schedule: FCR maintains an internally updated General Capital Asset Component List and Water System Capital Asset Component List reviewed annually during budget preparation, and may periodically commission an external reserve study (most recently completed in 2015; [TODO: Board to confirm target schedule for next formal internal or external study]);
+(a) Schedule: FCR maintains an internally updated General Capital Asset Component List and Water System Capital Asset Component List reviewed annually during budget preparation, and may commission a formal external reserve study at the Board's discretion with no fixed external-study schedule (most recently completed in 2015);
 
 (b) Funding Plan and Sources: FCR maintains a reserve funding plan for recommended component work funded by annual HOA dues allocations, 100% of the monthly water service base fee, interest earned on reserve accounts, and member-approved special assessments if necessary; and (c) Analysis Basis: FCR's reserve planning is based on both a physical analysis (asset condition, age, and remaining useful life) and a financial analysis (replacement cost estimates, minimum balance targets, and annual transfer projections).
 
@@ -14,13 +14,13 @@ Colorado Common Interest Ownership Act (CCIOA) does not require a capital reserv
 
 To appear on the Reserve Component List the asset must: a. Be a common element maintenance responsibility, b. Have a limited life of three or more years, c. Have a predictable remaining life, and d. Be above a minimum threshold cost. The minimum threshold is established at $5,000. Anything less than the threshold level will be covered out of operating funds.
 
-4. Two separate bank accounts shall be maintained for capital reserve funds - one for general capital items and one for water system capital items. It is the board's intent to maintain a minimum reserve balance of $150,000 for the general capital fund and a minimum balance of $100,000 for the water system capital fund. [TODO: Board to set separate maximum caps for General and Water reserve funds, or remove cap.] This objective may be reassessed as a result of the yearly component list update or projected capital needs. Following are the amounts of funds to be transferred on a periodic basis during each year from the Operating Fund Account to the Capital Reserve Funds Accounts:
+4. Two separate bank accounts shall be maintained for capital reserve funds - one for general capital items and one for water system capital items. It is the board's intent to maintain a minimum reserve balance of $150,000 for the general capital fund and a minimum balance of $100,000 for the water system capital fund, with no fixed maximum cap on either fund. This objective may be reassessed as a result of the yearly component list update or projected capital needs. Following are the amounts of funds to be transferred on a periodic basis during each year from the Operating Fund Account to the Capital Reserve Funds Accounts:
 
 a) $40,000 from dues assessments for general capital use. b) $1,500 from dues assessments designated specifically for repairs to the tennis court. c) 100% of the monthly water service base fee ($121,200 as of FY 2024-25).
 
 The Board maintains the authority to adjust the level of contributions periodically based on current and projected capital needs and market conditions.
 
-5. Reserves are intended for component asset repair or replacement and emergency capital needs. The reserve funds will not be allowed to cover any overage in operating costs ([TODO: either omit the 75% emergency-borrowing exception to comply strictly with Bylaws Sections 4.7 and 11.6, or adopt a companion Bylaws Section 4.7 amendment authorizing emergency borrowing with a written replenishment schedule]).
+5. Reserves are intended solely for component asset repair or replacement and emergency capital needs. Consistent with Bylaws Sections 4.7 and 11.6, reserve funds may not be used or borrowed to cover any overage in operating costs.
 
 6. This policy shall remain in place until such time as any other governance structure relating to reserve funds or capital project governance is approved by the Board or modified by state law at which time our reserve policy will be reassessed.
 
