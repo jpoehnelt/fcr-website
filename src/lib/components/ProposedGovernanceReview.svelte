@@ -43,9 +43,9 @@
   let selectedPolicyId = $state<string>(PROPOSED_GOVERNANCE_DRAFTS[0].id);
   let mode = $state<ReviewMode>("read");
   let compareLayout = $state<CompareLayout>("inline");
-  let readVersion = $state<ComparableVersionKey>("final");
+  let readVersion = $state<ComparableVersionKey>("lean");
   let pairFrom = $state<ComparableVersionKey>("proposed");
-  let pairTo = $state<ComparableVersionKey>("final");
+  let pairTo = $state<ComparableVersionKey>("lean");
   let hideUnchanged = $state<boolean>(false);
 
   let copiedPolicyLink = $state<boolean>(false);
@@ -65,8 +65,8 @@
   const todoCounts = $derived.by(() => {
     const map: Record<string, number> = {};
     for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
-      const finalText = getPolicyVersionText(draft.id, "final") ?? "";
-      map[draft.id] = countTodoMarkers(finalText);
+      const leanText = getPolicyVersionText(draft.id, "lean") ?? "";
+      map[draft.id] = countTodoMarkers(leanText);
     }
     return map;
   });
@@ -231,7 +231,7 @@
     if (Object.keys(nextParagraphs).length === 0) {
       delete nextEdits[policyId];
       if (readVersion === "working") {
-        readVersion = prev.baseVersion ?? "final";
+        readVersion = prev.baseVersion ?? "lean";
       }
     } else {
       nextEdits[policyId] = {
@@ -323,7 +323,7 @@
     }
     confirmingClear = false;
     if (readVersion === "working") {
-      readVersion = "final";
+      readVersion = "lean";
     }
     persistScratchpad(EMPTY_SCRATCHPAD);
   }

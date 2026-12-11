@@ -145,10 +145,10 @@
 
   function resolveVersionText(key: ComparableVersionKey): string {
     if (key === "working") {
-      const baseVersion = workingEdit?.baseVersion ?? "final";
+      const baseVersion = workingEdit?.baseVersion ?? "lean";
       const baseText =
         getPolicyVersionText(policyId, baseVersion) ??
-        getPolicyVersionText(policyId, "final") ??
+        getPolicyVersionText(policyId, "lean") ??
         "";
       return workingEdit
         ? applyWorkingEdits(baseText, workingEdit.paragraphs)
@@ -176,12 +176,12 @@
 
   const effectiveReadKey = $derived.by((): ComparableVersionKey => {
     if (readVersion === "working") {
-      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "final");
+      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "lean");
     }
     if (versions.some((v) => v.key === readVersion)) {
       return readVersion;
     }
-    return fallbackLast?.key ?? "final";
+    return fallbackLast?.key ?? "lean";
   });
 
   const effectiveFromKey = $derived.by((): ComparableVersionKey => {
@@ -193,7 +193,7 @@
   const effectiveToKey = $derived.by((): ComparableVersionKey => {
     if (toKey === "working" && hasWorkingDraft) return "working";
     if (versions.some((v) => v.key === toKey)) return toKey;
-    return fallbackLast?.key ?? "final";
+    return fallbackLast?.key ?? "lean";
   });
 
   const readMeta = $derived(resolveMeta(effectiveReadKey, fallbackLast));
@@ -235,7 +235,7 @@
 
   function getActiveEditBaseVersion(): VersionSlotKey {
     if (effectiveReadKey === "working") {
-      return workingEdit?.baseVersion ?? "final";
+      return workingEdit?.baseVersion ?? "lean";
     }
     return effectiveReadKey;
   }
