@@ -1,0 +1,1199 @@
+<script lang="ts">
+  import LinkedPolicyText from "$lib/components/LinkedPolicyText.svelte";
+  import MemberPageHeader from "$lib/components/MemberPageHeader.svelte";
+  import PolicyVersionDiff, {
+    type CompareLayout,
+    type ReviewMode,
+  } from "$lib/components/PolicyVersionDiff.svelte";
+  import { getPolicyVersionText } from "$lib/data/governanceVersionTexts.js";
+  import {
+    ADOPTION_TIMELINE_NOTES,
+    EXISTING_DOCUMENT_NOTES,
+    PROPOSED_GOVERNANCE_DRAFTS,
+    type ComparableVersionKey,
+    type ProposedGovernanceDraft,
+    type VersionSlotKey,
+  } from "$lib/data/proposedGovernance.js";
+  import { countTodoMarkers } from "$lib/governance-diff.js";
+  import {
+    countScratchpadItems,
+    EMPTY_SCRATCHPAD,
+    formatScratchpadMarkdown,
+    loadScratchpadFromStorage,
+    saveScratchpadToStorage,
+    type ScratchpadState,
+  } from "$lib/governance-scratchpad.js";
+  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+  import CheckIcon from "@lucide/svelte/icons/check";
+  import CopyIcon from "@lucide/svelte/icons/copy";
+  import DownloadIcon from "@lucide/svelte/icons/download";
+  import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
+  import Trash2Icon from "@lucide/svelte/icons/trash-2";
+  import { onMount, tick } from "svelte";
+
+  interface Props {
+    email: string;
+  }
+
+  const { email }: Props = $props();
+
+  type FilterOption = "all" | "required" | "other";
+
+  let filter = $state<FilterOption>("all");
+  let selectedPolicyId = $state<string>(PROPOSED_GOVERNANCE_DRAFTS[0].id);
+  let mode = $state<ReviewMode>("read");
+  let compareLayout = $state<CompareLayout>("inline");
+  let readVersion = $state<ComparableVersionKey>("final");
+  let pairFrom = $state<ComparableVersionKey>("proposed");
+  let pairTo = $state<ComparableVersionKey>("final");
+  let hideUnchanged = $state<boolean>(false);
+
+  let copiedPolicyLink = $state<boolean>(false);
+  let showNotesPanel = $state<boolean>(false);
+  let copiedExport = $state<boolean>(false);
+  let confirmingClear = $state<boolean>(false);
+  let urlSynced = $state<boolean>(false);
+
+  let scratchpad = $state<ScratchpadState>(EMPTY_SCRATCHPAD);
+  let detailPaneEl: HTMLElement | undefined = $state();
+
+  const ccioaCount = PROPOSED_GOVERNANCE_DRAFTS.filter(
+    (draft) => draft.category === "ccioa-required",
+  ).length;
+  const otherCount = PROPOSED_GOVERNANCE_DRAFTS.length - ccioaCount;
+
+  const todoCounts = $derived.by(() => {
+    const map: Record<string, number> = {};
+    for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
+      const finalText = getPolicyVersionText(draft.id, "final") ?? "";
+      map[draft.id] = countTodoMarkers(finalText);
+    }
+    return map;
+  });
+
+  const visibleDrafts = $derived.by(() => {
+    if (filter === "required") {
+      return PROPOSED_GOVERNANCE_DRAFTS.filter(
+        (draft) => draft.category === "ccioa-required",
+      );
+    }
+    if (filter === "other") {
+      return PROPOSED_GOVERNANCE_DRAFTS.filter(
+        (draft) => draft.category !== "ccioa-required",
+      );
+    }
+    return PROPOSED_GOVERNANCE_DRAFTS;
+  });
+
+  const selectedDraft = $derived.by((): ProposedGovernanceDraft => {
+    return (
+      PROPOSED_GOVERNANCE_DRAFTS.find(
+        (draft) => draft.id === selectedPolicyId,
+      ) ??
+      visibleDrafts[0] ??
+      PROPOSED_GOVERNANCE_DRAFTS[0]
+    );
+  });
+
+  const scratchpadSummary = $derived(countScratchpadItems(scratchpad));
+  const totalScratchpadItems = $derived(
+    scratchpadSummary.totalEdits + scratchpadSummary.totalComments,
+  );
+
+  const exportedMarkdown = $derived(
+    formatScratchpadMarkdown(
+      scratchpad,
+      PROPOSED_GOVERNANCE_DRAFTS,
+      (policyId, version) => getPolicyVersionText(policyId, version),
+      email,
+    ),
+  );
+
+  function categoryShortLabel(draft: ProposedGovernanceDraft): string {
+    if (draft.category === "ccioa-required") return "Required";
+    if (draft.category === "companion") return "Companion";
+    return "Operational";
+  }
+
+  function categoryFullLabel(draft: ProposedGovernanceDraft): string {
+    if (draft.category === "ccioa-required") return "CCIOA Required";
+    if (draft.category === "companion") return "Companion Policy";
+    return "Operational Document";
+  }
+
+  function getPolicyNoteCount(policyId: string): number {
+    const editCount = Object.keys(
+      scratchpad.edits[policyId]?.paragraphs ?? {},
+    ).length;
+    const commentCount = (scratchpad.comments[policyId] ?? []).length;
+    return editCount + commentCount;
+  }
+
+  function isValidVersionParam(value: string | null): value is ComparableVersionKey {
+    return (
+      value === "original" ||
+      value === "proposed" ||
+      value === "final" ||
+      value === "lean" ||
+      value === "working"
+    );
+  }
+
+  function updateFilter(nextFilter: FilterOption) {
+    filter = nextFilter;
+    const nextList =
+      nextFilter === "required"
+        ? PROPOSED_GOVERNANCE_DRAFTS.filter((d) => d.category === "ccioa-required")
+        : nextFilter === "other"
+          ? PROPOSED_GOVERNANCE_DRAFTS.filter((d) => d.category !== "ccioa-required")
+          : PROPOSED_GOVERNANCE_DRAFTS;
+    if (!nextList.some((d) => d.id === selectedPolicyId) && nextList.length > 0) {
+      selectedPolicyId = nextList[0].id;
+    }
+  }
+
+  function selectPolicy(policyId: string) {
+    selectedPolicyId = policyId;
+    copiedPolicyLink = false;
+    detailPaneEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function handleMobilePolicyChange(event: Event) {
+    const target = event.currentTarget as HTMLSelectElement;
+    selectPolicy(target.value);
+  }
+
+  async function copyPolicyLink() {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("policy", selectedDraft.id);
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      copiedPolicyLink = true;
+      setTimeout(() => {
+        copiedPolicyLink = false;
+      }, 2000);
+    } catch {
+      // Clipboard unavailable in restricted embeds
+    }
+  }
+
+  async function printSelectedPolicy() {
+    await tick();
+    if (typeof window !== "undefined") {
+      window.print();
+    }
+  }
+
+  function persistScratchpad(next: ScratchpadState) {
+    scratchpad = next;
+    saveScratchpadToStorage(next);
+    if (
+      countScratchpadItems(next).totalEdits +
+        countScratchpadItems(next).totalComments ===
+      0
+    ) {
+      showNotesPanel = false;
+    }
+  }
+
+  function handleSaveParagraphEdit(
+    policyId: string,
+    baseVersion: VersionSlotKey,
+    paragraphIndex: number,
+    newText: string,
+  ) {
+    const prev = scratchpad.edits[policyId];
+    const nextParagraphs = {
+      ...(prev?.paragraphs ?? {}),
+      [paragraphIndex]: newText,
+    };
+    persistScratchpad({
+      ...scratchpad,
+      edits: {
+        ...scratchpad.edits,
+        [policyId]: {
+          baseVersion: prev?.baseVersion ?? baseVersion,
+          paragraphs: nextParagraphs,
+          updatedAt: new Date().toISOString(),
+        },
+      },
+    });
+    readVersion = "working";
+  }
+
+  function handleRevertParagraphEdit(policyId: string, paragraphIndex: number) {
+    const prev = scratchpad.edits[policyId];
+    if (!prev) return;
+    const nextParagraphs = { ...prev.paragraphs };
+    delete nextParagraphs[paragraphIndex];
+    const nextEdits = { ...scratchpad.edits };
+    if (Object.keys(nextParagraphs).length === 0) {
+      delete nextEdits[policyId];
+      if (readVersion === "working") {
+        readVersion = prev.baseVersion ?? "final";
+      }
+    } else {
+      nextEdits[policyId] = {
+        ...prev,
+        paragraphs: nextParagraphs,
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    persistScratchpad({
+      ...scratchpad,
+      edits: nextEdits,
+    });
+  }
+
+  function handleAddComment(
+    policyId: string,
+    versionKey: VersionSlotKey,
+    paragraphIndex: number | null,
+    clauseLabel: string,
+    text: string,
+  ) {
+    const prevComments = scratchpad.comments[policyId] ?? [];
+    const newComment = {
+      id:
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      policyId,
+      versionKey,
+      paragraphIndex,
+      clauseLabel,
+      text,
+      createdAt: new Date().toISOString(),
+    };
+    persistScratchpad({
+      ...scratchpad,
+      comments: {
+        ...scratchpad.comments,
+        [policyId]: [...prevComments, newComment],
+      },
+    });
+  }
+
+  function handleDeleteComment(policyId: string, commentId: string) {
+    const prevComments = scratchpad.comments[policyId] ?? [];
+    const nextCommentsForPolicy = prevComments.filter((c) => c.id !== commentId);
+    const nextComments = { ...scratchpad.comments };
+    if (nextCommentsForPolicy.length === 0) {
+      delete nextComments[policyId];
+    } else {
+      nextComments[policyId] = nextCommentsForPolicy;
+    }
+    persistScratchpad({
+      ...scratchpad,
+      comments: nextComments,
+    });
+  }
+
+  async function copyNotesMarkdown() {
+    if (typeof window === "undefined") return;
+    try {
+      await navigator.clipboard.writeText(exportedMarkdown);
+      copiedExport = true;
+      setTimeout(() => {
+        copiedExport = false;
+      }, 2000);
+    } catch {
+      // Clipboard unavailable
+    }
+  }
+
+  function downloadNotesMarkdown() {
+    if (typeof window === "undefined") return;
+    const blob = new Blob([exportedMarkdown], {
+      type: "text/markdown;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `fcr-governance-notes-${new Date().toISOString().slice(0, 10)}.md`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearAllScratchpadNotes() {
+    if (!confirmingClear) {
+      confirmingClear = true;
+      return;
+    }
+    confirmingClear = false;
+    if (readVersion === "working") {
+      readVersion = "final";
+    }
+    persistScratchpad(EMPTY_SCRATCHPAD);
+  }
+
+  onMount(() => {
+    scratchpad = loadScratchpadFromStorage();
+
+    const params = new URLSearchParams(window.location.search);
+    const policyParam = params.get("policy");
+    if (
+      policyParam &&
+      PROPOSED_GOVERNANCE_DRAFTS.some((draft) => draft.id === policyParam)
+    ) {
+      selectedPolicyId = policyParam;
+    }
+
+    const modeParam = params.get("mode");
+    const legacyViewParam = params.get("view");
+    const fromParam = params.get("from");
+    const toParam = params.get("to");
+    const layoutParam = params.get("layout");
+
+    if (modeParam === "compare" || modeParam === "read") {
+      mode = modeParam;
+    } else if (
+      legacyViewParam === "inline" ||
+      legacyViewParam === "side-by-side" ||
+      fromParam !== null ||
+      toParam !== null
+    ) {
+      mode = "compare";
+    }
+
+    if (layoutParam === "side-by-side" || legacyViewParam === "side-by-side") {
+      compareLayout = "side-by-side";
+    } else if (layoutParam === "inline" || legacyViewParam === "inline") {
+      compareLayout = "inline";
+    }
+
+    if (isValidVersionParam(fromParam)) {
+      pairFrom = fromParam;
+    }
+    if (isValidVersionParam(toParam)) {
+      pairTo = toParam;
+    }
+
+    if (params.get("changed") === "1") {
+      hideUnchanged = true;
+    }
+
+    urlSynced = true;
+  });
+
+  $effect(() => {
+    if (!urlSynced || typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("policy", selectedDraft.id);
+    url.searchParams.set("mode", mode);
+
+    if (mode === "compare") {
+      url.searchParams.set("layout", compareLayout);
+      url.searchParams.set("from", pairFrom);
+      url.searchParams.set("to", pairTo);
+      if (hideUnchanged) {
+        url.searchParams.set("changed", "1");
+      } else {
+        url.searchParams.delete("changed");
+      }
+    } else {
+      url.searchParams.delete("layout");
+      url.searchParams.delete("from");
+      url.searchParams.delete("to");
+      url.searchParams.delete("changed");
+    }
+
+    url.searchParams.delete("view");
+    window.history.replaceState({}, "", url.toString());
+  });
+</script>
+
+<MemberPageHeader
+  {email}
+  title="Proposed 2026 Governance Policies"
+  lede="Review the proposed 2026 drafts alongside FCR's current policies and bylaws."
+/>
+
+<main class="review-shell">
+  <div class="utility-bar">
+    <a class="utility-link" href="/members/">
+      <ArrowLeftIcon size={14} />
+      Member dashboard
+    </a>
+
+    <div class="utility-center">
+      <span>Drafts under review, not in effect.</span>
+      <details class="inline-details">
+        <summary>Adoption rules</summary>
+        <div class="details-popover">
+          <ul>
+            {#each ADOPTION_TIMELINE_NOTES as note (note)}
+              <li>{note}</li>
+            {/each}
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <a class="utility-link" href="/governance/">
+      Current policies
+      <ExternalLinkIcon size={13} />
+    </a>
+  </div>
+
+  <div class="master-detail">
+    <aside class="policy-sidebar" aria-label="Governance documents">
+      <div class="filter-tabs" role="tablist" aria-label="Filter policies">
+        <button
+          type="button"
+          class="filter-tab"
+          class:is-active={filter === "all"}
+          role="tab"
+          aria-selected={filter === "all"}
+          onclick={() => updateFilter("all")}
+        >
+          All ({PROPOSED_GOVERNANCE_DRAFTS.length})
+        </button>
+        <button
+          type="button"
+          class="filter-tab"
+          class:is-active={filter === "required"}
+          role="tab"
+          aria-selected={filter === "required"}
+          onclick={() => updateFilter("required")}
+        >
+          Required ({ccioaCount})
+        </button>
+        <button
+          type="button"
+          class="filter-tab"
+          class:is-active={filter === "other"}
+          role="tab"
+          aria-selected={filter === "other"}
+          onclick={() => updateFilter("other")}
+        >
+          Other ({otherCount})
+        </button>
+      </div>
+
+      <ul class="policy-nav-list">
+        {#each visibleDrafts as draft (draft.id)}
+          {@const openCount = todoCounts[draft.id] ?? 0}
+          {@const noteCount = getPolicyNoteCount(draft.id)}
+          {@const isSelected = draft.id === selectedDraft.id}
+          <li>
+            <button
+              type="button"
+              class="policy-nav-item"
+              class:is-selected={isSelected}
+              aria-current={isSelected ? "true" : undefined}
+              onclick={() => selectPolicy(draft.id)}
+            >
+              <span class="policy-nav-title">{draft.title}</span>
+              <span class="policy-nav-sub">
+                {categoryShortLabel(draft)}{openCount > 0
+                  ? ` · ${openCount} open`
+                  : ""}{noteCount > 0 ? ` · ${noteCount} saved` : ""}
+              </span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    </aside>
+
+    <div class="mobile-policy-bar">
+      <label class="mobile-label" for="mobile-policy-select">Policy</label>
+      <select
+        id="mobile-policy-select"
+        class="mobile-select"
+        value={selectedDraft.id}
+        onchange={handleMobilePolicyChange}
+      >
+        {#each visibleDrafts as draft (draft.id)}
+          <option value={draft.id}>
+            {draft.title} ({categoryShortLabel(draft)})
+          </option>
+        {/each}
+      </select>
+    </div>
+
+    <section class="detail-pane" bind:this={detailPaneEl}>
+      <header class="detail-header">
+        <div class="detail-title-block">
+          <h2 class="detail-title">{selectedDraft.title}</h2>
+          <p class="detail-meta">
+            {selectedDraft.source} · {categoryFullLabel(selectedDraft)}{#if selectedDraft.ccioaTopic}{" "}(<LinkedPolicyText text={selectedDraft.ccioaTopic} highlightTodos={false} />){/if}{(todoCounts[selectedDraft.id] ?? 0) > 0
+              ? ` · ${todoCounts[selectedDraft.id]} open`
+              : ""}
+          </p>
+        </div>
+
+        <div class="detail-header-actions">
+          {#if selectedDraft.currentPolicyHref}
+            <a
+              class="header-action-link"
+              href={selectedDraft.currentPolicyHref}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {selectedDraft.currentPolicyLabel ?? "Current PDF"}
+              <ExternalLinkIcon size={13} />
+            </a>
+          {/if}
+
+          {#if totalScratchpadItems > 0}
+            <button
+              type="button"
+              class="notes-toggle-btn"
+              aria-expanded={showNotesPanel}
+              onclick={() => {
+                showNotesPanel = !showNotesPanel;
+                confirmingClear = false;
+              }}
+            >
+              My notes ({totalScratchpadItems})
+            </button>
+          {/if}
+        </div>
+      </header>
+
+      {#if showNotesPanel && totalScratchpadItems > 0}
+        <div class="notes-export-drawer">
+          <div class="notes-export-head">
+            <span>
+              {scratchpadSummary.totalEdits} paragraph {scratchpadSummary.totalEdits ===
+              1
+                ? "edit"
+                : "edits"}, {scratchpadSummary.totalComments}
+              {scratchpadSummary.totalComments === 1 ? "note" : "notes"} saved in
+              this browser.
+            </span>
+            <div class="notes-export-actions">
+              <button
+                type="button"
+                class="drawer-btn"
+                onclick={copyNotesMarkdown}
+              >
+                {#if copiedExport}
+                  <CheckIcon size={13} />
+                  Copied
+                {:else}
+                  <CopyIcon size={13} />
+                  Copy Markdown
+                {/if}
+              </button>
+              <button
+                type="button"
+                class="drawer-btn"
+                onclick={downloadNotesMarkdown}
+              >
+                <DownloadIcon size={13} />
+                Download .md
+              </button>
+              <button
+                type="button"
+                class="drawer-btn danger-btn"
+                onclick={clearAllScratchpadNotes}
+              >
+                <Trash2Icon size={13} />
+                {confirmingClear ? "Confirm clear all" : "Clear all"}
+              </button>
+            </div>
+          </div>
+          <pre class="notes-preview">{exportedMarkdown}</pre>
+        </div>
+      {/if}
+
+      <details class="context-drawer">
+        <summary>
+          Review notes &amp; key terms ({selectedDraft.reviewFlags.length} notes)
+        </summary>
+        <div class="context-drawer-body">
+          <p class="draft-summary">
+            <LinkedPolicyText text={selectedDraft.summary} highlightTodos={false} />
+          </p>
+
+          {#if selectedDraft.reviewFlags.length > 0}
+            <ul class="review-flags-list">
+              {#each selectedDraft.reviewFlags as flag (flag)}
+                <li>
+                  <LinkedPolicyText text={flag} highlightTodos={false} />
+                </li>
+              {/each}
+            </ul>
+          {/if}
+
+          {#if selectedDraft.keyTerms.length > 0}
+            <div class="table-scroll">
+              <table class="terms-table">
+                <thead>
+                  <tr>
+                    <th>Provision</th>
+                    {#each selectedDraft.versions as version (version.key)}
+                      <th>{version.shortLabel}</th>
+                    {/each}
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each selectedDraft.keyTerms as row (row.label)}
+                    <tr>
+                      <td class="term-label">{row.label}</td>
+                      {#each selectedDraft.versions as version (version.key)}
+                        {@const val = row.values[version.key] ?? ""}
+                        <td class:is-todo={val.includes("[TODO")}>
+                          {#if val}
+                            <LinkedPolicyText text={val} />
+                          {:else}
+                            N/A
+                          {/if}
+                        </td>
+                      {/each}
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          {/if}
+        </div>
+      </details>
+
+      <PolicyVersionDiff
+        policyId={selectedDraft.id}
+        title={selectedDraft.title}
+        versions={selectedDraft.versions}
+        {mode}
+        {compareLayout}
+        {readVersion}
+        fromKey={pairFrom}
+        toKey={pairTo}
+        {hideUnchanged}
+        copiedLink={copiedPolicyLink}
+        workingEdit={scratchpad.edits[selectedDraft.id] ?? null}
+        comments={scratchpad.comments[selectedDraft.id] ?? []}
+        onChangeMode={(nextMode) => {
+          mode = nextMode;
+        }}
+        onChangeCompareLayout={(nextLayout) => {
+          compareLayout = nextLayout;
+        }}
+        onChangeReadVersion={(nextVersion) => {
+          readVersion = nextVersion;
+        }}
+        onChangePair={(nextFrom, nextTo) => {
+          pairFrom = nextFrom;
+          pairTo = nextTo;
+        }}
+        onToggleHideUnchanged={(nextHide) => {
+          hideUnchanged = nextHide;
+        }}
+        onCopyLink={copyPolicyLink}
+        onPrintPolicy={printSelectedPolicy}
+        onSaveParagraphEdit={(baseVersion, paragraphIndex, newText) =>
+          handleSaveParagraphEdit(
+            selectedDraft.id,
+            baseVersion,
+            paragraphIndex,
+            newText,
+          )}
+        onRevertParagraphEdit={(paragraphIndex) =>
+          handleRevertParagraphEdit(selectedDraft.id, paragraphIndex)}
+        onAddComment={(versionKey, paragraphIndex, clauseLabel, text) =>
+          handleAddComment(
+            selectedDraft.id,
+            versionKey,
+            paragraphIndex,
+            clauseLabel,
+            text,
+          )}
+        onDeleteComment={(commentId) =>
+          handleDeleteComment(selectedDraft.id, commentId)}
+      />
+
+      <details class="context-drawer bottom-drawer">
+        <summary>
+          Controlling FCR documents ({EXISTING_DOCUMENT_NOTES.length})
+        </summary>
+        <div class="context-drawer-body">
+          <ul class="governing-docs-list">
+            {#each EXISTING_DOCUMENT_NOTES as doc (doc.href)}
+              <li>
+                <a href={doc.href} target="_blank" rel="noreferrer">
+                  {doc.title}
+                  <ExternalLinkIcon size={12} />
+                </a>
+                <span class="doc-desc">{doc.description}</span>
+              </li>
+            {/each}
+            <li>
+              <a
+                href="https://leg.colorado.gov/laws/colorado-revised-statutes"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Colorado Revised Statutes (Official General Assembly Index)
+                <ExternalLinkIcon size={12} />
+              </a>
+              <span class="doc-desc">
+                Official state statute portal (CCIOA Title 38 Article 33.3 and Nonprofit Act Title 7). Inline C.R.S. links in this viewer open directly to colorado.public.law section text.
+              </span>
+            </li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<style>
+  .review-shell {
+    max-width: var(--container, 74rem);
+    margin: 0 auto;
+    padding: 0 var(--space-4, 1rem) var(--space-8, 3rem);
+  }
+
+  .utility-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1.25rem;
+    padding: 0.7rem 0;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
+    font-size: 0.84rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .utility-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--fcr-ponderosa, #1e4234);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .utility-link:hover {
+    text-decoration: underline;
+  }
+
+  .utility-center {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .inline-details {
+    position: relative;
+    display: inline-block;
+  }
+
+  .inline-details summary {
+    cursor: pointer;
+    color: var(--fcr-ponderosa, #1e4234);
+    font-weight: 500;
+    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .inline-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .details-popover {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 0.4rem);
+    z-index: 20;
+    width: min(26rem, 85vw);
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: var(--shadow-sm, 0 2px 8px rgba(0, 0, 0, 0.08));
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .details-popover ul {
+    margin: 0;
+    padding-left: 1.1rem;
+  }
+
+  .details-popover li + li {
+    margin-top: 0.4rem;
+  }
+
+  .master-detail {
+    display: grid;
+    grid-template-columns: 16.5rem minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .policy-sidebar {
+    position: sticky;
+    top: 1rem;
+  }
+
+  .filter-tabs {
+    display: flex;
+    gap: 0.25rem;
+    margin-bottom: 0.65rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
+  }
+
+  .filter-tab {
+    flex: 1 1 auto;
+    padding: 0.3rem 0.35rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--fcr-charcoal-soft, #525855);
+    font-size: 0.77rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .filter-tab:hover {
+    color: var(--fcr-charcoal, #1e2421);
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .filter-tab.is-active {
+    background: var(--fcr-aspen, #f6f4ef);
+    color: var(--fcr-ponderosa, #1e4234);
+    font-weight: 600;
+  }
+
+  .policy-nav-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+  .policy-nav-item {
+    width: 100%;
+    text-align: left;
+    padding: 0.48rem 0.65rem;
+    border: 0;
+    border-left: 2px solid transparent;
+    border-radius: 0 4px 4px 0;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .policy-nav-item:hover {
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .policy-nav-item.is-selected {
+    border-left-color: var(--fcr-ponderosa, #1e4234);
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .policy-nav-title {
+    font-size: 0.855rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .policy-nav-item.is-selected .policy-nav-title {
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .policy-nav-sub {
+    font-size: 0.74rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .mobile-policy-bar {
+    display: none;
+  }
+
+  .detail-pane {
+    min-width: 0;
+  }
+
+  .detail-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .detail-title {
+    margin: 0;
+    font-size: 1.55rem;
+    line-height: 1.2;
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .detail-meta {
+    margin: 0.3rem 0 0;
+    font-size: 0.86rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .detail-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    padding-top: 0.15rem;
+  }
+
+  .header-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--fcr-ponderosa, #1e4234);
+    text-decoration: none;
+  }
+
+  .header-action-link:hover {
+    text-decoration: underline;
+  }
+
+  .notes-toggle-btn {
+    padding: 0.3rem 0.65rem;
+    border: 1px solid var(--fcr-ponderosa, #1e4234);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--fcr-ponderosa, #1e4234);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .notes-export-drawer {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 6px;
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .notes-export-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.83rem;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .notes-export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .drawer-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.28rem 0.55rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--fcr-charcoal, #1e2421);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .danger-btn {
+    color: #991b1b;
+  }
+
+  .notes-preview {
+    margin: 0;
+    max-height: 14rem;
+    overflow: auto;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--fcr-aspen-line, #e2ded3);
+    border-radius: 4px;
+    background: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+
+  .context-drawer {
+    margin-bottom: 1rem;
+    border: 1px solid var(--fcr-aspen-line, #e2ded3);
+    border-radius: 6px;
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .bottom-drawer {
+    margin-top: 1.25rem;
+    margin-bottom: 0;
+  }
+
+  .context-drawer summary {
+    padding: 0.6rem 0.9rem;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--fcr-charcoal, #1e2421);
+    cursor: pointer;
+  }
+
+  .context-drawer-body {
+    padding: 0 0.95rem 0.95rem;
+    border-top: 1px solid var(--fcr-aspen-line, #e2ded3);
+    background: #fff;
+    border-radius: 0 0 6px 6px;
+  }
+
+  .draft-summary {
+    margin: 0.85rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .review-flags-list {
+    margin: 0.65rem 0 0;
+    padding-left: 1.15rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .review-flags-list li + li {
+    margin-top: 0.3rem;
+  }
+
+  .table-scroll {
+    margin-top: 0.9rem;
+    overflow-x: auto;
+  }
+
+  .terms-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .terms-table th,
+  .terms-table td {
+    padding: 0.45rem 0.6rem;
+    border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .terms-table th {
+    font-weight: 600;
+    color: var(--fcr-charcoal-soft, #525855);
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .term-label {
+    font-weight: 500;
+    color: var(--fcr-charcoal, #1e2421);
+    white-space: nowrap;
+  }
+
+  .terms-table td.is-todo {
+    background: #fffbeb;
+    color: #78350f;
+  }
+
+  .governing-docs-list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .governing-docs-list li {
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .governing-docs-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+    text-decoration: none;
+    margin-right: 0.45rem;
+  }
+
+  .governing-docs-list a:hover {
+    text-decoration: underline;
+  }
+
+  .doc-desc {
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  @media (max-width: 959px) {
+    .master-detail {
+      grid-template-columns: 1fr;
+      gap: 0.9rem;
+    }
+
+    .policy-sidebar {
+      display: none;
+    }
+
+    .mobile-policy-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .mobile-label {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--fcr-charcoal-soft, #525855);
+    }
+
+    .mobile-select {
+      flex: 1 1 auto;
+      padding: 0.42rem 0.6rem;
+      border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+      border-radius: 4px;
+      background: #fff;
+      font-size: 0.88rem;
+      color: var(--fcr-charcoal, #1e2421);
+    }
+  }
+
+  @media print {
+    .utility-bar,
+    .policy-sidebar,
+    .mobile-policy-bar,
+    .detail-header-actions,
+    .notes-export-drawer,
+    .context-drawer {
+      display: none !important;
+    }
+
+    .master-detail {
+      display: block;
+    }
+  }
+</style>
