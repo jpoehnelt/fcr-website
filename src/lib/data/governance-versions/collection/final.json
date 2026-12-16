@@ -27,6 +27,10 @@
           "text": "Special Assessments are due on the date specified in the member-approved resolution, and Common Property repair charges are due 30 days after written invoice."
         },
         {
+          "id": "fines-and-other-charges",
+          "text": "Fines and other authorized Association charges are due 30 days after written invoice or final fine notice unless another due date is specified."
+        },
+        {
           "id": "delinquency-threshold",
           "text": "Any charge not paid within thirty (30) days after its due date is delinquent and subject to interest and collection notices below. Payments are posted on the day received in the Association office."
         }
@@ -49,14 +53,14 @@
         {
           "id": "costs-and-fees",
           "heading": "Costs and Fees:",
-          "text": "Actual certified-mail postage, per-account processing fees caused by delinquency, and reasonable attorney fees and collection costs permitted under the Protective Covenants and Colorado law are payable by the delinquent Lot Owner."
+          "text": "Actual certified-mail postage, per-account processing fees caused by delinquency, and reasonable attorney fees and collection costs permitted under the Protective Covenants and Colorado law (including statutory fee limits under C.R.S. 38-33.3-123) are payable by the delinquent Lot Owner."
         }
       ]
     },
     {
       "id": "repayment-plan",
       "heading": "18-Month Repayment Plan.",
-      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan allowing the Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time."
+      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan pursuant to C.R.S. 38-33.3-316.3 allowing the Lot Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments. The Association is not required to offer a repayment plan if the Lot Owner does not occupy the Lot and acquired title through a mortgage or Association lien foreclosure, or if the Lot Owner has previously entered into a repayment plan with the Association. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time."
     },
     {
       "id": "application-of-payments",
@@ -75,7 +79,7 @@
         {
           "id": "second-notice",
           "heading": "Second Notice (after 60 days past due):",
-          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall include all statutory disclosures required by C.R.S. 38-33.3-209.5(1.7) and (5), including the itemized balance, 18-month payment plan offer, contact to request a ledger within 7 business days, 30-day cure deadline (including possible voting suspension under the Bylaws), DOLA/HUD resource links, and available Small Claims or court remedies."
+          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify: (i) whether the delinquency concerns unpaid assessments, unpaid fines, fees, or charges, or both (and that unpaid assessments may lead to foreclosure), together with an itemized accounting of the balance owed; (ii) the Lot Owner's right to enter an 18-month repayment plan under C.R.S. 38-33.3-316.3 and instructions for contacting the Association to arrange a plan; (iii) the name and contact information of an individual the Lot Owner may contact to request a ledger verifying the debt (provided within 7 business days of the request); (iv) that action is required to cure the delinquency and failure to cure within 30 days may result in collection referral, a lawsuit (including Small Claims Court), lien filing, judicial foreclosure, sale of the Lot at auction, and loss of some or all of the Lot Owner's equity (plus possible voting suspension under the Bylaws); (v) the pre-legal steps the Association must take for covenant violations under the Enforcement Policy; and (vi) how to access free online HOA collection, foreclosure, and HUD credit-counseling information through DOLA's HOA Information and Resource Center (https://dre.colorado.gov/hoa-center and https://cdola.colorado.gov/)."
         },
         {
           "id": "attorney-referral",
@@ -87,7 +91,7 @@
     {
       "id": "statutory-procedures",
       "heading": "Status Statements, Foreclosure, and Statutory Procedures (Not Restated).",
-      "text": "Written statements of unpaid assessments, lien priority, six-month delinquency minimums, the prohibition on foreclosing solely for covenant fines/fees, 5-year purchase restrictions, and all statutory pre-foreclosure prerequisites are governed by C.R.S. 38-33.3-316 and applicable Colorado law, together with the Bylaws (free Lot Owner assessment statements; actual processing costs apply to title/lender status letters). No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
+      "text": "Written statements of unpaid assessments, lien priority, six-month delinquency minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment prerequisites and 30-day pre-foreclosure intent and mediation notices for primary residences, 5-business-day notice to other lienholders, statutory attorney-fee caps, owner motion-to-stay rights, 5-year purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, and applicable Colorado law, together with the Bylaws (free Lot Owner assessment statements; actual processing costs apply to title/lender status letters). No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
     },
     {
       "id": "communications-and-waivers",
