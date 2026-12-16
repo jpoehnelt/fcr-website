@@ -25,6 +25,86 @@ export interface DiffResult {
 
 const MAX_WORD_LCS_TOKENS = 1200;
 const MAX_PARAGRAPH_LCS_COUNT = 250;
+const MAX_HUNK_DP_CELLS = 65_000;
+const PARAGRAPH_MATCH_THRESHOLD = 0.28;
+
+const METADATA_LABEL_REGEX =
+  /^(SUBJECT|PURPOSE|AUTHORITY|EFFECTIVE DATE|DATE|RESOLUTION):\s*([\s\S]*)$/i;
+
+const CONTENT_STOPWORDS = new Set([
+  "the",
+  "and",
+  "for",
+  "that",
+  "this",
+  "with",
+  "from",
+  "are",
+  "not",
+  "any",
+  "all",
+  "but",
+  "per",
+  "into",
+  "more",
+  "less",
+  "than",
+  "when",
+  "what",
+  "who",
+  "whom",
+  "whose",
+  "where",
+  "here",
+  "there",
+  "been",
+  "being",
+  "have",
+  "has",
+  "had",
+  "will",
+  "would",
+  "could",
+  "should",
+  "other",
+  "such",
+  "which",
+  "under",
+  "upon",
+  "shall",
+  "may",
+  "must",
+  "its",
+  "their",
+  "our",
+  "your",
+  "his",
+  "her",
+  "they",
+  "them",
+  "she",
+  "you",
+  "can",
+  "also",
+  "only",
+  "each",
+  "both",
+  "one",
+  "two",
+  "three",
+  "association",
+  "owner",
+  "owners",
+  "lot",
+  "lots",
+  "unit",
+  "units",
+  "policy",
+  "policies",
+  "falls",
+  "creek",
+  "ranch",
+]);
 
 /**
  * Splits normalized document text into non-empty trimmed paragraphs.
@@ -132,6 +212,7 @@ function diffParagraphPair(leftText: string, rightText: string): {
   tokens: WordToken[] | null;
   addedWords: number;
   removedWords: number;
+  equalWords: number;
 } {
   const leftTokens = tokenizeWords(leftText);
   const rightTokens = tokenizeWords(rightText);
@@ -144,6 +225,7 @@ function diffParagraphPair(leftText: string, rightText: string): {
       tokens: null,
       addedWords: countNonWhitespaceWords(rightText),
       removedWords: countNonWhitespaceWords(leftText),
+      equalWords: 0,
     };
   }
 
@@ -152,15 +234,202 @@ function diffParagraphPair(leftText: string, rightText: string): {
 
   let addedWords = 0;
   let removedWords = 0;
+  let equalWords = 0;
   for (const token of tokens) {
     if (token.type === "add") {
       addedWords += countNonWhitespaceWords(token.text);
     } else if (token.type === "remove") {
       removedWords += countNonWhitespaceWords(token.text);
+    } else {
+      equalWords += countNonWhitespaceWords(token.text);
     }
   }
 
-  return { tokens, addedWords, removedWords };
+  return { tokens, addedWords, removedWords, equalWords };
+}
+
+function extractContentTokens(text: string): string[] {
+  const raw = text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? [];
+  return raw.filter((token) => !CONTENT_STOPWORDS.has(token));
+}
+
+function setIntersectionCount(left: ReadonlySet<string>, right: ReadonlySet<string>): number {
+  let count = 0;
+  const [smaller, larger] = left.size <= right.size ? [left, right] : [right, left];
+  for (const item of smaller) {
+    if (larger.has(item)) count++;
+  }
+  return count;
+}
+
+function computeContentSimilarity(left: string, right: string): number {
+  const leftTokens = extractContentTokens(left);
+  const rightTokens = extractContentTokens(right);
+  if (leftTokens.length === 0 || rightTokens.length === 0) {
+    return left.trim().toLowerCase() === right.trim().toLowerCase() && left.trim().length > 0
+      ? 1
+      : 0;
+  }
+
+  const leftSet = new Set(leftTokens);
+  const rightSet = new Set(rightTokens);
+  const intersection = setIntersectionCount(leftSet, rightSet);
+  const dice = (2 * intersection) / (leftSet.size + rightSet.size);
+
+  const minSize = Math.min(leftSet.size, rightSet.size);
+  const overlap =
+    (intersection / minSize) * (minSize < 3 ? minSize / 3 : 1);
+
+  let bigramDice = 0;
+  if (leftTokens.length >= 2 && rightTokens.length >= 2) {
+    const leftBigrams = new Set<string>();
+    for (let i = 0; i < leftTokens.length - 1; i++) {
+      leftBigrams.add(`${leftTokens[i]}\t${leftTokens[i + 1]}`);
+    }
+    const rightBigrams = new Set<string>();
+    for (let i = 0; i < rightTokens.length - 1; i++) {
+      rightBigrams.add(`${rightTokens[i]}\t${rightTokens[i + 1]}`);
+    }
+    const bigramIntersection = setIntersectionCount(leftBigrams, rightBigrams);
+    bigramDice =
+      (2 * bigramIntersection) / (leftBigrams.size + rightBigrams.size);
+  }
+
+  let headingBonus = 0;
+  const leftHeading = splitLeadingHeading(left).heading;
+  const rightHeading = splitLeadingHeading(right).heading;
+  if (leftHeading && rightHeading) {
+    const lhSet = new Set(extractContentTokens(leftHeading));
+    const rhSet = new Set(extractContentTokens(rightHeading));
+    if (lhSet.size > 0 && rhSet.size > 0) {
+      const headingOverlap =
+        setIntersectionCount(lhSet, rhSet) / Math.min(lhSet.size, rhSet.size);
+      headingBonus = 0.25 * headingOverlap;
+    }
+  }
+
+  const base = 0.4 * dice + 0.35 * overlap + 0.25 * bigramDice;
+  return Math.min(1, base + headingBonus);
+}
+
+/**
+ * Computes a normalized [0, 1] similarity score between two paragraphs so
+ * changed clauses align with their actual counterparts instead of by position.
+ */
+export function computeParagraphSimilarity(left: string, right: string): number {
+  const leftMeta = left.trim().match(METADATA_LABEL_REGEX);
+  const rightMeta = right.trim().match(METADATA_LABEL_REGEX);
+
+  if (leftMeta || rightMeta) {
+    if (!leftMeta || !rightMeta) return 0;
+    if (leftMeta[1].toUpperCase() !== rightMeta[1].toUpperCase()) return 0;
+    return Math.min(
+      1,
+      Math.max(0.85, computeContentSimilarity(leftMeta[2], rightMeta[2])),
+    );
+  }
+
+  return computeContentSimilarity(left, right);
+}
+
+type HunkOp =
+  | { type: "remove"; leftText: string }
+  | { type: "add"; rightText: string }
+  | { type: "pair"; leftText: string; rightText: string; similarity: number };
+
+/**
+ * Finds a monotonic sequence alignment between removed and added paragraphs
+ * inside a diff hunk using Needleman-Wunsch dynamic programming.
+ */
+function alignParagraphHunk(
+  removes: readonly string[],
+  adds: readonly string[],
+): HunkOp[] {
+  const rLen = removes.length;
+  const aLen = adds.length;
+
+  if (rLen === 0) {
+    return adds.map((rightText) => ({ type: "add", rightText }));
+  }
+  if (aLen === 0) {
+    return removes.map((leftText) => ({ type: "remove", leftText }));
+  }
+
+  if (rLen * aLen > MAX_HUNK_DP_CELLS) {
+    return [
+      ...removes.map((leftText) => ({ type: "remove" as const, leftText })),
+      ...adds.map((rightText) => ({ type: "add" as const, rightText })),
+    ];
+  }
+
+  const width = aLen + 1;
+  const dp = new Float64Array((rLen + 1) * width);
+  const sims = new Float64Array(rLen * aLen);
+
+  for (let i = rLen - 1; i >= 0; i--) {
+    const rowOffset = i * width;
+    const nextRowOffset = (i + 1) * width;
+    for (let j = aLen - 1; j >= 0; j--) {
+      const sim = computeParagraphSimilarity(removes[i], adds[j]);
+      sims[i * aLen + j] = sim;
+
+      const skipRemove = dp[nextRowOffset + j];
+      const skipAdd = dp[rowOffset + j + 1];
+      let best = skipRemove >= skipAdd ? skipRemove : skipAdd;
+
+      if (sim >= PARAGRAPH_MATCH_THRESHOLD) {
+        const pairScore =
+          dp[nextRowOffset + j + 1] + (sim - PARAGRAPH_MATCH_THRESHOLD + 0.05);
+        if (pairScore > best) {
+          best = pairScore;
+        }
+      }
+
+      dp[rowOffset + j] = best;
+    }
+  }
+
+  const ops: HunkOp[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < rLen && j < aLen) {
+    const sim = sims[i * aLen + j];
+    const current = dp[i * width + j];
+    const pairScore =
+      sim >= PARAGRAPH_MATCH_THRESHOLD
+        ? dp[(i + 1) * width + (j + 1)] + (sim - PARAGRAPH_MATCH_THRESHOLD + 0.05)
+        : -1;
+    const skipRemove = dp[(i + 1) * width + j];
+    const skipAdd = dp[i * width + (j + 1)];
+
+    if (pairScore >= 0 && Math.abs(current - pairScore) < 1e-9) {
+      ops.push({
+        type: "pair",
+        leftText: removes[i],
+        rightText: adds[j],
+        similarity: sim,
+      });
+      i++;
+      j++;
+    } else if (skipRemove >= skipAdd) {
+      ops.push({ type: "remove", leftText: removes[i] });
+      i++;
+    } else {
+      ops.push({ type: "add", rightText: adds[j] });
+      j++;
+    }
+  }
+
+  while (i < rLen) {
+    ops.push({ type: "remove", leftText: removes[i] });
+    i++;
+  }
+  while (j < aLen) {
+    ops.push({ type: "add", rightText: adds[j] });
+    j++;
+  }
+
+  return ops;
 }
 
 /**
@@ -222,41 +491,39 @@ export function computeDocumentDiff(
       idx++;
     }
 
-    const pairedCount = Math.min(removes.length, adds.length);
-    for (let k = 0; k < pairedCount; k++) {
-      const leftText = removes[k];
-      const rightText = adds[k];
-      const wordDiff = diffParagraphPair(leftText, rightText);
-      addedWords += wordDiff.addedWords;
-      removedWords += wordDiff.removedWords;
-
-      if (wordDiff.tokens) {
-        blocks.push({
-          type: "modify",
-          leftText,
-          rightText,
-          tokens: wordDiff.tokens,
-        });
+    const alignedOps = alignParagraphHunk(removes, adds);
+    for (const aligned of alignedOps) {
+      if (aligned.type === "remove") {
+        blocks.push({ type: "remove", text: aligned.leftText });
+        removedWords += countNonWhitespaceWords(aligned.leftText);
+        changedBlocks++;
+      } else if (aligned.type === "add") {
+        blocks.push({ type: "add", text: aligned.rightText });
+        addedWords += countNonWhitespaceWords(aligned.rightText);
         changedBlocks++;
       } else {
-        blocks.push({ type: "remove", text: leftText });
-        blocks.push({ type: "add", text: rightText });
-        changedBlocks += 2;
+        const wordDiff = diffParagraphPair(aligned.leftText, aligned.rightText);
+        if (
+          wordDiff.tokens &&
+          (wordDiff.equalWords >= 2 || aligned.similarity >= 0.75)
+        ) {
+          addedWords += wordDiff.addedWords;
+          removedWords += wordDiff.removedWords;
+          blocks.push({
+            type: "modify",
+            leftText: aligned.leftText,
+            rightText: aligned.rightText,
+            tokens: wordDiff.tokens,
+          });
+          changedBlocks++;
+        } else {
+          blocks.push({ type: "remove", text: aligned.leftText });
+          blocks.push({ type: "add", text: aligned.rightText });
+          removedWords += countNonWhitespaceWords(aligned.leftText);
+          addedWords += countNonWhitespaceWords(aligned.rightText);
+          changedBlocks += 2;
+        }
       }
-    }
-
-    for (let k = pairedCount; k < removes.length; k++) {
-      const text = removes[k];
-      blocks.push({ type: "remove", text });
-      removedWords += countNonWhitespaceWords(text);
-      changedBlocks++;
-    }
-
-    for (let k = pairedCount; k < adds.length; k++) {
-      const text = adds[k];
-      blocks.push({ type: "add", text });
-      addedWords += countNonWhitespaceWords(text);
-      changedBlocks++;
     }
   }
 

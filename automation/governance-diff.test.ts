@@ -1,13 +1,20 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import {
   computeDocumentDiff,
+  computeParagraphSimilarity,
   countTodoMarkers,
   getCrsUrl,
   splitCrsSegments,
   splitLeadingHeading,
   splitTodoSegments,
 } from "../src/lib/governance-diff.ts";
+import {
+  renderStructuredPolicyToText,
+  StructuredPolicyDocumentSchema,
+} from "../src/lib/governance-policy-schema.ts";
 
 test("identical documents produce zero changes and identical flag", () => {
   const text = "Section 1. Assessments are due August 1.\n\nSection 2. Water bills are due on the 10th.";
@@ -50,16 +57,121 @@ test("single-word replacement within a paragraph produces a modify block with wo
   }
 });
 
-test("added, removed, and reordered paragraphs are tracked accurately", () => {
-  const left = "Paragraph A stays.\n\nParagraph B removed.";
-  const right = "Paragraph A stays.\n\nParagraph C added.\n\nParagraph D added.";
+test("unrelated removed and added paragraphs stay separate while revised paragraphs pair as modify", () => {
+  const left =
+    "Paragraph A stays.\n\nParagraph B removed.\n\n1. Repayment Plan. Owners may cure over six months.";
+  const right =
+    "Paragraph A stays.\n\nBrand new introductory sentence.\n\nParagraph C added.\n\n1. Repayment Plan. Owners may cure over eighteen months.";
   const result = computeDocumentDiff(left, right);
 
   assert.equal(result.identical, false);
   assert.equal(result.unchangedBlocks, 1);
   assert.equal(result.blocks[0].type, "equal");
-  assert.equal(result.blocks[1].type, "modify");
-  assert.equal(result.blocks[2].type, "add");
+
+  const removed = result.blocks.filter((b) => b.type === "remove");
+  const added = result.blocks.filter((b) => b.type === "add");
+  const modified = result.blocks.filter((b) => b.type === "modify");
+
+  assert.equal(removed.length, 1);
+  assert.equal(added.length, 2);
+  assert.equal(modified.length, 1);
+  if (modified[0]?.type === "modify") {
+    assert.match(modified[0].leftText, /six months/);
+    assert.match(modified[0].rightText, /eighteen months/);
+  }
+});
+
+test("computeParagraphSimilarity distinguishes metadata labels, shared clauses, and unrelated text", () => {
+  assert.ok(
+    computeParagraphSimilarity(
+      "AUTHORITY: The Declaration and Bylaws.",
+      "AUTHORITY: The Protective Covenants and Bylaws.",
+    ) >= 0.85,
+  );
+  assert.ok(
+    computeParagraphSimilarity(
+      "EFFECTIVE DATE: October 1, 2025",
+      "EFFECTIVE DATE: February 1, 2027",
+    ) >= 0.85,
+  );
+  assert.equal(
+    computeParagraphSimilarity(
+      "SUBJECT: Collection of unpaid assessments.",
+      "EFFECTIVE DATE: February 1, 2027",
+    ),
+    0,
+  );
+  assert.equal(
+    computeParagraphSimilarity(
+      "PURPOSE: Uniform collection procedure.",
+      "AUTHORITY: Protective Covenants and Bylaws.",
+    ),
+    0,
+  );
+  assert.ok(
+    computeParagraphSimilarity(
+      "7. Repayment Plan. Owners may enter an 18-month repayment plan.",
+      "4. 18-Month Repayment Plan. The Association shall offer an 18-month written repayment plan.",
+    ) >= 0.28,
+  );
+});
+
+test("computeDocumentDiff aligns real Collection Policy Altitude draft against Board Working Draft", () => {
+  const baseDir = path.resolve("src/lib/data/governance-versions/collection");
+  const altitudeText = fs.readFileSync(path.join(baseDir, "proposed.md"), "utf8");
+  const finalDoc = StructuredPolicyDocumentSchema.parse(
+    JSON.parse(fs.readFileSync(path.join(baseDir, "final.json"), "utf8")),
+  );
+  const workingText = renderStructuredPolicyToText(finalDoc);
+
+  const result = computeDocumentDiff(altitudeText, workingText);
+
+  const subjectBlock = result.blocks.find(
+    (b) => b.type === "remove" && b.text.startsWith("SUBJECT:"),
+  );
+  const purposeBlock = result.blocks.find(
+    (b) => b.type === "remove" && b.text.startsWith("PURPOSE:"),
+  );
+  assert.ok(subjectBlock, "SUBJECT: should emit as remove rather than cross-pairing");
+  assert.ok(purposeBlock, "PURPOSE: should emit as remove rather than cross-pairing");
+
+  const modifyBlocks = result.blocks.filter(
+    (b): b is Extract<(typeof result.blocks)[number], { type: "modify" }> =>
+      b.type === "modify",
+  );
+
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.startsWith("AUTHORITY:") &&
+        b.rightText.startsWith("AUTHORITY:"),
+    ),
+    "AUTHORITY: should align with AUTHORITY:",
+  );
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.startsWith("EFFECTIVE DATE:") &&
+        b.rightText.startsWith("EFFECTIVE DATE:"),
+    ),
+    "EFFECTIVE DATE: should align with EFFECTIVE DATE:",
+  );
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.includes("7. Repayment Plan.") &&
+        b.rightText.includes("4. 18-Month Repayment Plan."),
+    ),
+    "7. Repayment Plan. should align with 4. 18-Month Repayment Plan.",
+  );
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.includes("9. Application of Payments.") &&
+        b.rightText.includes("5. Application of Payments."),
+    ),
+    "9. Application of Payments. should align with 5. Application of Payments.",
+  );
 });
 
 test("empty inputs are handled cleanly", () => {
