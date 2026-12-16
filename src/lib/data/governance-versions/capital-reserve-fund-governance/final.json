@@ -57,7 +57,7 @@
     {
       "id": "separate-reserve-funds",
       "heading": "Separate Reserve Funds and Annual Funding Targets.",
-      "text": "General Capital Reserves and Water System Capital Reserves shall be held in separate bank accounts, with target minimum balances and annual budgeted transfers from Operating to Capital Reserves established in the Board-approved annual budget and Reserve Funding Plan, including:",
+      "text": "General Capital Reserves and Water System Capital Reserves shall be held in separate bank accounts, with target minimum balances and annual budgeted transfers from Operating to Capital Reserves established and adjusted by the Board as part of the annual budget and Reserve Funding Plan based on updated component schedules and capital needs, including:",
       "children": [
         {
           "id": "general-capital-transfer",
@@ -69,9 +69,5 @@
         }
       ]
     }
-  ],
-  "footer": [
-    "The Board may adjust periodic contribution levels as part of the annual budget based on updated component schedules and capital needs.",
-    "Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)"
   ]
 }
