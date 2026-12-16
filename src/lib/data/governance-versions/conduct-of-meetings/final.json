@@ -6,17 +6,17 @@
   "sections": [
     {
       "id": "bylaws-and-statute",
-      "heading": "Matters Governed by Bylaws and Statute (Not Restated).",
+      "heading": "Matters Governed by Bylaws and Statute.",
       "children": [
         {
           "id": "bylaws-rules",
           "heading": "Bylaws Rules:",
-          "text": "Calling meetings, Owner notice windows (10 to 50 days, plus at least 24-hour electronic notice for special meetings), Board and Member quorums (50% of Board votes and 30% of eligible Members under the Bylaws), electronic Board participation, unanimous written consent of Directors without a meeting, and executive-session vote-result disclosure rights are governed directly by the Bylaws and are not duplicated here."
+          "text": "Calling meetings, Owner and Board notice windows, Board and Member quorums, electronic Board participation, Director action without a meeting, and executive-session vote-result disclosure rights are governed by the Bylaws."
         },
         {
           "id": "statutory-rules",
           "heading": "Statutory Rules:",
-          "text": "Permitted executive session topics, public announcement prior to closing a meeting, and the bar on adopting final rules in executive session are governed by C.R.S. 38-33.3-308(3)-(7) and the Bylaws. Contested Board elections, the 20% owner-request threshold for secret written ballots, neutral third-party or volunteer-owner ballot counting, and proxy verification/rejection rules are governed directly by C.R.S. 38-33.3-310 and C.R.S. 7-127-203."
+          "text": "Permitted executive session topics, public announcement prior to closing a meeting, and the bar on adopting final rules in executive session are governed by C.R.S. 38-33.3-308(3)-(7) and the Bylaws. Contested Board elections, owner-requested secret written ballots, neutral third-party or volunteer-owner ballot counting, and proxy verification/rejection rules are governed directly by C.R.S. 38-33.3-310 and C.R.S. 7-127-203."
         }
       ]
     },
@@ -27,12 +27,12 @@
         {
           "id": "owner-meetings",
           "heading": "Owner Meetings:",
-          "text": "At least 10 days before any Owner meeting, notice shall also be physically posted at the FCR mailbox area and published on fallscreekranch.org."
+          "text": "At least 10 days before any Owner meeting, notice shall also be physically posted at the FCR mailbox area and published on the Association's website."
         },
         {
           "id": "board-meetings",
           "heading": "Board Meetings:",
-          "text": "Pursuant to the 2015 Member Resolution and Board practice, Board meeting agendas shall be posted at the mailbox area and emailed to Members at least one week before regular meetings (except emergencies). Any non-emergency policy proposal requires advance distribution of draft text and an \"action item\" agenda label under the Adoption of Policies Policy."
+          "text": "Board meeting schedules and agendas are made reasonably available to Members on the Association's website and by email to registered Member addresses ahead of the meeting, subject to updates and approval at the start of the meeting. Non-emergency policy proposals follow the advance notice and draft-distribution rules in the Adoption of Policies Policy."
         }
       ]
     },
@@ -46,15 +46,19 @@
         },
         {
           "id": "owner-forum",
-          "text": "Board meetings open with an Owner forum for member questions and comments. At Owner and Board meetings, prior to any vote on a motion, Owners (or designated representatives) present shall be given a reasonable opportunity to speak on the motion (providing a reasonable number of speakers on each side if there are opposing views) after raising their hand and being recognized by the chair; once public comment is closed, no further Owner participation occurs on that motion unless reopened by the Board or chair."
+          "text": "Board meetings include an open comment period for Member questions and comments. Before any formal vote at an Owner or Board meeting, Owners (or designated representatives) may speak on the motion—with a reasonable number of speakers on each side if there are opposing views—until the chair closes comment."
         },
         {
           "id": "speaker-conduct",
-          "text": "Speakers must be recognized by the chair, state their name and Lot/address, and speak one at a time without interruption, profanity, or personal attacks. Each speaker has up to three minutes (once during Owner forum and once on each action issue, without yielding time); the chair may adjust time limits uniformly."
+          "text": "Speakers must be recognized by the chair, identify themselves, and speak one at a time without interruption, profanity, or personal attacks. To keep meetings on schedule, the chair may set uniform time limits and limit repetitive comments."
         },
         {
-          "id": "recording-and-decorum",
-          "text": "Meetings may not be audio- or video-recorded except by the Board to prepare minutes. Anyone disrupting order after a warning from the chair may be asked to leave."
+          "id": "recording",
+          "text": "Meetings may not be audio- or video-recorded except by the Board to prepare minutes."
+        },
+        {
+          "id": "disruptive-conduct",
+          "text": "Anyone disrupting order after a warning from the chair may be asked to leave."
         }
       ]
     },

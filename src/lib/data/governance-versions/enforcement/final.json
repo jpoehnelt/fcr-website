@@ -7,7 +7,7 @@
     {
       "id": "governing-authority",
       "heading": "Governing Authority, Owner Liability, and Enforcement Rights.",
-      "text": "Authority to levy fines and suspend voting and membership privileges after notice and hearing is governed by the Bylaws, and all fines remain subject to the Bylaws compliance-limit standard (\"shall not exceed that amount necessary to ensure compliance\"). Individual Lot Owners may also pursue separate covenant enforcement after notifying the Board under the Protective Covenants, and prevailing-party attorney fees in legal enforcement proceedings are governed by the Protective Covenants. Each Lot Owner (jointly and severally if there are multiple owners of a Lot) is responsible for compliance and fines resulting from their actions and those of tenants, family members, guests, contractors, or occupants under the Protective Covenants. The Board exercises business judgment in determining whether to pursue formal enforcement."
+      "text": "Authority to levy fines and suspend voting and membership privileges after notice and hearing is governed by the Bylaws, and all fines remain subject to the Bylaws compliance-limit standard. Individual Lot Owners may also pursue separate covenant enforcement after notifying the Board under the Protective Covenants, and prevailing-party attorney fees in legal enforcement proceedings are governed by the Protective Covenants. Each Lot Owner (jointly and severally if there are multiple owners of a Lot) is responsible for compliance and fines resulting from their actions and those of tenants, family members, guests, contractors, or occupants under the Protective Covenants. The Board exercises business judgment in determining whether to pursue formal enforcement."
     },
     {
       "id": "complaints",
@@ -22,11 +22,11 @@
         {
           "id": "safety-health",
           "heading": "Public Safety or Health Threats (72-Hour Cure):",
-          "text": "The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured (subject to the Bylaws compliance standard; at $500.00 / 20 days, the Board shall review compliance necessity before continuing fines or seeking injunctive relief) and pursue legal remedies. Only one hearing opportunity applies."
+          "text": "The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured and pursue legal remedies, subject to the Bylaws compliance standard; upon reaching $500.00 in cumulative fines, the Board shall review compliance necessity before continuing fines or seeking injunctive relief. Only one hearing opportunity applies."
         },
         {
           "id": "standard-violations",
-          "heading": "Standard Violations (10-Day Warning + Dual 30-Day Cure Periods):",
+          "heading": "Standard Violations:",
           "listStyle": "bullet",
           "children": [
             {
@@ -58,11 +58,11 @@
         },
         {
           "id": "hearing-notice",
-          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice (generally at least 10 to 15 days before the hearing, unless the Lot Owner agrees to an earlier date) before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b))."
+          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b))."
         },
         {
           "id": "hearing-decision",
-          "text": "Hearings are conducted in executive session under the Bylaws; the subject Lot Owner may request and receive the results of any vote taken as provided in the Bylaws. Written findings and decision (whether after a hearing or upon failure to request/appear) shall be issued to the Lot Owner within a reasonable time (generally within 15 days)."
+          "text": "Hearings are conducted in executive session under the Bylaws; the subject Lot Owner may request and receive the results of any vote taken as provided in the Bylaws. Written findings and decision shall be issued to the Lot Owner within a reasonable time."
         }
       ]
     },

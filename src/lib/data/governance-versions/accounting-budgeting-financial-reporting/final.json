@@ -21,7 +21,7 @@
         {
           "id": "capitalization-depreciation",
           "heading": "Capitalization & Depreciation:",
-          "text": "Equipment and property costing $5,000 or more with an estimated useful life of 3+ years are capitalized and tracked on the Fixed Asset Depreciation Schedule; items under those thresholds are expensed when incurred. Qualifying Common Property capital assets meeting the 4-part Reserve Component test are tracked under the Capital Reserve Fund Governance Policy and not restated here."
+          "text": "Equipment and property costing $5,000 or more with an estimated useful life of 3+ years are capitalized and tracked on the Fixed Asset Depreciation Schedule; items under those thresholds are expensed when incurred. Qualifying Common Property capital assets meeting the 4-part Reserve Component test are tracked under the Capital Reserve Fund Governance Policy."
         },
         {
           "id": "four-funds",
@@ -56,17 +56,17 @@
         {
           "id": "timeline-and-surplus",
           "heading": "Timeline & Surplus Treatment:",
-          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs from early April through June 1 to prepare the four-fund budget for Board review and distribution prior to the July Annual Meeting. Budget distribution and handling of any prior-year Operating surplus follow the Protective Covenants (which control over C.R.S. 38-33.3-314)."
+          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs to prepare the four-fund budget for Board review and distribution prior to the Annual Meeting. Budget distribution and handling of any prior-year Operating surplus follow the Protective Covenants."
         },
         {
           "id": "revenue-allocation",
           "heading": "Revenue Allocation:",
-          "text": "HOA dues split between Operating and Capital Reserves per the approved Reserve Funding plan. Water billing income splits 100% of monthly base fees ($100/mo/lot plus the horse stable = $121,200/year as of FY 2024-25) to the Water Capital Reserve Fund and water usage fees to Operating."
+          "text": "HOA dues split between Operating and Capital Reserves per the approved Reserve Funding plan. Water billing income splits 100% of monthly base fees to the Water Capital Reserve Fund and water usage fees to Operating."
         },
         {
           "id": "operating-expenses",
           "heading": "Operating Expenses, Payroll, and Reimbursements:",
-          "text": "Line-item adjustments require Board approval. Payroll runs through The Payroll Department (Durango, CO) and allocates labor by function (Caretaker, common property, lake, dam, fire mitigation, grants). Residents submit receipts with the Expense Reimbursement Form to the Treasurer. Each budget fund projects its year-end cash balance using assigned operating vs. capital account codes."
+          "text": "Line-item adjustments require Board approval. Payroll is processed through a Board-approved payroll provider and allocated by operational function. Residents submit receipts with an expense reimbursement request to the Treasurer. Each budget fund projects its year-end cash balance using assigned operating and capital account codes."
         },
         {
           "id": "donations-and-grants",
@@ -78,7 +78,7 @@
     {
       "id": "financial-reporting",
       "heading": "Financial Reporting and Tax Filings.",
-      "text": "Monthly CPA packages (Statements of Assets/Liabilities/Fund Balances, Revenues/Expenditures, and Budget-to-Actual across all four funds) are reviewed by the Board monthly, and financial reports are posted semi-annually (as of January 31 and July 31) on fallscreekranch.org. FCR files federal income taxes under IRC Section 528 by November 15 each year."
+      "text": "Monthly financial packages from the Association's accounting firm are reviewed by the Board monthly, and summary financial reports are published semi-annually on the Association's website. FCR files federal income taxes under IRC Section 528 by the statutory filing deadline each year."
     }
   ],
   "footer": [

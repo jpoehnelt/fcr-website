@@ -281,7 +281,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Reasonable time limits; Board determines speaking window",
           proposed: "Speaking sign-in sheet at check-in; 3 min limit [CF3]; secret ballot 20% rule",
-          final: "In-person/hybrid meetings; balanced speakers on opposing views; 3 min limit; C.R.S. 38-33.3-310 & 7-127-203",
+          final: "In-person/online/hybrid meetings; balanced speakers on opposing views; chair may set time limits; C.R.S. 38-33.3-310 & 7-127-203",
         },
       },
     ],

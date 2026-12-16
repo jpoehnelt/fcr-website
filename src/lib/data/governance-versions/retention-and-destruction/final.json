@@ -7,7 +7,7 @@
     {
       "id": "scope-and-statute",
       "heading": "Scope and Incorporation of Statutory Record List.",
-      "text": "The Association shall maintain all official records required under C.R.S. 38-33.3-317(1) and C.R.S. 38-33.3-209.4 (incorporated by reference from the Inspection and Copying of Association Records Policy rather than restated here), together with additional historical/committee records retained for operational continuity. Where statutory inspection minimums are shorter (for example, the 2-year minimum window for contracts under C.R.S. 38-33.3-317(1)(l) and 3-year window for financial statements under C.R.S. 7-136-106), FCR retains expired contracts and financial statements for 7 years per Section 2 below."
+      "text": "The Association shall maintain all official records required under C.R.S. 38-33.3-317(1), C.R.S. 38-33.3-209.4, and C.R.S. 7-136-106, as referenced in the Inspection and Copying of Association Records Policy, together with additional operational records. Where statutory inspection minimums are shorter, FCR retains records according to the longer schedule in Section 2 below."
     },
     {
       "id": "retention-schedule",
@@ -16,7 +16,7 @@
         {
           "id": "permanent",
           "heading": "Permanent:",
-          "text": "Governing Documents, Governance Policies, Committee Rules, Board and Member meeting minutes, plats, Common Property deeds, Reserve Studies and capital component lists, legal/easement agreements, legal judgments, and attorney correspondence (attorney correspondence and privileged legal communications remain restricted from general Member inspection under C.R.S. 38-33.3-317(3))."
+          "text": "Governing Documents, Governance Policies, Committee Rules, Board and Member meeting minutes, plats, Common Property deeds, Reserve Studies and capital component lists, legal/easement agreements, legal judgments, and attorney correspondence."
         },
         {
           "id": "seven-years",
@@ -43,12 +43,12 @@
     {
       "id": "storage-and-security",
       "heading": "Storage, Security, and Responsible Officer.",
-      "text": "The Board (or designee, e.g., Recordkeeper) oversees compliance. Public-facing records require Board approval and post read-only on fallscreekranch.org; member-accessible records reside on role-restricted, encrypted, backed-up cloud drives; confidential Board/attorney/violation files remain restricted; paper archives remain locked in the FCR Record Shed."
+      "text": "The Board or its designee oversees compliance. Public-facing records require Board approval and are published read-only on the Association's website; member-accessible records reside on role-restricted, encrypted, backed-up cloud drives; confidential Board, attorney, and violation files remain restricted; any retained physical archives are kept in locked Association storage."
     },
     {
       "id": "annual-review-destruction",
       "heading": "Annual Review and Destruction.",
-      "text": "Annually, the Board or its designee shall audit year-prefixed records eligible for disposal under Section 2, approve destruction in writing, and securely shred physical records or permanently delete digital files (shredding charged to administrative budget)."
+      "text": "Annually, the Board or its designee shall audit year-prefixed records eligible for disposal under Section 2, approve destruction in writing, and securely shred physical records or permanently delete digital files."
     }
   ],
   "footer": [

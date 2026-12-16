@@ -6,8 +6,8 @@
   "sections": [
     {
       "id": "bylaws-framework",
-      "heading": "Bylaws Framework (Not Restated).",
-      "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws and are incorporated here by reference."
+      "heading": "Bylaws Framework.",
+      "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws."
     },
     {
       "id": "segregated-accounts",
@@ -25,13 +25,13 @@
         },
         {
           "id": "permitted-instruments",
-          "heading": "Permitted Instruments (more conservative than the minimum standards in the Bylaws):",
-          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit (including laddered CDs), insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government (such as U.S. Treasury bills). Equities and mutual funds are not permitted under this Policy."
+          "heading": "Permitted Instruments:",
+          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit, insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government. Equities and mutual funds are not permitted under this Policy."
         },
         {
           "id": "concentration-limit",
           "heading": "Concentration Limit:",
-          "text": "No more than the lesser of 50% or $150,000 of each separate reserve fund (General Capital Reserve Fund and Water System Capital Reserve Fund individually) may be placed in term investments at any one time; multiple FDIC-insured institutions may be used to maintain full federal deposit coverage."
+          "text": "No more than 50% of each separate reserve fund may be placed in term investments at any one time; multiple FDIC-insured institutions may be used to maintain full federal deposit coverage."
         }
       ]
     },
