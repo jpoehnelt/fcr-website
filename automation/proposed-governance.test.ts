@@ -31,8 +31,8 @@ test("proposed governance catalog covers all 14 drafts with unique ids and readi
     assert.ok(draft.keyTerms.length >= 2, `${draft.id} should define keyTerms`);
     for (const term of draft.keyTerms) {
       assert.ok(
-        typeof term.values.lean === "string" && term.values.lean.trim().length > 0,
-        `${draft.id} keyTerm "${term.label}" needs a lean summary`,
+        typeof term.values.final === "string" && term.values.final.trim().length > 0,
+        `${draft.id} keyTerm "${term.label}" needs a final summary`,
       );
     }
   }
@@ -60,7 +60,7 @@ test("all referenced current policy and governing document uploads exist in stat
   }
 });
 
-test("every policy version slot has clean normalized content, honest labels, and operational fixes", () => {
+test("every policy has a single structured final.json working draft with clean text and operational fixes", () => {
   const hardcodedSectionRegex =
     /(?:Bylaws\s+(?:Sections?|Appendix)|Protective\s+Covenants\s+Sections?|Covenant\s*#\d|Article\s+Tenth\s+of\s+the\s+Articles|Collection\s+Policy\s+Section\s+\d)/i;
   const extractionArtifactRegex =
@@ -68,16 +68,15 @@ test("every policy version slot has clean normalized content, honest labels, and
 
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
     assert.ok(
-      draft.versions.length >= 3 && draft.versions.length <= 4,
-      `${draft.id} should have 3 or 4 version slots`,
+      draft.versions.length >= 2 && draft.versions.length <= 3,
+      `${draft.id} should have 2 or 3 version slots`,
     );
     const originalVersion = draft.versions.find((v) => v.key === "original");
     const finalVersion = draft.versions.find((v) => v.key === "final");
-    const leanVersion = draft.versions.find((v) => v.key === "lean");
-    assert.equal(finalVersion?.label, "Board Working Draft (Full)");
-    assert.equal(finalVersion?.shortLabel, "Working (Full)");
-    assert.equal(leanVersion?.label, "Board Working Draft (Concise)");
-    assert.equal(leanVersion?.shortLabel, "Working Draft");
+    const leanSlot = draft.versions.find((v) => (v.key as string) === "lean");
+    assert.equal(leanSlot, undefined, `${draft.id} should not expose a separate lean slot`);
+    assert.equal(finalVersion?.label, "Board Working Draft");
+    assert.equal(finalVersion?.shortLabel, "Working Draft");
 
     if (draft.currentPolicyHref) {
       assert.equal(
@@ -87,16 +86,18 @@ test("every policy version slot has clean normalized content, honest labels, and
       );
     }
 
-    assert.equal(
-      fs.existsSync(path.join(versionsRoot, draft.id, "lean.md")),
-      false,
-      `${draft.id}/lean.md should be removed after migration to lean.json`,
-    );
+    for (const removedFile of ["lean.md", "lean.json", "final.md"]) {
+      assert.equal(
+        fs.existsSync(path.join(versionsRoot, draft.id, removedFile)),
+        false,
+        `${draft.id}/${removedFile} should not exist after consolidating onto final.json`,
+      );
+    }
 
     for (const version of draft.versions) {
       let content = "";
-      if (version.key === "lean") {
-        const jsonPath = path.join(versionsRoot, draft.id, "lean.json");
+      if (version.key === "final") {
+        const jsonPath = path.join(versionsRoot, draft.id, "final.json");
         assert.ok(fs.existsSync(jsonPath), `Missing version file: ${jsonPath}`);
         const doc = StructuredPolicyDocumentSchema.parse(
           JSON.parse(fs.readFileSync(jsonPath, "utf8")),
@@ -104,7 +105,7 @@ test("every policy version slot has clean normalized content, honest labels, and
         assert.equal(
           doc.effectiveDate,
           "February 1, 2027",
-          `${draft.id}/lean.json must have February 1, 2027 effectiveDate`,
+          `${draft.id}/final.json must have February 1, 2027 effectiveDate`,
         );
         if (draft.id === "records-retention-structure") {
           assert.equal(doc.authority, undefined);
@@ -112,14 +113,14 @@ test("every policy version slot has clean normalized content, honest labels, and
           assert.equal(
             doc.authority,
             "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
-            `${draft.id}/lean.json must have broad AUTHORITY`,
+            `${draft.id}/final.json must have broad AUTHORITY`,
           );
         }
         content = renderStructuredPolicyToText(doc);
         assert.equal(
           hardcodedSectionRegex.test(content),
           false,
-          `${draft.id}/lean.json still contains hardcoded Bylaws/Covenants section reference`,
+          `${draft.id}/final.json still contains hardcoded Bylaws/Covenants section reference`,
         );
       } else {
         const diskPath = path.join(versionsRoot, draft.id, `${version.key}.md`);
@@ -157,7 +158,7 @@ test("every policy version slot has clean normalized content, honest labels, and
         `${draft.id}/${version.key} contains pilcrow character`,
       );
 
-      if (version.key === "final" || version.key === "lean") {
+      if (version.key === "final") {
         assert.equal(
           content.includes("§"),
           false,
@@ -179,62 +180,27 @@ test("every policy version slot has clean normalized content, honest labels, and
   }
 
   for (const id of ["collection", "sample-letter-and-resolutions"]) {
-    const finalText = fs.readFileSync(path.join(versionsRoot, id, "final.md"), "utf8");
-    const leanText = renderStructuredPolicyToText(
+    const finalText = renderStructuredPolicyToText(
       StructuredPolicyDocumentSchema.parse(
-        JSON.parse(fs.readFileSync(path.join(versionsRoot, id, "lean.json"), "utf8")),
+        JSON.parse(fs.readFileSync(path.join(versionsRoot, id, "final.json"), "utf8")),
       ),
     );
-    for (const text of [finalText, leanText]) {
-      assert.equal(/10th day of each month/i.test(text), false, `${id} still hardcodes 10th day`);
-      assert.equal(/1st\/10th/i.test(text), false, `${id} still hardcodes 1st/10th`);
-    }
+    assert.equal(/10th day of each month/i.test(finalText), false, `${id} still hardcodes 10th day`);
+    assert.equal(/1st\/10th/i.test(finalText), false, `${id} still hardcodes 1st/10th`);
   }
 
-  const meetingsFinal = fs.readFileSync(
-    path.join(versionsRoot, "conduct-of-meetings", "final.md"),
-    "utf8",
-  );
-  const meetingsLean = renderStructuredPolicyToText(
+  const meetingsFinal = renderStructuredPolicyToText(
     StructuredPolicyDocumentSchema.parse(
       JSON.parse(
-        fs.readFileSync(path.join(versionsRoot, "conduct-of-meetings", "lean.json"), "utf8"),
+        fs.readFileSync(path.join(versionsRoot, "conduct-of-meetings", "final.json"), "utf8"),
       ),
     ),
   );
-  for (const text of [meetingsFinal, meetingsLean]) {
-    assert.equal(
-      /sign up on the list|at the time of sign in|attendee sign-in/i.test(text),
-      false,
-      "conduct-of-meetings still references speaking sign-in sheet",
-    );
-  }
-
-  const deduplicatedPolicies = [
-    "conduct-of-meetings",
-    "conflict-of-interests",
-    "inspection-and-copying-of-records",
-    "retention-and-destruction",
-    "adr",
-    "collection",
-    "enforcement",
-    "capital-reserve-fund-governance",
-    "capital-reserve-fund-investment",
-    "accounting-budgeting-financial-reporting",
-  ];
-  for (const id of deduplicatedPolicies) {
-    const finalText = fs.readFileSync(path.join(versionsRoot, id, "final.md"), "utf8");
-    const leanDoc = StructuredPolicyDocumentSchema.parse(
-      JSON.parse(fs.readFileSync(path.join(versionsRoot, id, "lean.json"), "utf8")),
-    );
-    const leanText = renderStructuredPolicyToText(leanDoc);
-    const finalWords = finalText.trim().split(/\s+/).length;
-    const leanWords = leanText.trim().split(/\s+/).length;
-    assert.ok(
-      leanWords < finalWords,
-      `${id}/lean.json (${leanWords} words) should be shorter than final.md (${finalWords} words)`,
-    );
-  }
+  assert.equal(
+    /sign up on the list|at the time of sign in|attendee sign-in/i.test(meetingsFinal),
+    false,
+    "conduct-of-meetings still references speaking sign-in sheet",
+  );
 
   const serializedCatalog = JSON.stringify({
     PROPOSED_GOVERNANCE_DRAFTS,

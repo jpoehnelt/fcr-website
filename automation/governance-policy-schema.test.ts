@@ -53,10 +53,10 @@ test("classifyTextParagraph detects outline depth and bullet blocks", () => {
   );
 });
 
-test("all 14 lean.json documents validate, have unique clauseIds, and flatten 1:1 with splitParagraphs", () => {
+test("all 14 final.json documents validate, have unique clauseIds, and flatten 1:1 with splitParagraphs", () => {
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
-    const jsonPath = path.join(versionsRoot, draft.id, "lean.json");
-    assert.ok(fs.existsSync(jsonPath), `Missing lean.json for ${draft.id}`);
+    const jsonPath = path.join(versionsRoot, draft.id, "final.json");
+    assert.ok(fs.existsSync(jsonPath), `Missing final.json for ${draft.id}`);
     const parsed = StructuredPolicyDocumentSchema.parse(
       JSON.parse(fs.readFileSync(jsonPath, "utf8")),
     );
@@ -69,7 +69,7 @@ test("all 14 lean.json documents validate, have unique clauseIds, and flatten 1:
     assert.equal(
       clauseIds.size,
       blocks.length,
-      `${draft.id}/lean.json has duplicate clauseId values`,
+      `${draft.id}/final.json has duplicate clauseId values`,
     );
 
     const plainText = renderStructuredPolicyToText(parsed);
@@ -77,7 +77,7 @@ test("all 14 lean.json documents validate, have unique clauseIds, and flatten 1:
     assert.deepEqual(
       reparsedParagraphs,
       blocks.map((block) => block.plainText),
-      `${draft.id}/lean.json flattened blocks do not match splitParagraphs(renderStructuredPolicyToText)`,
+      `${draft.id}/final.json flattened blocks do not match splitParagraphs(renderStructuredPolicyToText)`,
     );
   }
 });

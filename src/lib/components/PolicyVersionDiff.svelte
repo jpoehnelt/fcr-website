@@ -152,10 +152,10 @@
 
   function resolveVersionText(key: ComparableVersionKey): string {
     if (key === "working") {
-      const baseVersion = workingEdit?.baseVersion ?? "lean";
+      const baseVersion = workingEdit?.baseVersion ?? "final";
       const baseText =
         getPolicyVersionText(policyId, baseVersion) ??
-        getPolicyVersionText(policyId, "lean") ??
+        getPolicyVersionText(policyId, "final") ??
         "";
       return workingEdit
         ? applyWorkingEdits(baseText, workingEdit.paragraphs)
@@ -183,12 +183,12 @@
 
   const effectiveReadKey = $derived.by((): ComparableVersionKey => {
     if (readVersion === "working") {
-      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "lean");
+      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "final");
     }
     if (versions.some((v) => v.key === readVersion)) {
       return readVersion;
     }
-    return fallbackLast?.key ?? "lean";
+    return fallbackLast?.key ?? "final";
   });
 
   const effectiveFromKey = $derived.by((): ComparableVersionKey => {
@@ -200,7 +200,7 @@
   const effectiveToKey = $derived.by((): ComparableVersionKey => {
     if (toKey === "working" && hasWorkingDraft) return "working";
     if (versions.some((v) => v.key === toKey)) return toKey;
-    return fallbackLast?.key ?? "lean";
+    return fallbackLast?.key ?? "final";
   });
 
   const readMeta = $derived(resolveMeta(effectiveReadKey, fallbackLast));
@@ -208,7 +208,7 @@
   const toMeta = $derived(resolveMeta(effectiveToKey, fallbackLast));
 
   const isVersionPickerVisible = $derived(
-    showVersionSwitcher || effectiveReadKey !== "lean",
+    showVersionSwitcher || effectiveReadKey !== "final",
   );
 
   const readText = $derived(resolveVersionText(effectiveReadKey));
@@ -217,9 +217,9 @@
   const isStructuredActive = $derived(
     Boolean(
       structuredDoc &&
-        (effectiveReadKey === "lean" ||
+        (effectiveReadKey === "final" ||
           (effectiveReadKey === "working" &&
-            (workingEdit?.baseVersion ?? "lean") === "lean")),
+            (workingEdit?.baseVersion ?? "final") === "final")),
     ),
   );
   const structuredBlocks = $derived(
@@ -324,7 +324,7 @@
 
   function getActiveEditBaseVersion(): VersionSlotKey {
     if (effectiveReadKey === "working") {
-      return workingEdit?.baseVersion ?? "lean";
+      return workingEdit?.baseVersion ?? "final";
     }
     return effectiveReadKey;
   }
@@ -433,13 +433,13 @@
                 <option value={version.key}>{version.label}</option>
               {/each}
             </select>
-            {#if effectiveReadKey !== "lean"}
+            {#if effectiveReadKey !== "final"}
               <button
                 type="button"
                 class="quiet-btn"
                 onclick={() => {
                   showVersionSwitcher = false;
-                  onChangeReadVersion("lean");
+                  onChangeReadVersion("final");
                 }}
               >
                 Reset to Working Draft

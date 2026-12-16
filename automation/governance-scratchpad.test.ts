@@ -108,7 +108,7 @@ test("formatScratchpadMarkdown outputs structured memo or empty notice", () => {
   assert.match(markdown, /\*\*Suggested:\*\* 3\. Notice and Comment\. Revised clause text\./);
 });
 
-test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip lean edits and comments", () => {
+test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip final edits and migrate legacy lean entries", () => {
   const store = new Map<string, string>();
   const prevWindow = (globalThis as { window?: unknown }).window;
   (globalThis as { window?: unknown }).window = {
@@ -127,7 +127,7 @@ test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip lean edit
     const state: ScratchpadState = {
       edits: {
         collection: {
-          baseVersion: "lean",
+          baseVersion: "final",
           paragraphs: { 3: "(b) Water bills updated text." },
           updatedAt: "2026-12-16T10:00:00Z",
         },
@@ -135,9 +135,9 @@ test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip lean edit
       comments: {
         collection: [
           {
-            id: "lean-note-1",
+            id: "final-note-1",
             policyId: "collection",
-            versionKey: "lean",
+            versionKey: "final",
             paragraphIndex: 3,
             clauseLabel: "Water bills",
             text: "Matches variable monthly billing statement.",
@@ -149,6 +149,34 @@ test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip lean edit
     saveScratchpadToStorage(state, "test_key");
     const loaded = loadScratchpadFromStorage("test_key");
     assert.deepEqual(loaded, state);
+
+    store.set(
+      "legacy_lean_key",
+      JSON.stringify({
+        edits: {
+          collection: {
+            baseVersion: "lean",
+            paragraphs: { 3: "(b) Water bills updated text." },
+            updatedAt: "2026-12-16T10:00:00Z",
+          },
+        },
+        comments: {
+          collection: [
+            {
+              id: "final-note-1",
+              policyId: "collection",
+              versionKey: "lean",
+              paragraphIndex: 3,
+              clauseLabel: "Water bills",
+              text: "Matches variable monthly billing statement.",
+              createdAt: "2026-12-16T10:01:00Z",
+            },
+          ],
+        },
+      }),
+    );
+    const migrated = loadScratchpadFromStorage("legacy_lean_key");
+    assert.deepEqual(migrated, state);
   } finally {
     (globalThis as { window?: unknown }).window = prevWindow;
   }

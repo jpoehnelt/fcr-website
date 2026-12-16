@@ -11,8 +11,8 @@ const versionModules = import.meta.glob<string>("./governance-versions/**/*.md",
   eager: true,
 });
 
-const structuredLeanModules = import.meta.glob<unknown>(
-  "./governance-versions/**/lean.json",
+const structuredFinalModules = import.meta.glob<unknown>(
+  "./governance-versions/**/final.json",
   {
     import: "default",
     eager: true,
@@ -21,8 +21,8 @@ const structuredLeanModules = import.meta.glob<unknown>(
 
 const parsedStructuredPolicies = new Map<string, StructuredPolicyDocument>();
 
-for (const [key, rawDoc] of Object.entries(structuredLeanModules)) {
-  const match = key.match(/^\.\/governance-versions\/([^/]+)\/lean\.json$/);
+for (const [key, rawDoc] of Object.entries(structuredFinalModules)) {
+  const match = key.match(/^\.\/governance-versions\/([^/]+)\/final\.json$/);
   if (!match) continue;
   parsedStructuredPolicies.set(
     match[1],
@@ -31,7 +31,7 @@ for (const [key, rawDoc] of Object.entries(structuredLeanModules)) {
 }
 
 /**
- * Looks up the parsed structured JSON document for the concise Board working draft.
+ * Looks up the parsed structured JSON document for the Board working draft.
  */
 export function getStructuredPolicy(
   policyId: string,
@@ -46,7 +46,7 @@ export function getPolicyVersionText(
   policyId: string,
   version: VersionSlotKey,
 ): string | null {
-  if (version === "lean") {
+  if (version === "final") {
     const doc = getStructuredPolicy(policyId);
     return doc ? renderStructuredPolicyToText(doc) : null;
   }

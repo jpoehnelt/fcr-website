@@ -158,13 +158,12 @@ export function formatScratchpadMarkdown(
   return lines.join("\n").trim() + "\n";
 }
 
-function isVersionSlotKey(value: unknown): value is VersionSlotKey {
-  return (
-    value === "original" ||
-    value === "proposed" ||
-    value === "final" ||
-    value === "lean"
-  );
+function normalizeVersionSlotKey(value: unknown): VersionSlotKey | null {
+  if (value === "lean") return "final";
+  if (value === "original" || value === "proposed" || value === "final") {
+    return value;
+  }
+  return null;
 }
 
 /**
@@ -183,10 +182,11 @@ export function loadScratchpadFromStorage(
     const edits: Record<string, PolicyWorkingEdit> = {};
     if (parsed.edits && typeof parsed.edits === "object") {
       for (const [policyId, item] of Object.entries(parsed.edits)) {
+        const baseVersion = item ? normalizeVersionSlotKey(item.baseVersion) : null;
         if (
           item &&
           typeof item === "object" &&
-          isVersionSlotKey(item.baseVersion) &&
+          baseVersion &&
           item.paragraphs &&
           typeof item.paragraphs === "object"
         ) {
@@ -199,7 +199,7 @@ export function loadScratchpadFromStorage(
           }
           if (Object.keys(cleanParagraphs).length > 0) {
             edits[policyId] = {
-              baseVersion: item.baseVersion,
+              baseVersion,
               paragraphs: cleanParagraphs,
               updatedAt:
                 typeof item.updatedAt === "string"
@@ -215,20 +215,28 @@ export function loadScratchpadFromStorage(
     if (parsed.comments && typeof parsed.comments === "object") {
       for (const [policyId, list] of Object.entries(parsed.comments)) {
         if (!Array.isArray(list)) continue;
-        const cleanList = list.filter(
-          (c): c is ClauseComment =>
-            Boolean(c) &&
+        const cleanList: ClauseComment[] = [];
+        for (const c of list) {
+          const normalizedVersion = c ? normalizeVersionSlotKey(c.versionKey) : null;
+          if (
+            c &&
             typeof c === "object" &&
             typeof c.id === "string" &&
             typeof c.policyId === "string" &&
-            isVersionSlotKey(c.versionKey) &&
+            normalizedVersion &&
             (c.paragraphIndex === null ||
               (typeof c.paragraphIndex === "number" &&
                 Number.isInteger(c.paragraphIndex))) &&
             typeof c.clauseLabel === "string" &&
             typeof c.text === "string" &&
-            typeof c.createdAt === "string",
-        );
+            typeof c.createdAt === "string"
+          ) {
+            cleanList.push({
+              ...c,
+              versionKey: normalizedVersion,
+            });
+          }
+        }
         if (cleanList.length > 0) {
           comments[policyId] = cleanList;
         }

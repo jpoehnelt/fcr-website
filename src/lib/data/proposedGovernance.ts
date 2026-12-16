@@ -1,6 +1,6 @@
 export type ProposedDraftCategory = "ccioa-required" | "companion" | "operational";
 
-export type VersionSlotKey = "original" | "proposed" | "final" | "lean";
+export type VersionSlotKey = "original" | "proposed" | "final";
 export type ComparableVersionKey = VersionSlotKey | "working";
 
 export interface PolicyVersionMeta {
@@ -56,13 +56,7 @@ function makeVersions(
   });
   list.push({
     key: "final",
-    label: "Board Working Draft (Full)",
-    shortLabel: "Working (Full)",
-    date: "February 1, 2027",
-  });
-  list.push({
-    key: "lean",
-    label: "Board Working Draft (Concise)",
+    label: "Board Working Draft",
     shortLabel: "Working Draft",
     date: "February 1, 2027",
   });
@@ -102,8 +96,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Required with notice; action vs. discussion label (2015 Resolution & 2023 Policy)",
           proposed: "Agenda listing only; no draft-distribution rule",
-          final: "Restored: draft distributed to Owners & Designated Contacts as action item",
-          lean: "Restored & references 2015 Member Resolution (no restated boilerplate)",
+          final: "Restored & references 2015 Member Resolution (no restated boilerplate)",
         },
       },
       {
@@ -111,8 +104,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "30 days after approval, notice, and website posting (except emergency/statute)",
           proposed: "No 30-day delay; effective date blank",
-          final: "30 days after Board approval, written notice, and website posting (Feb 1, 2027 effective)",
-          lean: "February 1, 2027 effective; keeps 30-day delay pending counsel review of 2015 Resolution",
+          final: "February 1, 2027 effective; keeps 30-day delay pending counsel review of 2015 Resolution",
         },
       },
       {
@@ -120,8 +112,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Prior notice to all Owners (Bylaws Section 5.2)",
           proposed: "Omitted",
-          final: "Cross-references Bylaws Section 5.2 Owner notice",
-          lean: "Broadly references Bylaws Owner notice & governing-document amendment rules (no hardcoded section numbers)",
+          final: "Broadly references Bylaws Owner notice & governing-document amendment rules (no hardcoded section numbers)",
         },
       },
       {
@@ -129,8 +120,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "None",
           proposed: "Sole Board discretion if reasonable",
-          final: "Narrowed: cannot diminish Owner notice, hearing, or cure rights",
-          lean: "Removed broad Deviations clause",
+          final: "Removed broad Deviations clause",
         },
       },
     ],
@@ -161,8 +151,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "18% per annum (1.5%/mo); water balance > $10",
           proposed: "8% per annum (HB22-1137 statutory cap); hardcodes 10th of month",
-          final: "8% per annum (2023 Bylaws Section 5.3); water due date stated on monthly bill",
-          lean: "8% per annum under Bylaws; water due on billing statement date; no restated interest text",
+          final: "8% per annum under Bylaws; water due on billing statement date; no restated interest text",
         },
       },
       {
@@ -171,7 +160,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           original: "No $25 flat late fee; $25 NSF fee",
           proposed: "$25/mo flat late charge; $20 NSF fee",
           final: "8% per annum only (no monthly flat late charge; $20.00 NSF fee; no $10 threshold)",
-          lean: "8% per annum only (no monthly flat late charge; $20.00 NSF fee; no $10 threshold)",
         },
       },
       {
@@ -179,8 +167,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "30 days (Covenant #28)",
           proposed: "30 days in Paragraphs 1, 3, 12; contradicts with 15 days in Paragraph 5",
-          final: "30 days consistently across all paragraphs",
-          lean: "30 days; incorporates Protective Covenants assessment & repair rules broadly",
+          final: "30 days; incorporates Protective Covenants assessment & repair rules broadly",
         },
       },
       {
@@ -188,8 +175,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "6 months; fees/legal costs paid first",
           proposed: "18 months ($25+ min); assessments paid first",
-          final: "18 months ($25+ min); assessments paid first (HB22-1137)",
-          lean: "18 months ($25+ min); assessments paid first; points to Phone & Email Policy",
+          final: "18 months ($25+ min); assessments paid first; points to Phone & Email Policy",
         },
       },
       {
@@ -197,8 +183,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FCR Secretary/Board handles; 6-month Board resolution",
           proposed: "Authorizes managing agent; missing HB24-1337/HB25-1043",
-          final: "Removes managing agent (Bylaws Section 2.3), acceleration & receivership; foreclosure follows C.R.S. 38-33.3-316",
-          lean: "No managing agent under Bylaws; foreclosure & remedies follow C.R.S. 38-33.3-316 (no acceleration/receivership)",
+          final: "No managing agent under Bylaws; foreclosure & remedies follow C.R.S. 38-33.3-316 (no acceleration/receivership)",
         },
       },
     ],
@@ -226,8 +211,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Verbal declaration in open meeting; may discuss, cannot vote",
           proposed: "Verbal disclosure in open session; may discuss, cannot vote",
-          final: "Verbal disclosure in open session; may discuss, cannot vote",
-          lean: "References Bylaws conflict rules broadly (not restated)",
+          final: "References Bylaws conflict rules broadly (not restated)",
         },
       },
       {
@@ -235,8 +219,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Remaining Board may determine conflict by majority vote (Bylaws Section 2.13)",
           proposed: "Omitted",
-          final: "Restored: remaining Directors may determine conflict by majority vote",
-          lean: "Governed via broad Bylaws reference",
+          final: "Governed via broad Bylaws reference",
         },
       },
       {
@@ -244,8 +227,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Not included (Bylaws excerpt only)",
           proposed: "Bans Director/officer loans; 11-point Code of Ethics",
-          final: "Bans Director/officer loans; 11-point Code of Ethics",
-          lean: "Incorporates C.R.S. 38-33.3-310.5/7-128-501 by reference; keeps Ethics Code",
+          final: "Incorporates C.R.S. 38-33.3-310.5/7-128-501 by reference; keeps Ethics Code",
         },
       },
     ],
@@ -275,8 +257,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Unanimous written consent of all Directors (Bylaws Section 2.11)",
           proposed: "Majority written vote unless a Director demands a meeting (C.R.S. 7-128-202)",
-          final: "Keeps Bylaws Section 2.11 unanimous written consent of all Directors",
-          lean: "Points broadly to Bylaws unanimous written consent of Directors",
+          final: "Points broadly to Bylaws unanimous written consent of Directors",
         },
       },
       {
@@ -284,8 +265,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Subject owner may request and receive vote results (2023 Bylaws Section 3.14(a)(v))",
           proposed: "Omitted",
-          final: "Restored: subject Lot Owner may request and receive vote results",
-          lean: "References Bylaws vote-result disclosure without restating grounds",
+          final: "References Bylaws vote-result disclosure without restating grounds",
         },
       },
       {
@@ -293,8 +273,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board meetings only (1-week email/mailbox agenda; 50% Board quorum)",
           proposed: "10-50d posted + website + 24h email for all Owner meetings; no quorums listed",
-          final: "10-50d notice + 24h special-meeting email (Bylaws Section 3.5); 30%/50% quorums; 1-wk Board agenda",
-          lean: "Points broadly to Bylaws notice/quorums & C.R.S. 38-33.3-308 (no hardcoded Bylaws numbers)",
+          final: "Points broadly to Bylaws notice/quorums & C.R.S. 38-33.3-308 (no hardcoded Bylaws numbers)",
         },
       },
       {
@@ -302,8 +281,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Reasonable time limits; Board determines speaking window",
           proposed: "Speaking sign-in sheet at check-in; 3 min limit [CF3]; secret ballot 20% rule",
-          final: "Removes speaking sign-in sheet (raise hand for chair recognition); 3 min limit; cleans outline numbering",
-          lean: "No speaking sign-in sheet; raise hand for chair recognition; 3 min limit; C.R.S. 38-33.3-310 & 7-127-203",
+          final: "No speaking sign-in sheet; raise hand for chair recognition; 3 min limit; C.R.S. 38-33.3-310 & 7-127-203",
         },
       },
     ],
@@ -334,7 +312,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           original: "Warning / $100 / $200 / $400 per 12-mo period; 30d cease & desist",
           proposed: "10d Warning ($0) -> 30d Initial ($200) -> 30d Second ($300); $500 max [CF5]",
           final: "10d Warning ($0) -> 30d Initial ($200) -> 30d Second ($300); $500 cap",
-          lean: "10d Warning ($0) -> 30d Initial ($200) -> 30d Second ($300); $500 cap",
         },
       },
       {
@@ -342,8 +319,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Immediate abatement / injunctive relief without prior hearing",
           proposed: "72-hour cure, then $50 every other day with no total cap",
-          final: "72-hour cure, then $50 every other day; $500 (20-day) Board review checkpoint under Bylaws Section 5.2",
-          lean: "72-hour cure, then $50 every other day; $500 (20-day) Board review checkpoint under Bylaws",
+          final: "72-hour cure, then $50 every other day; $500 (20-day) Board review checkpoint under Bylaws",
         },
       },
       {
@@ -351,8 +327,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "One-way FCRA fee recovery; Board-initiated disputes",
           proposed: "Omitted",
-          final: "Restored Covenant #31: individual Lot Owner right after Board notice + prevailing-party fees",
-          lean: "Broadly references Protective Covenants & Bylaws enforcement, tenant/lease, and fee rules",
+          final: "Broadly references Protective Covenants & Bylaws enforcement, tenant/lease, and fee rules",
         },
       },
       {
@@ -360,8 +335,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board hearing (quorum 3); decision in 5 business days",
           proposed: "15d hearing notice [CF2], 15d decision [CF3/4]; unilateral amendment",
-          final: "Flexible reasonable advance hearing notice & decision (generally 10-15d); adds vote results & Owner notice",
-          lean: "Flexible reasonable hearing notice & decision (generally 10-15d); cites Bylaws & C.R.S. 38-33.3-209.5",
+          final: "Flexible reasonable hearing notice & decision (generally 10-15d); cites Bylaws & C.R.S. 38-33.3-209.5",
         },
       },
     ],
@@ -390,8 +364,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "5 business days' notice; must state good-faith proper purpose (Bylaws Section 7.2)",
           proposed: "10 days' written notice; proper-purpose condition barred (C.R.S. 38-33.3-317)",
-          final: "10 days' written notice; proper-purpose barred; pair with Bylaws Section 7.2 cleanup",
-          lean: "10d notice & no proper purpose; cites C.R.S. 38-33.3-317 instead of pasting text",
+          final: "10d notice & no proper purpose; cites C.R.S. 38-33.3-317 instead of pasting text",
         },
       },
       {
@@ -399,8 +372,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Membership list restricted from commercial/non-owner use",
           proposed: "Mandatory withholding of PII/personnel; directory requires written opt-in consent",
-          final: "Mandatory withholding of PII/personnel; directory requires written opt-in consent",
-          lean: "Retains directory opt-in consent, PII withholding & commercial-use bar",
+          final: "Retains directory opt-in consent, PII withholding & commercial-use bar",
         },
       },
       {
@@ -408,8 +380,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "None stated",
           proposed: "$50/day after 30 days (starting day 11) up to $500 or actual damages",
-          final: "$50/day after 30 days up to $500; fixes duplicate \"(o)\" and \"Lot Owner\" wording",
-          lean: "Commercial bar & $50/day remedy governed via C.R.S. 38-33.3-317 citation",
+          final: "Commercial bar & $50/day remedy governed via C.R.S. 38-33.3-317 citation",
         },
       },
     ],
@@ -438,8 +409,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Bylaws Section 10.1 & 2012 Policy allow mandatory mediation precondition",
           proposed: "Voluntary only (\"if agreed upon by the parties\")",
-          final: "Keeps Bylaws Section 10.1 mandatory mediation precondition (narrow safety/statutory carveouts)",
-          lean: "Points broadly to Bylaws mandatory mediation precondition (conflict resolved)",
+          final: "Points broadly to Bylaws mandatory mediation precondition (conflict resolved)",
         },
       },
       {
@@ -447,8 +417,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Exempts collection, present dangers, and statute-of-limitations claims",
           proposed: "Exempts covenant enforcement, collection, and lien foreclosure",
-          final: "Exempts urgent safety/limitations filings & C.R.S. 38-33.3-316 collection/foreclosure notices",
-          lean: "Allows urgent safety/limitations filings & C.R.S. 38-33.3-316 collection/foreclosure notices",
+          final: "Allows urgent safety/limitations filings & C.R.S. 38-33.3-316 collection/foreclosure notices",
         },
       },
       {
@@ -456,8 +425,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board meets with parties; no tie-breaker",
           proposed: "30d agreement -> 10d party picks -> 3rd mediator; 50/50 cost split",
-          final: "30d agreement -> 10d party picks -> 3rd mediator; 50/50 cost split",
-          lean: "Retains tolling, 30d/10d neutral tie-breaker, and 50/50 cost split",
+          final: "Retains tolling, 30d/10d neutral tie-breaker, and 50/50 cost split",
         },
       },
     ],
@@ -485,8 +453,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FDIC-insured accounts/CDs/MMAs and U.S. Treasury bills",
           proposed: "Same + explicit rule that interest stays in designated capital fund (Paragraph 4(h))",
-          final: "Same + explicit rule that interest stays in designated capital fund",
-          lean: "References Bylaws reserve & signature rules broadly; retains FDIC/Treasury rules",
+          final: "References Bylaws reserve & signature rules broadly; retains FDIC/Treasury rules",
         },
       },
       {
@@ -495,7 +462,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           original: "Up to 50% or $150,000 of reserves (whichever is less)",
           proposed: "Up to 50% or $150,000 (unchanged wording after fund split)",
           final: "Up to 50% or $150,000 separately per reserve fund (General & Water each)",
-          lean: "Up to 50% or $150,000 separately per reserve fund (General & Water each)",
         },
       },
     ],
@@ -525,8 +491,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Single Capital Reserve Fund ($150k min / $500k cap)",
           proposed: "Two accounts: General ($150k min) & Water ($100k min); open cap question",
-          final: "General ($150k min) & Water ($100k min); no fixed maximum cap",
-          lean: "General ($150k min) & Water ($100k min); no fixed cap; broad Bylaws reference",
+          final: "General ($150k min) & Water ($100k min); no fixed cap; broad Bylaws reference",
         },
       },
       {
@@ -535,7 +500,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           original: "$60,600/year ($50/mo x 101)",
           proposed: "$121,200/year (merged typo \"$60,600121,200\")",
           final: "$121,200/year as of FY 2024-25",
-          lean: "$121,200/year as of FY 2024-25",
         },
       },
       {
@@ -543,8 +507,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Mentions periodic study; omits funding-plan & physical/financial basis",
           proposed: "Mentions periodic study; omits funding-plan & physical/financial basis",
-          final: "Adds all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures (annual internal review; discretionary external study)",
-          lean: "Keeps all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures (annual internal review; discretionary external study)",
+          final: "Keeps all 3 C.R.S. 38-33.3-209.5(1)(b)(IX) disclosures (annual internal review; discretionary external study)",
         },
       },
       {
@@ -552,8 +515,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Allowed on 75% Board vote with replenishment",
           proposed: "Allowed on 75% Board vote with replenishment",
-          final: "Removed 75% operating-borrowing exception to comply with Bylaws Sections 4.7 & 11.6",
-          lean: "Removed 75% operating-borrowing exception to match Bylaws reserve restrictions",
+          final: "Removed 75% operating-borrowing exception to match Bylaws reserve restrictions",
         },
       },
     ],
@@ -580,8 +542,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "CCIOA status",
         values: {
           proposed: "Companion to Collection Policy (C.R.S. 38-33.3-209.5(1.7)(a)(I))",
-          final: "Standalone or folded into Collection Policy; fixes header & citation formatting",
-          lean: "Registration-only companion citing Collection Policy & C.R.S. 38-33.3-209.5(1.7)",
+          final: "Registration-only companion citing Collection Policy & C.R.S. 38-33.3-209.5(1.7)",
         },
       },
       {
@@ -589,7 +550,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           proposed: "Phone call, SMS cellular number, and email for Owner & Designated Contact",
           final: "Phone call, SMS cellular number, and email for Lot Owner & Designated Contact",
-          lean: "Phone call, SMS cellular number, and email for Lot Owner & Designated Contact",
         },
       },
     ],
@@ -616,24 +576,21 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Document role",
         values: {
           proposed: "Misdescribed in cover text as policy-adoption paperwork",
-          final: "Operational delinquency letter, Collection Turnover & Foreclosure Resolutions",
-          lean: "Streamlined templates referencing Collection Policy & Protective Covenants",
+          final: "Streamlined templates referencing Collection Policy & Protective Covenants",
         },
       },
       {
         label: "Repayment schedule wording",
         values: {
           proposed: "Assumes \"ongoing monthly assessments\"",
-          final: "Updated to \"ongoing semi-annual assessments and monthly water bills\"",
-          lean: "Updated to semi-annual dues & monthly water bills; drops redundant prose",
+          final: "Updated to semi-annual dues & monthly water bills; drops redundant prose",
         },
       },
       {
         label: "Foreclosure resolution recitals",
         values: {
           proposed: "Cites C.R.S. 38-33.3-123(3) & 38-33.3-316(10.5)/(10.6) (had encoding glitches)",
-          final: "Fixes encoding glitches & \"Lot\"; general C.R.S. 38-33.3-316 & Colorado law compliance recital",
-          lean: "Streamlined recitals citing Collection Policy, C.R.S. 38-33.3-316 & Colorado law",
+          final: "Streamlined recitals citing Collection Policy, C.R.S. 38-33.3-316 & Colorado law",
         },
       },
     ],
@@ -661,8 +618,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "3 classes (Operating, Capital Reserve, Grant Reserve)",
           proposed: "4 classes (splits General & Water Reserve); Reporting still says \"three funds\"",
-          final: "4 classes consistently across Accounting, Budgeting, and Reporting",
-          lean: "4 classes; broadly references Bylaws, Protective Covenants & Reserve Policy",
+          final: "4 classes; broadly references Bylaws, Protective Covenants & Reserve Policy",
         },
       },
       {
@@ -670,8 +626,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "$50/mo/lot ($60,600/yr) to Reserve Fund",
           proposed: "$100/mo/lot ($121,200/yr) with unmerged text edits",
-          final: "$100/mo/lot ($121,200/yr) as of FY 2024-25 to Water Capital Reserve",
-          lean: "$100/mo/lot ($121,200/yr) to Water Capital Reserve (effective Feb 1, 2027)",
+          final: "$100/mo/lot ($121,200/yr) to Water Capital Reserve (effective Feb 1, 2027)",
         },
       },
       {
@@ -680,7 +635,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           original: "Quarterly website report posting; $30k Grant seed; HOA equipment sharing",
           proposed: "3 inline parenthetical Board questions",
           final: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual site posting (Jan 31 / Jul 31)",
-          lean: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual site posting (Jan 31 / Jul 31)",
         },
       },
     ],
@@ -707,8 +661,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Contract retention window",
         values: {
           proposed: "Section 1(l) lists 2 years; Section 2 lists 7 years after expiration",
-          final: "7 years after expiration (Section 1(l) clarified as 2-year statutory inspection floor)",
-          lean: "7 years after expiration; cross-references Inspection Policy instead of duplicating list",
+          final: "7 years after expiration; cross-references Inspection Policy instead of duplicating list",
         },
       },
       {
@@ -716,7 +669,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           proposed: "Inline note asking Justin about Google auto-purge",
           final: "Annual Board/designee review with standardized year-prefixed files (no fixed month)",
-          lean: "Annual Board/designee review with standardized year-prefixed files (no fixed month)",
         },
       },
     ],
@@ -743,16 +695,14 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Classification",
         values: {
           proposed: "Labeled \"Proposed governance document\"",
-          final: "Reclassified as Internal Board & Recordkeeper Operations Guide (not published)",
-          lean: "Concise internal folder map citing Inspection & Retention Policies (effective Feb 1, 2027)",
+          final: "Concise internal folder map citing Inspection & Retention Policies (effective Feb 1, 2027)",
         },
       },
       {
         label: "Open recordkeeper items",
         values: {
           proposed: "Missing Ranch Manager & Kern Rucker contracts; ACC spreadsheet access",
-          final: "[TODO: obtain missing vendor contracts & confirm ACC spreadsheet access]",
-          lean: "Tracks missing Ranch Manager & Kern Rucker contracts outside signature line",
+          final: "Tracks missing Ranch Manager & Kern Rucker contracts outside signature line",
         },
       },
     ],

@@ -43,9 +43,9 @@
   let selectedPolicyId = $state<string>(PROPOSED_GOVERNANCE_DRAFTS[0].id);
   let mode = $state<ReviewMode>("read");
   let compareLayout = $state<CompareLayout>("inline");
-  let readVersion = $state<ComparableVersionKey>("lean");
+  let readVersion = $state<ComparableVersionKey>("final");
   let pairFrom = $state<ComparableVersionKey>("proposed");
-  let pairTo = $state<ComparableVersionKey>("lean");
+  let pairTo = $state<ComparableVersionKey>("final");
   let hideUnchanged = $state<boolean>(false);
 
   let copiedPolicyLink = $state<boolean>(false);
@@ -65,8 +65,8 @@
   const todoCounts = $derived.by(() => {
     const map: Record<string, number> = {};
     for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
-      const leanText = getPolicyVersionText(draft.id, "lean") ?? "";
-      map[draft.id] = countTodoMarkers(leanText);
+      const finalText = getPolicyVersionText(draft.id, "final") ?? "";
+      map[draft.id] = countTodoMarkers(finalText);
     }
     return map;
   });
@@ -129,14 +129,19 @@
     return editCount + commentCount;
   }
 
-  function isValidVersionParam(value: string | null): value is ComparableVersionKey {
-    return (
+  function normalizeVersionParam(
+    value: string | null,
+  ): ComparableVersionKey | null {
+    if (value === "lean") return "final";
+    if (
       value === "original" ||
       value === "proposed" ||
       value === "final" ||
-      value === "lean" ||
       value === "working"
-    );
+    ) {
+      return value;
+    }
+    return null;
   }
 
   function updateFilter(nextFilter: FilterOption) {
@@ -231,7 +236,7 @@
     if (Object.keys(nextParagraphs).length === 0) {
       delete nextEdits[policyId];
       if (readVersion === "working") {
-        readVersion = prev.baseVersion ?? "lean";
+        readVersion = prev.baseVersion ?? "final";
       }
     } else {
       nextEdits[policyId] = {
@@ -323,7 +328,7 @@
     }
     confirmingClear = false;
     if (readVersion === "working") {
-      readVersion = "lean";
+      readVersion = "final";
     }
     persistScratchpad(EMPTY_SCRATCHPAD);
   }
@@ -363,11 +368,13 @@
       compareLayout = "inline";
     }
 
-    if (isValidVersionParam(fromParam)) {
-      pairFrom = fromParam;
+    const normalizedFrom = normalizeVersionParam(fromParam);
+    if (normalizedFrom) {
+      pairFrom = normalizedFrom;
     }
-    if (isValidVersionParam(toParam)) {
-      pairTo = toParam;
+    const normalizedTo = normalizeVersionParam(toParam);
+    if (normalizedTo) {
+      pairTo = normalizedTo;
     }
 
     if (params.get("changed") === "1") {
