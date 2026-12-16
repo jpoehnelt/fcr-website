@@ -6,7 +6,7 @@
   "sections": [
     {
       "id": "bylaws-framework",
-      "heading": "Bylaws Framework (Not Restated).",
+      "heading": "Bylaws Framework.",
       "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws and are incorporated here by reference."
     },
     {
@@ -25,7 +25,7 @@
         },
         {
           "id": "permitted-instruments",
-          "heading": "Permitted Instruments (more conservative than the minimum standards in the Bylaws):",
+          "heading": "Permitted Instruments:",
           "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit (including laddered CDs), insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government (such as U.S. Treasury bills). Equities and mutual funds are not permitted under this Policy."
         },
         {
