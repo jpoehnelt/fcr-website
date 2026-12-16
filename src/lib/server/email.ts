@@ -13,9 +13,24 @@ export const MAX_RESEND_BATCH_SIZE = 100;
 interface ResendEmail {
   from: string;
   to: string[];
+  reply_to?: string | string[];
+  cc?: string[];
   subject: string;
   text: string;
   html: string;
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n]+/g, " ").trim();
 }
 
 async function sendResendRequest(
@@ -135,4 +150,67 @@ export async function sendGatePinEmailBatch(
       `,
     })),
   );
+}
+
+export interface GovernanceFeedbackEmailInput {
+  recipient: string;
+  reviewerEmail: string;
+  summary?: string;
+  coverMessage?: string;
+  feedbackMarkdown: string;
+  sendCopy: boolean;
+}
+
+/** Sends a member's governance review notes and suggested edits to the Board. */
+export async function sendGovernanceFeedbackEmail(
+  env: EmailEnv,
+  input: GovernanceFeedbackEmailInput,
+): Promise<void> {
+  const safeReviewer = sanitizeHeaderValue(input.reviewerEmail);
+  const safeSummary = sanitizeHeaderValue(input.summary ?? "");
+  const trimmedCover = input.coverMessage?.trim() ?? "";
+  const subject = sanitizeHeaderValue(
+    `FCR Governance Review Notes from ${safeReviewer}`,
+  );
+  const cc =
+    input.sendCopy &&
+    safeReviewer.toLowerCase() !== input.recipient.toLowerCase()
+      ? [safeReviewer]
+      : undefined;
+
+  const textParts = [
+    `Governance policy review notes submitted by ${safeReviewer}.`,
+  ];
+  if (safeSummary) {
+    textParts.push(`Summary: ${safeSummary}`);
+  }
+  if (trimmedCover) {
+    textParts.push("", "Cover note:", trimmedCover);
+  }
+  textParts.push("", "---", "", input.feedbackMarkdown.trim());
+
+  const htmlParts = [
+    `<p><strong>Submitted by:</strong> ${escapeHtml(safeReviewer)}</p>`,
+  ];
+  if (safeSummary) {
+    htmlParts.push(`<p><strong>Summary:</strong> ${escapeHtml(safeSummary)}</p>`);
+  }
+  if (trimmedCover) {
+    htmlParts.push(
+      `<p><strong>Cover note:</strong></p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #2f6f4f;background:#f6f4ef;white-space:pre-wrap;">${escapeHtml(trimmedCover)}</blockquote>`,
+    );
+  }
+  htmlParts.push(
+    `<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;background:#f8faf9;border:1px solid #d6d1c4;border-radius:6px;padding:14px;">${escapeHtml(input.feedbackMarkdown.trim())}</pre>`,
+  );
+
+  await sendResendRequest(env, "/emails", {
+    from: env.EMAIL_FROM,
+    to: [input.recipient],
+    reply_to: safeReviewer,
+    ...(cc ? { cc } : {}),
+    subject,
+    text: textParts.join("\n"),
+    html: htmlParts.join("\n"),
+  });
 }

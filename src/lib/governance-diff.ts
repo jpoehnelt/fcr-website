@@ -4,14 +4,18 @@ export interface WordToken {
 }
 
 export type DiffBlock =
-  | { type: "equal"; text: string }
-  | { type: "add"; text: string }
-  | { type: "remove"; text: string }
+  | { type: "equal"; text: string; leftIndex: number; rightIndex: number }
+  | { type: "add"; text: string; rightIndex: number }
+  | { type: "remove"; text: string; leftIndex: number }
   | {
       type: "modify";
       leftText: string;
       rightText: string;
       tokens: WordToken[];
+      leftIndex: number;
+      rightIndex: number;
+      leftCount: number;
+      rightCount: number;
     };
 
 export interface DiffResult {
@@ -388,9 +392,18 @@ export function computeParagraphSimilarity(left: string, right: string): number 
 }
 
 type HunkOp =
-  | { type: "remove"; leftText: string }
-  | { type: "add"; rightText: string }
-  | { type: "pair"; leftText: string; rightText: string; similarity: number };
+  | { type: "remove"; leftText: string; leftIndex: number }
+  | { type: "add"; rightText: string; rightIndex: number }
+  | {
+      type: "pair";
+      leftText: string;
+      rightText: string;
+      similarity: number;
+      leftIndex: number;
+      rightIndex: number;
+      leftCount: number;
+      rightCount: number;
+    };
 
 /**
  * Finds a monotonic sequence alignment between removed and added paragraphs
@@ -406,16 +419,32 @@ function alignParagraphHunk(
   const aLen = adds.length;
 
   if (rLen === 0) {
-    return adds.map((rightText) => ({ type: "add", rightText }));
+    return adds.map((rightText, rightIndex) => ({
+      type: "add",
+      rightText,
+      rightIndex,
+    }));
   }
   if (aLen === 0) {
-    return removes.map((leftText) => ({ type: "remove", leftText }));
+    return removes.map((leftText, leftIndex) => ({
+      type: "remove",
+      leftText,
+      leftIndex,
+    }));
   }
 
   if (rLen * aLen > MAX_HUNK_DP_CELLS) {
     return [
-      ...removes.map((leftText) => ({ type: "remove" as const, leftText })),
-      ...adds.map((rightText) => ({ type: "add" as const, rightText })),
+      ...removes.map((leftText, leftIndex) => ({
+        type: "remove" as const,
+        leftText,
+        leftIndex,
+      })),
+      ...adds.map((rightText, rightIndex) => ({
+        type: "add" as const,
+        rightText,
+        rightIndex,
+      })),
     ];
   }
 
@@ -547,24 +576,28 @@ function alignParagraphHunk(
         leftText,
         rightText,
         similarity,
+        leftIndex: i,
+        rightIndex: j,
+        leftCount: di,
+        rightCount: dj,
       });
       i += di;
       j += dj;
     } else if (di === 1) {
-      ops.push({ type: "remove", leftText: removes[i] });
+      ops.push({ type: "remove", leftText: removes[i], leftIndex: i });
       i++;
     } else {
-      ops.push({ type: "add", rightText: adds[j] });
+      ops.push({ type: "add", rightText: adds[j], rightIndex: j });
       j++;
     }
   }
 
   while (i < rLen) {
-    ops.push({ type: "remove", leftText: removes[i] });
+    ops.push({ type: "remove", leftText: removes[i], leftIndex: i });
     i++;
   }
   while (j < aLen) {
-    ops.push({ type: "add", rightText: adds[j] });
+    ops.push({ type: "add", rightText: adds[j], rightIndex: j });
     j++;
   }
 
@@ -609,23 +642,36 @@ export function computeDocumentDiff(
   let unchangedBlocks = 0;
 
   let idx = 0;
+  let leftCursor = 0;
+  let rightCursor = 0;
   while (idx < paraOps.length) {
     const op = paraOps[idx];
     if (op.type === "equal") {
-      blocks.push({ type: "equal", text: op.value });
+      blocks.push({
+        type: "equal",
+        text: op.value,
+        leftIndex: leftCursor,
+        rightIndex: rightCursor,
+      });
+      leftCursor++;
+      rightCursor++;
       unchangedBlocks++;
       idx++;
       continue;
     }
 
     // Collect contiguous remove + add hunk so matching paragraphs get word diffs.
+    const hunkLeftStart = leftCursor;
+    const hunkRightStart = rightCursor;
     const removes: string[] = [];
     const adds: string[] = [];
     while (idx < paraOps.length && paraOps[idx].type !== "equal") {
       if (paraOps[idx].type === "remove") {
         removes.push(paraOps[idx].value);
+        leftCursor++;
       } else {
         adds.push(paraOps[idx].value);
+        rightCursor++;
       }
       idx++;
     }
@@ -633,11 +679,19 @@ export function computeDocumentDiff(
     const alignedOps = alignParagraphHunk(removes, adds);
     for (const aligned of alignedOps) {
       if (aligned.type === "remove") {
-        blocks.push({ type: "remove", text: aligned.leftText });
+        blocks.push({
+          type: "remove",
+          text: aligned.leftText,
+          leftIndex: hunkLeftStart + aligned.leftIndex,
+        });
         removedWords += countNonWhitespaceWords(aligned.leftText);
         changedBlocks++;
       } else if (aligned.type === "add") {
-        blocks.push({ type: "add", text: aligned.rightText });
+        blocks.push({
+          type: "add",
+          text: aligned.rightText,
+          rightIndex: hunkRightStart + aligned.rightIndex,
+        });
         addedWords += countNonWhitespaceWords(aligned.rightText);
         changedBlocks++;
       } else {
@@ -653,14 +707,33 @@ export function computeDocumentDiff(
             leftText: aligned.leftText,
             rightText: aligned.rightText,
             tokens: wordDiff.tokens,
+            leftIndex: hunkLeftStart + aligned.leftIndex,
+            rightIndex: hunkRightStart + aligned.rightIndex,
+            leftCount: aligned.leftCount,
+            rightCount: aligned.rightCount,
           });
           changedBlocks++;
         } else {
-          blocks.push({ type: "remove", text: aligned.leftText });
-          blocks.push({ type: "add", text: aligned.rightText });
-          removedWords += countNonWhitespaceWords(aligned.leftText);
-          addedWords += countNonWhitespaceWords(aligned.rightText);
-          changedBlocks += 2;
+          for (let offset = 0; offset < aligned.leftCount; offset++) {
+            const text = removes[aligned.leftIndex + offset];
+            blocks.push({
+              type: "remove",
+              text,
+              leftIndex: hunkLeftStart + aligned.leftIndex + offset,
+            });
+            removedWords += countNonWhitespaceWords(text);
+            changedBlocks++;
+          }
+          for (let offset = 0; offset < aligned.rightCount; offset++) {
+            const text = adds[aligned.rightIndex + offset];
+            blocks.push({
+              type: "add",
+              text,
+              rightIndex: hunkRightStart + aligned.rightIndex + offset,
+            });
+            addedWords += countNonWhitespaceWords(text);
+            changedBlocks++;
+          }
         }
       }
     }
