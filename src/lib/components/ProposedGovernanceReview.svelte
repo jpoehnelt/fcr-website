@@ -63,7 +63,7 @@
 
   const {
     email,
-    feedbackRecipient = "board@fallscreekranch.org",
+    feedbackRecipient = "secretary@fallscreekranch.org",
     emailEnabled = true,
     feedbackAction = "?/sendFeedback",
     feedbackResult = null,

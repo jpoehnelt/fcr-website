@@ -37,7 +37,7 @@ export interface EmailEnv {
   GOVERNANCE_FEEDBACK_TO?: string;
 }
 
-export const DEFAULT_GOVERNANCE_FEEDBACK_TO = "board@fallscreekranch.org";
+export const DEFAULT_GOVERNANCE_FEEDBACK_TO = "secretary@fallscreekranch.org";
 
 
 export interface AuthEnv extends DirectoryEnv, EmailEnv {

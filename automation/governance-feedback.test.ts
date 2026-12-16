@@ -143,7 +143,7 @@ test("submitGovernanceFeedback passes default recipient, reply_to, and optional 
   }
   assert.deepEqual(sentEmails, [
     {
-      recipient: "board@fallscreekranch.org",
+      recipient: "secretary@fallscreekranch.org",
       reviewerEmail: "member@fallscreekranch.org",
       sendCopy: true,
     },
@@ -203,7 +203,7 @@ test("sendGovernanceFeedbackEmail escapes HTML and omits cc when sendCopy is fal
 
   try {
     await sendGovernanceFeedbackEmail(configuredEnv, {
-      recipient: "board@fallscreekranch.org",
+      recipient: "secretary@fallscreekranch.org",
       reviewerEmail: "member@fallscreekranch.org",
       summary: "1 edit(s), 0 note(s)",
       coverMessage: "Hello <script>alert(1)</script> & Board",
@@ -212,14 +212,14 @@ test("sendGovernanceFeedbackEmail escapes HTML and omits cc when sendCopy is fal
     });
 
     await sendGovernanceFeedbackEmail(configuredEnv, {
-      recipient: "board@fallscreekranch.org",
+      recipient: "secretary@fallscreekranch.org",
       reviewerEmail: "member@fallscreekranch.org",
       feedbackMarkdown: "## Second test",
       sendCopy: false,
     });
 
     assert.equal(requests.length, 2);
-    assert.deepEqual(requests[0].to, ["board@fallscreekranch.org"]);
+    assert.deepEqual(requests[0].to, ["secretary@fallscreekranch.org"]);
     assert.equal(requests[0].reply_to, "member@fallscreekranch.org");
     assert.deepEqual(requests[0].cc, ["member@fallscreekranch.org"]);
     assert.ok(!String(requests[0].html).includes("<script>"));
