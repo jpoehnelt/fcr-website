@@ -6,6 +6,8 @@ import {
   countScratchpadItems,
   EMPTY_SCRATCHPAD,
   formatScratchpadMarkdown,
+  loadScratchpadFromStorage,
+  saveScratchpadToStorage,
   type ScratchpadState,
 } from "../src/lib/governance-scratchpad.ts";
 
@@ -104,4 +106,50 @@ test("formatScratchpadMarkdown outputs structured memo or empty notice", () => {
   assert.match(markdown, /Add 30-day posting rule from 2015 resolution\./);
   assert.match(markdown, /\*\*Base:\*\* 3\. Notice and Comment\. Original clause text\./);
   assert.match(markdown, /\*\*Suggested:\*\* 3\. Notice and Comment\. Revised clause text\./);
+});
+
+test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip lean edits and comments", () => {
+  const store = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    },
+  };
+
+  try {
+    const state: ScratchpadState = {
+      edits: {
+        collection: {
+          baseVersion: "lean",
+          paragraphs: { 3: "(b) Water bills updated text." },
+          updatedAt: "2026-12-16T10:00:00Z",
+        },
+      },
+      comments: {
+        collection: [
+          {
+            id: "lean-note-1",
+            policyId: "collection",
+            versionKey: "lean",
+            paragraphIndex: 3,
+            clauseLabel: "Water bills",
+            text: "Matches variable monthly billing statement.",
+            createdAt: "2026-12-16T10:01:00Z",
+          },
+        ],
+      },
+    };
+    saveScratchpadToStorage(state, "test_key");
+    const loaded = loadScratchpadFromStorage("test_key");
+    assert.deepEqual(loaded, state);
+  } finally {
+    (globalThis as { window?: unknown }).window = prevWindow;
+  }
 });

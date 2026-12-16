@@ -1,0 +1,46 @@
+{
+  "id": "adr",
+  "title": "POLICY OF FALLS CREEK RANCH ASSOCIATION, INC. REGARDING ALTERNATIVE DISPUTE RESOLUTION (ADR)",
+  "effectiveDate": "February 1, 2027",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "bylaws-alignment",
+      "heading": "Bylaws Alignment and Scope.",
+      "text": "Pursuant to the Bylaws (which are incorporated here and not restated), mediation is a mandatory precondition to filing a legal complaint between a Lot Owner and the Association after Notice and Hearing procedures have been exhausted, except where immediate injunctive relief is required for public health or safety, where a statute of limitations would expire before mediation can occur, or for statutory collection/foreclosure pre-filing notices governed by the Collection Policy and C.R.S. 38-33.3-316. Alternative Dispute Resolution (\"ADR\") includes mediation or, if mutually agreed in writing, non-binding or binding arbitration."
+    },
+    {
+      "id": "initiation",
+      "heading": "Initiation and Procedural Rules.",
+      "children": [
+        {
+          "id": "demand-and-tolling",
+          "text": "Any Owner or the Association initiating ADR shall deliver a written demand describing the dispute. Prior to starting ADR, both parties shall sign a tolling agreement pausing applicable statutes of limitation while ADR proceeds in good faith."
+        },
+        {
+          "id": "mediation-default",
+          "text": "The default form of ADR is mediation conducted in compliance with the Colorado Dispute Resolution Act (or the Uniform Arbitration Act if arbitration is mutually chosen), using a trained neutral facilitator familiar with Colorado community association law."
+        },
+        {
+          "id": "refusal-or-urgent-relief",
+          "text": "If a Lot Owner refuses to participate in required mediation after a reasonable cure notice, or if urgent court relief is required to protect life, property, or limitations deadlines, the Board may document the refusal and proceed as permitted by the Bylaws and Colorado law."
+        }
+      ]
+    },
+    {
+      "id": "neutral-selection",
+      "heading": "Neutral Selection and Deadlock Tie-Breaker.",
+      "text": "If the parties cannot agree on a mediator or arbitrator within 30 days of the ADR request, then within 10 days each party shall select one qualified neutral, and those two selections shall appoint a third neutral who will conduct the ADR. If one party fails to name a neutral within 10 days, the other party's selection shall serve alone."
+    },
+    {
+      "id": "costs-and-collection",
+      "heading": "Costs and Collection.",
+      "text": "ADR fees and mediator costs shall be split equally between the participating parties unless otherwise ordered or agreed in writing. A Lot Owner's unpaid share may be collected as an assessment in the manner provided by the Protective Covenants and the Collection Policy."
+    },
+    {
+      "id": "amendment",
+      "heading": "Amendment.",
+      "text": "This Policy may be amended by the Board in accordance with the Adoption of Policies Policy, provided substantive changes to mandatory mediation align with the Bylaws or a companion Bylaws amendment."
+    }
+  ]
+}

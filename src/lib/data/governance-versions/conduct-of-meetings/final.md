@@ -10,7 +10,7 @@ EFFECTIVE DATE: February 1, 2027
 
 RESOLUTION: 1. The Association hereby adopts the following procedures regarding the conduct of meetings:
 
-Owner Meetings. Meetings of the Owners of the Association shall be called pursuant to the Bylaws of the Association.
+1. Owner Meetings. Meetings of the Owners of the Association shall be called pursuant to the Bylaws of the Association.
 
 (a) Notice.
 
@@ -28,45 +28,43 @@ Owner Meetings. Meetings of the Owners of the Association shall be called pursua
 
 (B) All Owners and persons who attend a meeting of the Owners will sign in, present any proxies, and receive ballots as appropriate (See section below regarding voting);
 
-(C) Any person desiring to speak shall sign up on the list provided at check in and indicate if they are for or against an agenda item;
+(C) Any Owner or designated representative wishing to speak shall raise their hand and wait to be recognized by the chair;
 
-(D) Anyone wishing to speak must first be recognized by the chair;
+(D) Only one person may speak at a time;
 
-(E) Only one person may speak at a time;
+(E) Each person who speaks shall first state their name and address;
 
-(F) Each person who speaks shall first state their name and address;
+(F) Any person who is represented at the meeting by another person, as indicated by a written instrument, will be permitted to have such person speak for them;
 
-(G) Any person who is represented at the meeting by another person, as indicated by a written instrument, will be permitted to have such person speak for them;
+(G) Those addressing the meeting shall be permitted to speak without interruption from anyone as long as these rules are followed;
 
-(H) Those addressing the meeting shall be permitted to speak without interruption from anyone as long as these rules are followed;
+(H) Comments are to be offered in a civilized manner and without profanity, personal attacks or shouting. Comments are to be relevant to the purpose of the meeting;
 
-(I) Comments are to be offered in a civilized manner and without profanity, personal attacks or shouting. Comments are to be relevant to the purpose of the meeting;
+(I) Each person shall be given up to a maximum of three minutes to make a statement or to ask questions. The Board may decide whether or not to answer questions during the meeting. Each person may only speak once. Yielding of time by a speaker to another individual shall not be permitted. Such time limit may be increased or decreased by the chair, but shall be uniform for all persons addressing the meeting;
 
-(J) Each person shall be given up to a maximum of three minutes to make a statement or to ask questions. The Board may decide whether or not to answer questions during the meeting. Each person may only speak once. Yielding of time by a speaker to another individual shall not be permitted. Such time limit may be increased or decreased 2 by the chair, but shall be uniform for all persons addressing the meeting;
+(J) All actions and/or decisions will require a first and second motion;
 
-(c) (K) All actions and/or decisions will require a first and second motion;
+(K) Once a vote has been taken, there will be no further discussion regarding that topic;
 
-(L) Once a vote has been taken, there will be no further discussion regarding that topic;
+(L) So as to allow for and encourage full discussion by Owners, no meeting may be audio, video, or otherwise recorded. Minutes of actions taken shall be kept by the Association;
 
-(M) So as to allow for and encourage full discussion by Owners, no meeting may be audio, video, or otherwise recorded. Minutes of actions taken shall be kept by the Association;
+(M) Anyone disrupting the meeting, as determined by the chair, shall be asked to “come to order.” Anyone who does not come to order will be requested to immediately leave the meeting; and
 
-(N) Anyone disrupting the meeting, as determined by the chair, shall be asked to “come to order.” Anyone who does not come to order will be requested to immediately leave the meeting; and
+(N) The chair may establish such additional rules of order as may be necessary from time to time.
 
-(O) The chair may establish such additional rules of order as may be necessary from time to time.
-
-Voting. All votes taken at Owner meetings shall be taken as follows:
+(c) Voting. All votes taken at Owner meetings shall be taken as follows:
 
 (1) Contested elections of Board members, defined as elections in which there are more candidates than positions to be filled, shall be conducted by secret ballot. Each Owner entitled to vote pursuant to the Bylaws shall receive a ballot. The ballot shall contain no identifying information concerning the ballot holder. In the event an Owner holds a proxy for another Owner, upon presentation of such proxy to the secretary of the Association or the secretary’s designee, the Owner shall receive a secret ballot to cast the vote of the Owner who provided the proxy. The proxy shall be kept and retained by the Association.
 
-(2) Uncontested elections of Board members, defined as elections in which the number of candidates is equal to or less than the positions to be filled, and all other votes taken at a meeting of the Owners shall be taken in such method as determined by the Board of Directors including acclamation, by hand, by voice, or by ballot. Notwithstanding the above, uncontested elections of Board members or other votes on matters affecting the community shall be by secret ballot at the discretion of the Board or upon the request 3 of 20% of the Owners who are present at the meeting or represented by proxy.
+(2) Uncontested elections of Board members, defined as elections in which the number of candidates is equal to or less than the positions to be filled, and all other votes taken at a meeting of the Owners shall be taken in such method as determined by the Board of Directors including acclamation, by hand, by voice, or by ballot. Notwithstanding the above, uncontested elections of Board members or other votes on matters affecting the community shall be by secret ballot at the discretion of the Board or upon the request of 20% of the Owners who are present at the meeting or represented by proxy.
 
-(d) (3) Written ballots shall be counted by a neutral third party, excluding the Association's legal counsel, or a committee of volunteers who are not Board members, and in the case of a contested election, are not candidates. The committee shall be selected or appointed at an open meeting, in a fair manner, by the chair or another person presiding during that portion of the meeting.
+(3) Written ballots shall be counted by a neutral third party, excluding the Association's legal counsel, or a committee of volunteers who are not Board members, and in the case of a contested election, are not candidates. The committee shall be selected or appointed at an open meeting, in a fair manner, by the chair or another person presiding during that portion of the meeting.
 
 (4) The individual(s) counting the ballots shall report the results of the vote to the chair by indicating how many votes were cast for each individual or how many votes were cast in favor and against any issue.
 
-Proxies. Proxies may be given by any Owner as allowed by C.R.S. 7-127203. (1)
+(d) Proxies. Proxies may be given by any Owner as allowed by C.R.S. 7-127-203.
 
-2. All proxies shall be reviewed by the Association’s secretary or designee as to the following:
+(1) All proxies shall be reviewed by the Association’s secretary or designee as to the following:
 
 (A) Validity of the signature;
 
@@ -78,7 +76,7 @@ Proxies. Proxies may be given by any Owner as allowed by C.R.S. 7-127203. (1)
 
 (E) Expiration of the proxy.
 
-Board Meetings. Meetings of the Board of Directors of the Association shall be called pursuant to the Bylaws of the Association.
+2. Board Meetings. Meetings of the Board of Directors of the Association shall be called pursuant to the Bylaws of the Association.
 
 (a) Conduct.
 
@@ -86,9 +84,9 @@ Board Meetings. Meetings of the Board of Directors of the Association shall be c
 
 (A) The president of the Association, or designee, shall chair all Board meetings;
 
-(B) All persons who attend a meeting of the Board shall be required to sign in, listing their name and unit address;
+(B) All persons who attend a meeting of the Board shall be required to sign in, listing their name and Lot address;
 
-(C) All Owners will be given an opportunity to speak as to any matter or ask questions of the Board during the Owner forum at the beginning of the meeting. Any Owner wishing to speak during the Owner forum shall so indicate at the time of sign in;
+(C) All Owners will be given an opportunity to speak as to any matter or ask questions of the Board during the Owner forum at the beginning of the meeting. Owners wishing to speak during the Owner forum shall raise their hand to be recognized by the chair;
 
 (D) Anyone desiring to speak shall first be recognized by the chair;
 
@@ -104,21 +102,21 @@ Board Meetings. Meetings of the Board of Directors of the Association shall be c
 
 (J) Each person shall be given up to a maximum of three minutes to speak or to ask questions, although questions may not be answered until a later date. Each person may only speak once during the Owner forum and once on any other issue prior to a vote by the Board on such issue. Yielding of time by a speaker to another individual shall not be permitted. Such time limit may be increased or decreased by the chair but shall be uniform for all persons addressing the meeting;
 
-(b) (K) No meeting of the Board may be audio, video, or otherwise recorded except by the Board to aid in the preparation of minutes; and
+(K) No meeting of the Board may be audio, video, or otherwise recorded except by the Board to aid in the preparation of minutes; and
 
 (L) Anyone disrupting the meeting, as determined by the chair, shall be asked to “come to order.” Anyone who does not come to order shall be requested to immediately leave the meeting.
 
-Owner Input. After a motion and second has been made on any matter to be discussed, at a time determined by the Board, but prior to a vote by the directors, Owners, or their designated representatives, present at such time shall be afforded an opportunity to speak on the motion as follows:
+(b) Owner Input. After a motion and second has been made on any matter to be discussed, at a time determined by the Board, but prior to a vote by the directors, Owners, or their designated representatives, present at such time shall be afforded an opportunity to speak on the motion as follows:
 
-(c) (1) The chair will ask those Owners present to indicate by a show of hands who wishes to speak in favor or against the motion. The chair will then determine a reasonable number of persons who will be permitted to speak in favor of and against the motion and for how long each person will be permitted to speak. The chair shall also announce the procedure for who shall be permitted to speak if not everyone desiring to speak will be permitted to speak.
+(1) The chair will ask those Owners present to indicate by a show of hands who wishes to speak in favor or against the motion. The chair will then determine a reasonable number of persons who will be permitted to speak in favor of and against the motion and for how long each person will be permitted to speak. The chair shall also announce the procedure for who shall be permitted to speak if not everyone desiring to speak will be permitted to speak.
 
 (2) Following Owner input, the chair will declare Owner input closed and there shall be no further Owner participation on the motion at hand unless a majority of the Board of Directors votes to open the discussion to further Owner participation.
 
-Action Without a Meeting. Pursuant to Bylaws Section 2.11, any action required or permitted to be taken at a meeting of the Board of Directors may be taken without a meeting if unanimous written consent to the action is given by all Directors then in office. Unanimous written consents may be transmitted or received electronically (including email) and shall be noted in the minutes of the next Board meeting.
+(c) Action Without a Meeting. Pursuant to Bylaws Section 2.11, any action required or permitted to be taken at a meeting of the Board of Directors may be taken without a meeting if unanimous written consent to the action is given by all Directors then in office. Unanimous written consents may be transmitted or received electronically (including email) and shall be noted in the minutes of the next Board meeting.
 
-Executive Sessions.
+(d) Executive Sessions.
 
-(1) The members of the Board may hold a closed door, executive session and may restrict attendance to Board members and such other persons requested by the Board during a regular or specially announced meeting for discussion of the following: 7
+(1) The members of the Board may hold a closed door, executive session and may restrict attendance to Board members and such other persons requested by the Board during a regular or specially announced meeting for discussion of the following:
 
 (A) Matters pertaining to employees of the Association or the manager’s contract or involving the employment, discipline, or dismissal of an officer, agent, or employee of the Association;
 

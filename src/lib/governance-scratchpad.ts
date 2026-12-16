@@ -159,7 +159,12 @@ export function formatScratchpadMarkdown(
 }
 
 function isVersionSlotKey(value: unknown): value is VersionSlotKey {
-  return value === "original" || value === "proposed" || value === "final";
+  return (
+    value === "original" ||
+    value === "proposed" ||
+    value === "final" ||
+    value === "lean"
+  );
 }
 
 /**

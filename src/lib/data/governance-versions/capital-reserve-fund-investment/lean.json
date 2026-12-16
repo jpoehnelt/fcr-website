@@ -1,0 +1,47 @@
+{
+  "id": "capital-reserve-fund-investment",
+  "title": "FALLS CREEK RANCH ASSOCIATION, INC. CAPITAL RESERVE FUND INVESTMENT GOVERNANCE POLICY",
+  "effectiveDate": "February 1, 2027",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "bylaws-framework",
+      "heading": "Bylaws Framework (Not Restated).",
+      "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws and are incorporated here by reference."
+    },
+    {
+      "id": "segregated-accounts",
+      "heading": "Segregated Reserve Accounts.",
+      "text": "General Capital Reserve funds and Water System Capital Reserve funds shall each be maintained in separate accounting classes, bank accounts, and dedicated investment accounts."
+    },
+    {
+      "id": "investment-objectives",
+      "heading": "Investment Objectives and Permitted Instruments.",
+      "children": [
+        {
+          "id": "priority",
+          "heading": "Priority:",
+          "text": "Investment decisions shall prioritize (1) safety and principal preservation, (2) liquidity for scheduled capital component work, and (3) reasonable yield, to reduce the risk of special assessments."
+        },
+        {
+          "id": "permitted-instruments",
+          "heading": "Permitted Instruments (more conservative than the minimum standards in the Bylaws):",
+          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit (including laddered CDs), insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government (such as U.S. Treasury bills). Equities and mutual funds are not permitted under this Policy."
+        },
+        {
+          "id": "concentration-limit",
+          "heading": "Concentration Limit:",
+          "text": "No more than the lesser of 50% or $150,000 of each separate reserve fund (General Capital Reserve Fund and Water System Capital Reserve Fund individually) may be placed in term investments at any one time; multiple FDIC-insured institutions may be used to maintain full federal deposit coverage."
+        }
+      ]
+    },
+    {
+      "id": "earnings-and-review",
+      "heading": "Earnings, Approvals, and Annual Review.",
+      "text": "All interest and investment earnings remain inside the designated capital reserve fund that generated them. Every investment placement or renewal requires a majority vote of the Board recorded in meeting minutes, and the Treasurer shall review all reserve investments annually during budget preparation."
+    }
+  ],
+  "footer": [
+    "Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)"
+  ]
+}

@@ -407,7 +407,7 @@
 <MemberPageHeader
   {email}
   title="Proposed 2026 Governance Policies"
-  lede="Review the proposed 2026 drafts alongside FCR's current policies and bylaws."
+  lede="Working drafts under Board review. Not yet reviewed by legal counsel or adopted."
 />
 
 <main class="review-shell">
@@ -418,7 +418,7 @@
     </a>
 
     <div class="utility-center">
-      <span>Drafts under review, not in effect.</span>
+      <span>Working drafts only, not yet in effect. Current policies remain binding.</span>
       <details class="inline-details">
         <summary>Adoption rules</summary>
         <div class="details-popover">
@@ -602,7 +602,7 @@
 
       <details class="context-drawer">
         <summary>
-          Review notes &amp; key terms ({selectedDraft.reviewFlags.length} notes)
+          Board review notes &amp; version summary ({selectedDraft.reviewFlags.length} notes)
         </summary>
         <div class="context-drawer-body">
           <p class="draft-summary">
