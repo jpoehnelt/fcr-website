@@ -282,3 +282,83 @@ test("splitCrsSegments links C.R.S. sections and ignores non-statute numbers", (
     { kind: "text", text: nonStatutes },
   ]);
 });
+
+test("aligns 2:1 condensed merges and 1:2 splits without false removals", () => {
+  const mergeDiff = computeDocumentDiff(
+    [
+      "(c) No Director shall solicit or accept gifts, gratuities, favors, or loans from prospective vendors seeking contractual relations.",
+      "(d) No Director shall accept a gift or favor made with the intent of influencing an official action.",
+    ].join("\n\n"),
+    "(c) refuse gifts, gratuities, favors, or loans intended to influence official action or offered by actual or prospective vendors;",
+  );
+
+  assert.equal(mergeDiff.blocks.length, 1);
+  assert.equal(mergeDiff.blocks[0].type, "modify");
+  assert.ok(mergeDiff.blocks[0].leftText.includes("(c)"));
+  assert.ok(mergeDiff.blocks[0].leftText.includes("(d)"));
+
+  const splitDiff = computeDocumentDiff(
+    "(c) refuse gifts, gratuities, favors, or loans intended to influence official action or offered by actual or prospective vendors;",
+    [
+      "(c) No Director shall solicit or accept gifts, gratuities, favors, or loans from prospective vendors seeking contractual relations.",
+      "(d) No Director shall accept a gift or favor made with the intent of influencing an official action.",
+    ].join("\n\n"),
+  );
+
+  assert.equal(splitDiff.blocks.length, 1);
+  assert.equal(splitDiff.blocks[0].type, "modify");
+  assert.ok(splitDiff.blocks[0].rightText.includes("(c)"));
+  assert.ok(splitDiff.blocks[0].rightText.includes("(d)"));
+});
+
+test("conflict-of-interests diff aligns Code of Ethics clauses and merges (c)+(d) into (c)", () => {
+  const dir = path.resolve("src/lib/data/governance-versions/conflict-of-interests");
+  const proposedText = fs.readFileSync(path.join(dir, "proposed.md"), "utf8");
+  const finalDoc = StructuredPolicyDocumentSchema.parse(
+    JSON.parse(fs.readFileSync(path.join(dir, "final.json"), "utf8")),
+  );
+  const diff = computeDocumentDiff(proposedText, renderStructuredPolicyToText(finalDoc));
+
+  const modifyBlocks = diff.blocks.filter(
+    (b): b is Extract<(typeof diff.blocks)[number], { type: "modify" }> =>
+      b.type === "modify",
+  );
+
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.startsWith("7. Code of Ethics.") &&
+        b.rightText.startsWith("3. Director Code of Ethics."),
+    ),
+    "7. Code of Ethics. should align with 3. Director Code of Ethics.",
+  );
+
+  assert.ok(
+    modifyBlocks.some(
+      (b) =>
+        b.leftText.includes("(c) No Director shall solicit or accept") &&
+        b.leftText.includes("(d) No Director shall accept a gift or favor") &&
+        b.rightText.startsWith("(c) refuse gifts, gratuities, favors, or loans"),
+    ),
+    "Altitude (c) and (d) should merge onto Working Draft (c)",
+  );
+
+  const ethicsLabels = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)"];
+  for (const label of ethicsLabels) {
+    assert.ok(
+      modifyBlocks.some((b) => b.rightText.startsWith(`${label} `)),
+      `Working Draft ${label} should align as modify instead of add`,
+    );
+  }
+
+  const ethicsRemovals = diff.blocks.filter(
+    (b) =>
+      b.type === "remove" &&
+      /^\([a-k]\)\s+/i.test(b.text) &&
+      !/disclose|conflict/i.test(b.text),
+  );
+  assert.equal(ethicsRemovals.length, 1);
+  assert.ok(
+    ethicsRemovals[0].text.startsWith("(f) No Director shall willingly misrepresent"),
+  );
+});

@@ -26,7 +26,26 @@
         {
           "id": "four-funds",
           "heading": "Four Accounting Classes (Funds):",
-          "text": "Financial transactions are classified into four funds: (i) Operating Fund; (ii) General Capital Reserve Fund; (iii) Water Capital Reserve Fund; and (iv) Grant Reserve Fund (tracking restricted grant resources and grant-specific obligations)."
+          "text": "Financial transactions are classified into four funds:",
+          "listStyle": "bullet",
+          "children": [
+            {
+              "id": "operating-fund",
+              "text": "Operating Fund;"
+            },
+            {
+              "id": "general-capital-reserve-fund",
+              "text": "General Capital Reserve Fund;"
+            },
+            {
+              "id": "water-capital-reserve-fund",
+              "text": "Water Capital Reserve Fund; and"
+            },
+            {
+              "id": "grant-reserve-fund",
+              "text": "Grant Reserve Fund (tracking restricted grant resources and grant-specific obligations)."
+            }
+          ]
         }
       ]
     },

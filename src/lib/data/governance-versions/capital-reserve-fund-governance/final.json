@@ -33,7 +33,26 @@
     {
       "id": "component-qualification",
       "heading": "Component Qualification Criteria.",
-      "text": "Prior to annual budget preparation, the Treasurer (with committee chair input) updates the General Capital Asset Component List and Water System Capital Asset Component List, aligned with the depreciation schedule in the Accounting Policies. An asset qualifies as a Reserve Component if it: (a) is a Common Property maintenance responsibility; (b) has a limited useful life of three or more years; (c) has a predictable remaining life; and (d) meets the $5,000 minimum capitalization threshold (items under $5,000 are paid from Operating funds)."
+      "text": "Prior to annual budget preparation, the Treasurer (with committee chair input) updates the General Capital Asset Component List and Water System Capital Asset Component List, aligned with the depreciation schedule in the Accounting Policies. An asset qualifies as a Reserve Component if it:",
+      "listStyle": "lower-alpha",
+      "children": [
+        {
+          "id": "common-property-responsibility",
+          "text": "is a Common Property maintenance responsibility;"
+        },
+        {
+          "id": "limited-useful-life",
+          "text": "has a limited useful life of three or more years;"
+        },
+        {
+          "id": "predictable-remaining-life",
+          "text": "has a predictable remaining life; and"
+        },
+        {
+          "id": "capitalization-threshold",
+          "text": "meets the $5,000 minimum capitalization threshold (items under $5,000 are paid from Operating funds)."
+        }
+      ]
     },
     {
       "id": "separate-reserve-funds",
