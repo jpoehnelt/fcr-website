@@ -1,0 +1,36 @@
+{
+  "id": "phone-and-email",
+  "title": "POLICY OF FALLS CREEK RANCH ASSOCIATION, INC. REGARDING REGISTRATION OF PHONE NUMBER AND EMAIL ADDRESS",
+  "effectiveDate": "February 1, 2027",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "companion-scope",
+      "heading": "Companion Scope (Optional to Fold Into Collection Policy).",
+      "text": "Statutory two-channel delinquency notices, pre-foreclosure contact requests, and mail fallbacks are governed directly by C.R.S. 38-33.3-209.5(1.7)(a)(I) and the Association's Collection Policy and are not restated here. This companion Policy covers only Lot Owner and Designated Contact registration and updates."
+    },
+    {
+      "id": "registration-and-updates",
+      "heading": "Registration and Updates.",
+      "children": [
+        {
+          "id": "registration",
+          "text": "Lot Owners and Designated Contacts (persons designated in writing to receive notices on an Owner's behalf) are requested to register a cellular number (for SMS), a voice telephone number (if different), and an email address through the Association's registration process, and to keep that contact information current."
+        },
+        {
+          "id": "privacy-opt-in",
+          "heading": "Privacy & Opt-In:",
+          "text": "Publication of registered telephone numbers and email addresses in the Member Directory remains subject to prior written opt-in consent under the Inspection and Copying of Records Policy and C.R.S. 38-33.3-317(3.5)."
+        },
+        {
+          "id": "undeliverable-contacts",
+          "heading": "Undeliverable Contacts:",
+          "text": "If a registered channel fails or an Owner/Designated Contact has not registered electronic or phone details, the Association satisfies statutory notice via regular mail as provided in the Collection Policy."
+        }
+      ]
+    }
+  ],
+  "footer": [
+    "Adopted by the Falls Creek Ranch Board of Directors (Effective February 1, 2027)"
+  ]
+}

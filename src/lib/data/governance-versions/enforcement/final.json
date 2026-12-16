@@ -1,0 +1,75 @@
+{
+  "id": "enforcement",
+  "title": "POLICY OF FALLS CREEK RANCH ASSOCIATION, INC. REGARDING POLICIES AND PROCEDURES FOR COVENANT AND RULE ENFORCEMENT",
+  "effectiveDate": "February 1, 2027",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "governing-authority",
+      "heading": "Governing Authority, Owner Liability, and Enforcement Rights.",
+      "text": "Authority to levy fines and suspend voting interests after notice and hearing is governed by the Bylaws, and all fines remain subject to the Bylaws compliance-limit standard (\"shall not exceed that amount necessary to ensure compliance\"). Individual Lot Owners may also pursue separate covenant enforcement after notifying the Board under the Protective Covenants, and prevailing-party attorney fees in legal enforcement proceedings are governed by the Protective Covenants. Each Lot Owner is responsible for compliance and fines resulting from tenants, family members, guests, contractors, or occupants under the Protective Covenants. The Board exercises business judgment in determining whether to pursue formal enforcement."
+    },
+    {
+      "id": "complaints",
+      "heading": "Complaints and Investigation.",
+      "text": "Alleged violations may be submitted in writing to the Board identifying the complainant, the Lot/person involved, the date observed, and the governing provision at issue. The Board may request clarification or designate an individual or committee to investigate."
+    },
+    {
+      "id": "cure-notices-and-fines",
+      "heading": "Cure Notices and Fine Schedule.",
+      "text": "All written enforcement notices and cure confirmations follow the language-preference, visual-evidence cure verification, and inspection rules of C.R.S. 38-33.3-209.5(1.7)(b) (not restated verbatim here):",
+      "children": [
+        {
+          "id": "safety-health",
+          "heading": "Public Safety or Health Threats (72-Hour Cure):",
+          "text": "The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured (subject to the Bylaws compliance standard; at $500.00 / 20 days, the Board shall review compliance necessity before continuing fines or seeking injunctive relief) and pursue legal remedies. Only one hearing opportunity applies."
+        },
+        {
+          "id": "standard-violations",
+          "heading": "Standard Violations (10-Day Warning + Dual 30-Day Cure Periods):",
+          "listStyle": "bullet",
+          "children": [
+            {
+              "id": "warning-letter",
+              "heading": "Warning Letter:",
+              "text": "Discretionary first notice offering up to 10 days to cure (no fine)."
+            },
+            {
+              "id": "initial-letter",
+              "heading": "Initial Letter (Certified Mail, return receipt requested):",
+              "text": "Sent if uncured, providing 30 days to cure and a $200.00 fine notice."
+            },
+            {
+              "id": "second-letter",
+              "heading": "Second Letter:",
+              "text": "If uncured after the initial 30 days, imposes the $200.00 fine (plus a second $300.00 notice if uncured after an additional 30-day cure period; $500.00 maximum total per violation). After both 30-day periods expire uncured, the Board may refer the matter to legal counsel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notice-and-hearing",
+      "heading": "Notice and Hearing Before an Impartial Decision Maker.",
+      "children": [
+        {
+          "id": "hearing-request",
+          "text": "Any Initial or Second Letter must advise the Lot Owner of the right to request a hearing in writing within at least 10 days of the notice date (for 72-hour safety/health notices, hearing requests must still be heard before any fines are assessed)."
+        },
+        {
+          "id": "hearing-notice",
+          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice (generally at least 10 to 15 days before the hearing, unless the Lot Owner agrees to an earlier date) before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b))."
+        },
+        {
+          "id": "hearing-decision",
+          "text": "Hearings are conducted in executive session under the Bylaws; the subject Lot Owner may request and receive the results of any vote taken as provided in the Bylaws. Written findings and decision (whether after a hearing or upon failure to request/appear) shall be issued to the Lot Owner within a reasonable time (generally within 15 days)."
+        }
+      ]
+    },
+    {
+      "id": "waiver-and-amendments",
+      "heading": "Waiver and Amendments.",
+      "text": "The Board may waive or condition waiver of any fine upon cure and ongoing compliance. This Policy supplements all other remedies under the Governing Documents and Colorado law. Any amendment to this Policy follows the Adoption of Policies Policy, and any change to the Schedule of Fines requires prior notice to all Lot Owners under the Bylaws."
+    }
+  ]
+}

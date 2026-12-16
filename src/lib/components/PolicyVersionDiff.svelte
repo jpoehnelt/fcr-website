@@ -1,22 +1,28 @@
 <script lang="ts">
   import LinkedPolicyText from "$lib/components/LinkedPolicyText.svelte";
-  import { getPolicyVersionText } from "$lib/data/governanceVersionTexts.js";
+  import {
+    getPolicyVersionText,
+    getStructuredPolicy,
+  } from "$lib/data/governanceVersionTexts.js";
   import type {
     ComparableVersionKey,
     PolicyVersionMeta,
     VersionSlotKey,
   } from "$lib/data/proposedGovernance.js";
   import {
+    classifyTextParagraph,
     computeDocumentDiff,
     splitLeadingHeading,
     splitParagraphs,
   } from "$lib/governance-diff.js";
+  import { flattenStructuredPolicy } from "$lib/governance-policy-schema.js";
   import {
     applyWorkingEdits,
     type ClauseComment,
     type PolicyWorkingEdit,
   } from "$lib/governance-scratchpad.js";
   import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
+  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
   import ArrowLeftRightIcon from "@lucide/svelte/icons/arrow-left-right";
   import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
   import CheckIcon from "@lucide/svelte/icons/check";
@@ -100,6 +106,7 @@
 
   let activeChangeIndex = $state(0);
   let diffContainerEl: HTMLDivElement | undefined = $state();
+  let showVersionSwitcher = $state(false);
 
   let editingParaIndex = $state<number | null>(null);
   let editingDraftText = $state("");
@@ -145,10 +152,10 @@
 
   function resolveVersionText(key: ComparableVersionKey): string {
     if (key === "working") {
-      const baseVersion = workingEdit?.baseVersion ?? "lean";
+      const baseVersion = workingEdit?.baseVersion ?? "final";
       const baseText =
         getPolicyVersionText(policyId, baseVersion) ??
-        getPolicyVersionText(policyId, "lean") ??
+        getPolicyVersionText(policyId, "final") ??
         "";
       return workingEdit
         ? applyWorkingEdits(baseText, workingEdit.paragraphs)
@@ -176,12 +183,12 @@
 
   const effectiveReadKey = $derived.by((): ComparableVersionKey => {
     if (readVersion === "working") {
-      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "lean");
+      return hasWorkingDraft ? "working" : (fallbackLast?.key ?? "final");
     }
     if (versions.some((v) => v.key === readVersion)) {
       return readVersion;
     }
-    return fallbackLast?.key ?? "lean";
+    return fallbackLast?.key ?? "final";
   });
 
   const effectiveFromKey = $derived.by((): ComparableVersionKey => {
@@ -193,15 +200,97 @@
   const effectiveToKey = $derived.by((): ComparableVersionKey => {
     if (toKey === "working" && hasWorkingDraft) return "working";
     if (versions.some((v) => v.key === toKey)) return toKey;
-    return fallbackLast?.key ?? "lean";
+    return fallbackLast?.key ?? "final";
   });
 
   const readMeta = $derived(resolveMeta(effectiveReadKey, fallbackLast));
   const fromMeta = $derived(resolveMeta(effectiveFromKey, fallbackFirst));
   const toMeta = $derived(resolveMeta(effectiveToKey, fallbackLast));
 
+  const isVersionPickerVisible = $derived(
+    showVersionSwitcher || effectiveReadKey !== "final",
+  );
+
   const readText = $derived(resolveVersionText(effectiveReadKey));
   const readParagraphs = $derived(splitParagraphs(readText));
+  const structuredDoc = $derived(getStructuredPolicy(policyId));
+  const isStructuredActive = $derived(
+    Boolean(
+      structuredDoc &&
+        (effectiveReadKey === "final" ||
+          (effectiveReadKey === "working" &&
+            (workingEdit?.baseVersion ?? "final") === "final")),
+    ),
+  );
+  const structuredBlocks = $derived(
+    isStructuredActive && structuredDoc
+      ? flattenStructuredPolicy(structuredDoc)
+      : null,
+  );
+
+  interface ReadRenderRow {
+    index: number;
+    clauseId: string | undefined;
+    depth: number;
+    kind: "title" | "meta" | "intro" | "clause" | "bullet" | "footer" | "legacy";
+    marker: string | null;
+    heading: string | null;
+    body: string;
+    bulletItems: string[] | null;
+    plainText: string;
+  }
+
+  const readRenderRows = $derived.by((): ReadRenderRow[] => {
+    if (structuredBlocks) {
+      return structuredBlocks.map((block) => {
+        const override = workingEdit?.paragraphs[block.index];
+        if (override !== undefined) {
+          const split = splitLeadingHeading(override);
+          return {
+            index: block.index,
+            clauseId: block.clauseId,
+            depth: block.depth,
+            kind: block.kind,
+            marker: null,
+            heading: split.heading,
+            body: split.body,
+            bulletItems: null,
+            plainText: override,
+          };
+        }
+        return {
+          index: block.index,
+          clauseId: block.clauseId,
+          depth: block.depth,
+          kind: block.kind,
+          marker: block.marker,
+          heading: block.heading,
+          body: block.body,
+          bulletItems: null,
+          plainText: block.plainText,
+        };
+      });
+    }
+
+    return readParagraphs.map((para, idx) => {
+      const classified = classifyTextParagraph(para);
+      const split = classified.bulletItems
+        ? { heading: null, body: "" }
+        : splitLeadingHeading(para);
+      return {
+        index: idx,
+        clauseId: undefined,
+        depth: classified.depth,
+        kind: "legacy",
+        marker: null,
+        heading: split.heading,
+        body: split.body,
+        bulletItems: classified.bulletItems,
+        plainText: para,
+      };
+    });
+  });
+
   const fromText = $derived(resolveVersionText(effectiveFromKey));
   const toText = $derived(resolveVersionText(effectiveToKey));
 
@@ -235,7 +324,7 @@
 
   function getActiveEditBaseVersion(): VersionSlotKey {
     if (effectiveReadKey === "working") {
-      return workingEdit?.baseVersion ?? "lean";
+      return workingEdit?.baseVersion ?? "final";
     }
     return effectiveReadKey;
   }
@@ -331,39 +420,55 @@
 <div class="doc-viewer">
   <div class="toolbar">
     <div class="toolbar-primary">
-      <div class="mode-switch" role="group" aria-label="Document mode">
-        <button
-          type="button"
-          class="mode-btn"
-          class:is-active={mode === "read"}
-          aria-pressed={mode === "read"}
-          onclick={() => onChangeMode("read")}
-        >
-          Read
-        </button>
-        <button
-          type="button"
-          class="mode-btn"
-          class:is-active={mode === "compare"}
-          aria-pressed={mode === "compare"}
-          onclick={() => onChangeMode("compare")}
-        >
-          Compare
-        </button>
-      </div>
-
       {#if mode === "read"}
         <div class="version-picker">
-          <select
-            class="version-select"
-            aria-label="Version to read"
-            value={effectiveReadKey}
-            onchange={handleReadVersionSelect}
-          >
-            {#each comparableVersions as version (version.key)}
-              <option value={version.key}>{version.label}</option>
-            {/each}
-          </select>
+          {#if isVersionPickerVisible}
+            <select
+              class="version-select"
+              aria-label="Version to read"
+              value={effectiveReadKey}
+              onchange={handleReadVersionSelect}
+            >
+              {#each comparableVersions as version (version.key)}
+                <option value={version.key}>{version.label}</option>
+              {/each}
+            </select>
+            {#if effectiveReadKey !== "final"}
+              <button
+                type="button"
+                class="quiet-btn"
+                onclick={() => {
+                  showVersionSwitcher = false;
+                  onChangeReadVersion("final");
+                }}
+              >
+                Reset to Working Draft
+              </button>
+            {:else}
+              <button
+                type="button"
+                class="quiet-btn"
+                onclick={() => {
+                  showVersionSwitcher = false;
+                }}
+              >
+                Done
+              </button>
+            {/if}
+          {:else}
+            <span class="reading-status">
+              Reading: <strong>{readMeta.label}</strong>
+            </span>
+            <button
+              type="button"
+              class="quiet-btn"
+              onclick={() => {
+                showVersionSwitcher = true;
+              }}
+            >
+              Switch version
+            </button>
+          {/if}
           {#if hasWorkingDraft}
             <span class="draft-note">
               {workingEditCount} {workingEditCount === 1 ? "edit" : "edits"} in this browser
@@ -372,6 +477,15 @@
         </div>
       {:else}
         <div class="compare-controls">
+          <button
+            type="button"
+            class="quiet-btn"
+            onclick={() => onChangeMode("read")}
+          >
+            <ArrowLeftIcon size={13} />
+            Back to reader
+          </button>
+
           <select
             class="version-select"
             aria-label="Base version"
@@ -434,7 +548,16 @@
     </div>
 
     <div class="toolbar-actions">
-      {#if mode === "compare" && !diff.identical && diff.changedBlocks > 0}
+      {#if mode === "read"}
+        <button
+          type="button"
+          class="quiet-btn"
+          onclick={() => onChangeMode("compare")}
+        >
+          <ArrowLeftRightIcon size={13} />
+          Compare versions
+        </button>
+      {:else if !diff.identical && diff.changedBlocks > 0}
         <div class="diff-nav">
           <span class="diff-counts" aria-label="Word changes">
             +{diff.addedWords} / -{diff.removedWords}
@@ -494,18 +617,22 @@
 
     {#if mode === "read"}
       <div class="prose-column">
-        {#if readParagraphs.length === 0}
+        {#if readRenderRows.length === 0}
           <p class="empty-note">No document text available for this version.</p>
         {:else}
-          {#each readParagraphs as para, idx (`para-${idx}`)}
-            {@const split = splitLeadingHeading(para)}
+          {#each readRenderRows as row (row.index)}
+            {@const idx = row.index}
             {@const hasOverride = workingEdit?.paragraphs[idx] !== undefined}
             {@const paraComments = commentsByParagraph.get(idx) ?? []}
             {@const isEditing = editingParaIndex === idx}
             {@const isCommenting = commentingParaIndex === idx}
 
             <div
-              class="doc-paragraph"
+              id={row.clauseId}
+              class="doc-paragraph depth-{Math.min(row.depth, 3)}"
+              class:is-title={row.kind === "title"}
+              class:is-meta={row.kind === "meta"}
+              class:is-footer={row.kind === "footer"}
               class:is-edited={hasOverride}
               class:is-commented={paraComments.length > 0}
             >
@@ -555,25 +682,71 @@
                 </div>
               {:else}
                 <div class="para-row">
-                  <p class="para-text">
-                    {#if split.heading}
-                      <strong class="clause-heading">
-                        <LinkedPolicyText text={split.heading} />
-                      </strong>
-                      {#if split.body}
+                  {#if row.bulletItems}
+                    <ul class="para-bullet-list">
+                      {#each row.bulletItems as item, bi (bi)}
+                        {@const itemSplit = splitLeadingHeading(item)}
+                        <li>
+                          {#if itemSplit.heading}
+                            <strong class="clause-heading">
+                              <LinkedPolicyText text={itemSplit.heading} />
+                            </strong>
+                            {#if itemSplit.body}
+                              {" "}
+                              <LinkedPolicyText text={itemSplit.body} />
+                            {/if}
+                          {:else}
+                            <LinkedPolicyText text={item} />
+                          {/if}
+                        </li>
+                      {/each}
+                    </ul>
+                  {:else if row.kind === "title"}
+                    <h3 class="doc-title-block">
+                      <LinkedPolicyText text={row.plainText} highlightTodos={false} />
+                    </h3>
+                  {:else if row.kind === "bullet"}
+                    <div class="para-bullet-row">
+                      <span class="bullet-dot" aria-hidden="true">•</span>
+                      <p class="para-text">
+                        {#if row.heading}
+                          <strong class="clause-heading">
+                            <LinkedPolicyText text={row.heading} />
+                          </strong>
+                          {#if row.body}
+                            {" "}
+                            <LinkedPolicyText text={row.body} />
+                          {/if}
+                        {:else}
+                          <LinkedPolicyText text={row.body || row.plainText} />
+                        {/if}
+                      </p>
+                    </div>
+                  {:else}
+                    <p class="para-text">
+                      {#if row.marker}
+                        <span class="clause-marker">{row.marker}</span>
                         {" "}
-                        <LinkedPolicyText text={split.body} />
                       {/if}
-                    {:else}
-                      <LinkedPolicyText text={para} />
-                    {/if}
-                  </p>
+                      {#if row.heading}
+                        <strong class="clause-heading">
+                          <LinkedPolicyText text={row.heading} />
+                        </strong>
+                        {#if row.body}
+                          {" "}
+                          <LinkedPolicyText text={row.body} />
+                        {/if}
+                      {:else}
+                        <LinkedPolicyText text={row.body || row.plainText} />
+                      {/if}
+                    </p>
+                  {/if}
 
                   <div class="para-actions">
                     <button
                       type="button"
                       class="micro-btn"
-                      onclick={() => openParagraphEdit(idx, para)}
+                      onclick={() => openParagraphEdit(idx, row.plainText)}
                       title="Edit paragraph in your browser draft"
                     >
                       <PencilIcon size={12} />
@@ -637,7 +810,7 @@
                     <button
                       type="button"
                       class="primary-btn"
-                      onclick={() => submitParagraphComment(idx, para)}
+                      onclick={() => submitParagraphComment(idx, row.plainText)}
                     >
                       Save note
                     </button>
@@ -850,31 +1023,14 @@
     gap: 0.5rem;
   }
 
-  .mode-switch {
-    display: inline-flex;
-    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
-    border-radius: 4px;
-    background: #fff;
-    overflow: hidden;
-  }
-
-  .mode-btn {
-    padding: 0.3rem 0.7rem;
-    border: 0;
-    background: transparent;
+  .reading-status {
+    font-size: 0.84rem;
     color: var(--fcr-charcoal-soft, #525855);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
   }
 
-  .mode-btn + .mode-btn {
-    border-left: 1px solid var(--fcr-aspen-line, #e2ded3);
-  }
-
-  .mode-btn.is-active {
-    background: var(--fcr-ponderosa, #1e4234);
-    color: #fff;
+  .reading-status strong {
+    color: var(--fcr-charcoal, #1e2421);
+    font-weight: 600;
   }
 
   .version-select {
@@ -969,6 +1125,74 @@
     position: relative;
     padding: 0.45rem 0;
     border-left: 2px solid transparent;
+  }
+
+  .doc-paragraph.depth-1 {
+    margin-left: 1.5rem;
+  }
+
+  .doc-paragraph.depth-2 {
+    margin-left: 3rem;
+  }
+
+  .doc-paragraph.depth-3 {
+    margin-left: 4.25rem;
+  }
+
+  .doc-paragraph.is-title {
+    padding-bottom: 0.25rem;
+  }
+
+  .doc-paragraph.is-meta .para-text {
+    font-size: 0.88rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .doc-paragraph.is-footer {
+    margin-top: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .doc-title-block {
+    margin: 0;
+    flex: 1 1 auto;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--fcr-ponderosa, #1e4234);
+    letter-spacing: 0.01em;
+  }
+
+  .clause-marker {
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .para-bullet-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    flex: 1 1 auto;
+  }
+
+  .bullet-dot {
+    flex: 0 0 auto;
+    color: var(--fcr-ponderosa, #1e4234);
+    font-weight: 700;
+    line-height: 1.68;
+  }
+
+  .para-bullet-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    flex: 1 1 auto;
+    font-size: 0.96875rem;
+    line-height: 1.68;
+    color: var(--fcr-charcoal, #1e2421);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
   }
 
   .doc-paragraph.is-edited {

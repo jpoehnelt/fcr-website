@@ -321,6 +321,40 @@ export function splitLeadingHeading(text: string): {
   };
 }
 
+/**
+ * Classifies plain-text policy paragraphs (for legacy Markdown snapshots)
+ * into outline indentation depth and optional bullet list items.
+ */
+export function classifyTextParagraph(text: string): {
+  depth: number;
+  bulletItems: string[] | null;
+} {
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+
+  if (lines.length > 0 && lines.every((line) => /^[-*]\s+/.test(line))) {
+    return {
+      depth: 1,
+      bulletItems: lines.map((line) => line.replace(/^[-*]\s+/, "")),
+    };
+  }
+
+  const trimmed = text.trim();
+  if (/^\([a-hj-z]\)\s+/.test(trimmed)) {
+    return { depth: 1, bulletItems: null };
+  }
+  if (/^(?:\((?:\d+|i{1,3}|iv|v|vi{0,3}|ix|x)\)|[a-h]\))\s+/i.test(trimmed)) {
+    return { depth: 2, bulletItems: null };
+  }
+  if (/^\([A-Z]\)\s+/.test(trimmed)) {
+    return { depth: 3, bulletItems: null };
+  }
+
+  return { depth: 0, bulletItems: null };
+}
+
 export type CrsTextSegment =
   | { kind: "text"; text: string }
   | { kind: "crs"; text: string; section: string; href: string };

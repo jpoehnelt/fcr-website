@@ -1,0 +1,98 @@
+{
+  "id": "collection",
+  "title": "POLICY OF FALLS CREEK RANCH ASSOCIATION, INC. REGARDING PROCEDURES FOR COLLECTION OF UNPAID ASSESSMENTS",
+  "effectiveDate": "February 1, 2027",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "governing-authority",
+      "heading": "Governing Authority and Administration.",
+      "text": "Underlying assessment authority, continuing liens, personal owner liability, special assessment voting, and common-property repair reimbursements are governed by the Protective Covenants and Bylaws and are not restated here. In compliance with the Bylaws, all billing, receipt posting, and ledger handling prior to attorney referral shall be performed by the Treasurer or a Board-authorized CPA/bookkeeper, and shall not be delegated to a managing agent."
+    },
+    {
+      "id": "due-dates",
+      "heading": "Due Dates and Delinquency Threshold.",
+      "text": "Pursuant to the Protective Covenants:",
+      "children": [
+        {
+          "id": "annual-assessments",
+          "text": "Annual assessments are payable in one installment (due August 1) or two installments (due August 1 and February 1)."
+        },
+        {
+          "id": "water-bills",
+          "text": "Water bills are due monthly on the due date stated on the water bill."
+        },
+        {
+          "id": "special-and-repair-charges",
+          "text": "Special Assessments are due on the date specified in the member-approved resolution, and Common Property repair charges are due 30 days after written invoice."
+        },
+        {
+          "id": "delinquency-threshold",
+          "text": "Any charge not paid within thirty (30) days after its due date is delinquent and subject to interest and collection notices below. Payments are posted on the day received in the Association office."
+        }
+      ]
+    },
+    {
+      "id": "interest-and-costs",
+      "heading": "Interest, Returned Checks, and Collection Costs (No Monthly Flat Late Charge).",
+      "children": [
+        {
+          "id": "interest",
+          "heading": "Interest (No Monthly Flat Late Fee):",
+          "text": "The Association does not assess a monthly flat late charge. For accounts more than 30 days past due, the Association assesses interest from the due date at 8% per annum in accordance with the Bylaws and Colorado law."
+        },
+        {
+          "id": "returned-checks",
+          "heading": "Returned Check Charge:",
+          "text": "Any dishonored payment is subject to a returned-check fee of $20.00. After two returned checks in one fiscal year, the Board may require certified funds for one year."
+        },
+        {
+          "id": "costs-and-fees",
+          "heading": "Costs and Fees:",
+          "text": "Actual certified-mail postage, per-account processing fees caused by delinquency, and reasonable attorney fees and collection costs permitted under the Protective Covenants and Colorado law are payable by the delinquent Lot Owner."
+        }
+      ]
+    },
+    {
+      "id": "repayment-plan",
+      "heading": "18-Month Repayment Plan.",
+      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan allowing the Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time."
+    },
+    {
+      "id": "application-of-payments",
+      "heading": "Application of Payments.",
+      "text": "Payments on delinquent accounts shall be applied first to unpaid assessments owed, then to attorney fees and legal costs, enforcement/collection expenses, accrued interest, returned-check charges, and lien fees. Once referred to counsel, all payments and portal access are handled through the Association's attorney."
+    },
+    {
+      "id": "notice-schedule",
+      "heading": "Notice Schedule and Attorney Referral.",
+      "children": [
+        {
+          "id": "first-notice",
+          "heading": "First Notice (after 30 days past due):",
+          "text": "First-class mail notice stating the past-due balance, accrued interest, and demand for payment."
+        },
+        {
+          "id": "second-notice",
+          "heading": "Second Notice (after 60 days past due):",
+          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall include all statutory disclosures required by C.R.S. 38-33.3-209.5(1.7) and (5), including the itemized balance, 18-month payment plan offer, contact to request a ledger within 7 business days, 30-day cure deadline (including possible voting suspension under the Bylaws), DOLA/HUD resource links, and available Small Claims or court remedies."
+        },
+        {
+          "id": "attorney-referral",
+          "heading": "Attorney Referral (after 90 days past due):",
+          "text": "Requires a recorded Board resolution or Board vote in meeting minutes taken in accordance with the Conduct of Meetings Policy and the executive session rules in the Bylaws. Monthly itemized ledgers continue thereafter while any balance remains unpaid as required by C.R.S. 38-33.3-209.5(1.7)."
+        }
+      ]
+    },
+    {
+      "id": "statutory-procedures",
+      "heading": "Status Statements, Foreclosure, and Statutory Procedures (Not Restated).",
+      "text": "Written statements of unpaid assessments, lien priority, six-month delinquency minimums, the prohibition on foreclosing solely for covenant fines/fees, 5-year purchase restrictions, and all statutory pre-foreclosure prerequisites are governed by C.R.S. 38-33.3-316 and applicable Colorado law, together with the Bylaws (free Lot Owner assessment statements; actual processing costs apply to title/lender status letters). No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
+    },
+    {
+      "id": "communications-and-waivers",
+      "heading": "Communications and Waivers.",
+      "text": "Records of statutory contacts shall be retained. Owners contacting the Association electronically consent to replies by the same method unless stated otherwise. The Board may waive interest or extend collection timelines when warranted; minor procedural variations do not discharge underlying debt."
+    }
+  ]
+}
