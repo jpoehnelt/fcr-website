@@ -133,17 +133,6 @@ export function flattenStructuredPolicy(
     plainText: title,
   });
 
-  const effectiveDate = normalizeInlineText(doc.effectiveDate);
-  pushBlock({
-    clauseId: "header.effective-date",
-    depth: 0,
-    kind: "meta",
-    marker: null,
-    heading: "EFFECTIVE DATE:",
-    body: effectiveDate,
-    plainText: `EFFECTIVE DATE: ${effectiveDate}`,
-  });
-
   if (doc.authority) {
     const authority = normalizeInlineText(doc.authority);
     pushBlock({
@@ -156,6 +145,17 @@ export function flattenStructuredPolicy(
       plainText: `AUTHORITY: ${authority}`,
     });
   }
+
+  const effectiveDate = normalizeInlineText(doc.effectiveDate);
+  pushBlock({
+    clauseId: "header.effective-date",
+    depth: 0,
+    kind: "meta",
+    marker: null,
+    heading: "EFFECTIVE DATE:",
+    body: effectiveDate,
+    plainText: `EFFECTIVE DATE: ${effectiveDate}`,
+  });
 
   for (const [introIdx, item] of (doc.intro ?? []).entries()) {
     const text = normalizeInlineText(item);

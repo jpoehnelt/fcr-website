@@ -79,7 +79,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (May 2023)",
     currentPolicyHref: "/uploads/documents/bylaws/adoption_and_amendment_of_policies_policy_2023_05_23.pdf",
     summary:
-      "Establishes procedures for Board drafting, agenda listing, owner comment, notice of adoption, and maintaining a Policy Book.",
+      "Establishes procedures for Board drafting, agenda listing, owner comment, notice of adoption, and publishing adopted policies on fallscreekranch.org.",
     reviewFlags: [
       "Does not include the July 15, 2015 Member Resolution or May 25, 2023 requirement to distribute draft text with the meeting notice, label agenda items as action items, notify Designated Contacts, or wait 30 days after website posting before taking effect.",
       "Omits the Bylaws Section 5.2 requirement to notify all Owners before amending the Schedule of Fines.",
@@ -96,7 +96,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Required with notice; action vs. discussion label (2015 Resolution & 2023 Policy)",
           proposed: "Agenda listing only; no draft-distribution rule",
-          final: "Restored & references 2015 Member Resolution (no restated boilerplate)",
+          final: "Simplified notice-and-comment rule following 2015 Resolution; website publication & records retention replace Policy Book",
         },
       },
       {
@@ -167,7 +167,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "30 days (Covenant #28)",
           proposed: "30 days in Paragraphs 1, 3, 12; contradicts with 15 days in Paragraph 5",
-          final: "30 days; incorporates Protective Covenants assessment & repair rules broadly",
+          final: "30 days across all charges (including fines/other charges); incorporates Protective Covenants broadly",
         },
       },
       {
@@ -175,7 +175,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "6 months; fees/legal costs paid first",
           proposed: "18 months ($25+ min); assessments paid first",
-          final: "18 months ($25+ min); assessments paid first; points to Phone & Email Policy",
+          final: "18 months ($25+ min) per C.R.S. 38-33.3-316.3 with repeat/investor exceptions; full HB25-1043 60d notice items",
         },
       },
       {
@@ -183,7 +183,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FCR Secretary/Board handles; 6-month Board resolution",
           proposed: "Authorizes managing agent; missing HB24-1337/HB25-1043",
-          final: "No managing agent under Bylaws; foreclosure & remedies follow C.R.S. 38-33.3-316 (no acceleration/receivership)",
+          final: "No managing agent under Bylaws; HB24-1337/HB25-1043 & C.R.S. 38-33.3-316/123 foreclosure & fee-cap alignment",
         },
       },
     ],
@@ -227,7 +227,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Not included (Bylaws excerpt only)",
           proposed: "Bans Director/officer loans; 11-point Code of Ethics",
-          final: "Incorporates C.R.S. 38-33.3-310.5/7-128-501 by reference; keeps Ethics Code",
+          final: "Incorporates C.R.S. 38-33.3-310.5/7-128-501 by reference; annual Board review & Code of Ethics",
         },
       },
     ],
@@ -281,7 +281,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Reasonable time limits; Board determines speaking window",
           proposed: "Speaking sign-in sheet at check-in; 3 min limit [CF3]; secret ballot 20% rule",
-          final: "No speaking sign-in sheet; raise hand for chair recognition; 3 min limit; C.R.S. 38-33.3-310 & 7-127-203",
+          final: "In-person/hybrid meetings; balanced speakers on opposing views; 3 min limit; C.R.S. 38-33.3-310 & 7-127-203",
         },
       },
     ],
@@ -327,7 +327,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "One-way FCRA fee recovery; Board-initiated disputes",
           proposed: "Omitted",
-          final: "Broadly references Protective Covenants & Bylaws enforcement, tenant/lease, and fee rules",
+          final: "Broadly references Covenants & Bylaws enforcement, privilege suspension, joint co-owner liability & fees",
         },
       },
       {
@@ -335,7 +335,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board hearing (quorum 3); decision in 5 business days",
           proposed: "15d hearing notice [CF2], 15d decision [CF3/4]; unilateral amendment",
-          final: "Flexible reasonable hearing notice & decision (generally 10-15d); cites Bylaws & C.R.S. 38-33.3-209.5",
+          final: "7-day cure verification; flexible hearing timing (10-15d); cites Bylaws & C.R.S. 38-33.3-209.5",
         },
       },
     ],
@@ -618,7 +618,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "3 classes (Operating, Capital Reserve, Grant Reserve)",
           proposed: "4 classes (splits General & Water Reserve); Reporting still says \"three funds\"",
-          final: "4 classes; broadly references Bylaws, Protective Covenants & Reserve Policy",
+          final: "4 classes; vendor PII moved to internal ops; broadly references Bylaws, Covenants & Reserve Policy",
         },
       },
       {
