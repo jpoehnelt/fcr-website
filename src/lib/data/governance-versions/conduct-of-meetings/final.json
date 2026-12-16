@@ -32,7 +32,7 @@
         {
           "id": "board-meetings",
           "heading": "Board Meetings:",
-          "text": "Pursuant to the 2015 Member Resolution and Board practice, Board meeting agendas shall be posted at the mailbox area and emailed to Members at least one week before regular meetings (except emergencies). Any non-emergency policy proposal requires advance distribution of draft text and an \"action item\" agenda label under the Adoption of Policies Policy."
+          "text": "Board meeting schedules and agendas are made reasonably available to Members on the Association's website and by email to registered Member addresses ahead of the meeting, subject to updates and approval at the start of the meeting. Non-emergency policy proposals follow the advance notice and draft-distribution rules in the Adoption of Policies Policy."
         }
       ]
     },
@@ -46,15 +46,19 @@
         },
         {
           "id": "owner-forum",
-          "text": "Board meetings open with an Owner forum for member questions and comments. At Owner and Board meetings, prior to any vote on a motion, Owners (or designated representatives) present shall be given a reasonable opportunity to speak on the motion (providing a reasonable number of speakers on each side if there are opposing views) after raising their hand and being recognized by the chair; once public comment is closed, no further Owner participation occurs on that motion unless reopened by the Board or chair."
+          "text": "Board meetings include an open comment period for Member questions and comments. Before any formal vote at an Owner or Board meeting, Owners (or designated representatives) may speak on the motion—with a reasonable number of speakers on each side if there are opposing views—until the chair closes comment."
         },
         {
           "id": "speaker-conduct",
-          "text": "Speakers must be recognized by the chair, state their name and Lot/address, and speak one at a time without interruption, profanity, or personal attacks. Each speaker has up to three minutes (once during Owner forum and once on each action issue, without yielding time); the chair may adjust time limits uniformly."
+          "text": "Speakers must be recognized by the chair, identify themselves, and speak one at a time without interruption, profanity, or personal attacks. To keep meetings on schedule, the chair may set uniform time limits (such as three minutes per speaker) and limit repetitive comments."
         },
         {
-          "id": "recording-and-decorum",
-          "text": "Meetings may not be audio- or video-recorded except by the Board to prepare minutes. Anyone disrupting order after a warning from the chair may be asked to leave."
+          "id": "recording",
+          "text": "Meetings may not be audio- or video-recorded except by the Board to prepare minutes."
+        },
+        {
+          "id": "disruptive-conduct",
+          "text": "Anyone disrupting order after a warning from the chair may be asked to leave."
         }
       ]
     },
