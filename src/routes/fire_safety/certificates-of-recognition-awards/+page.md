@@ -16,6 +16,7 @@ description: "A collection of awards and certificates recognizing Falls Creek Ra
 
 ## National Firewise USA Program Certificates
 
+- [2026 FCR Firewise USA Certificate](/uploads/documents/certificates/firewise_certificate_2026.pdf)
 - [2025 FCR Firewise USA Certificate](/uploads/documents/certificates/firewise_certificate_2025.pdf)
 - [2024 FCR Firewise USA Certificate](/uploads/documents/certificates/firewise_certificate_2024.pdf)
 - [2023 FCR Firewise USA Certificate](/uploads/documents/certificates/firewise_certificate_2023.pdf)
