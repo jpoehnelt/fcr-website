@@ -3,9 +3,6 @@
   "title": "OPERATIONAL COLLECTION TEMPLATES: 60-DAY DELINQUENCY NOTICE, COLLECTION TURNOVER RESOLUTION, AND FORECLOSURE RESOLUTION",
   "effectiveDate": "February 1, 2027",
   "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
-  "intro": [
-    "Note: These operational templates implement the Association's Collection Policy and apply Lot terminology and FCR's semi-annual assessment / monthly water billing schedule."
-  ],
   "sectionListStyle": "none",
   "sections": [
     {
@@ -76,7 +73,7 @@
         },
         {
           "id": "turnover-resolve",
-          "text": "NOW, THEREFORE, BE IT RESOLVED by a vote of ____ FOR and ____ AGAINST of the Board of Directors (taken under the executive session rules of the Bylaws) that the delinquent account for [Property Address] is referred to the Association's attorney for collection under the Collection Policy and the Protective Covenants."
+          "text": "NOW, THEREFORE, BE IT RESOLVED by a vote of ____ FOR and ____ AGAINST of the Board of Directors that the delinquent account for [Property Address] is referred to the Association's attorney for collection under the Collection Policy and the Protective Covenants."
         },
         {
           "id": "turnover-certification",

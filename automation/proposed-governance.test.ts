@@ -198,7 +198,7 @@ test("every policy has a single structured final.json working draft with clean t
 
   const adoptionFinal = readFinalText("adoption-of-policies");
   assert.equal(/Policy Book/i.test(adoptionFinal), false, "adoption-of-policies still references Policy Book");
-  assert.ok(adoptionFinal.includes("fallscreekranch.org"));
+  assert.ok(adoptionFinal.includes("Association's website"));
 
   const collectionFinal = readFinalText("collection");
   for (const required of [

@@ -50,18 +50,18 @@
         },
         {
           "id": "capitalization-threshold",
-          "text": "meets the $5,000 minimum capitalization threshold (items under $5,000 are paid from Operating funds)."
+          "text": "meets the minimum capitalization threshold established in the Accounting, Budgeting, and Financial Reporting Policies (items below the threshold are paid from Operating funds)."
         }
       ]
     },
     {
       "id": "separate-reserve-funds",
       "heading": "Separate Reserve Funds and Annual Funding Targets.",
-      "text": "General Capital Reserves and Water System Capital Reserves shall be held in separate bank accounts, targeting minimum balances of $150,000 (General) and $100,000 (Water), with no fixed maximum cap on either fund. Annual budgeted transfers from Operating to Capital Reserves are:",
+      "text": "General Capital Reserves and Water System Capital Reserves shall be held in separate bank accounts, with target minimum balances and annual budgeted transfers from Operating to Capital Reserves established in the Board-approved annual budget and Reserve Funding Plan, including:",
       "children": [
         {
           "id": "general-capital-transfer",
-          "text": "$40,000 from HOA dues for General Capital Reserves; and"
+          "text": "annual HOA dues allocations for General Capital Reserves; and"
         },
         {
           "id": "water-capital-transfer",

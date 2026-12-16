@@ -20,7 +20,7 @@
         {
           "id": "financial-operations",
           "heading": "Financial Operations (Treasurer):",
-          "text": "Financial statements, receipts, bank statements, capital asset/depreciation lists, tax returns, balance sheets, assessments, PEM water billing data, vendor contracts (7-year post-expiration retention), capital investment records, confidential delinquency files, insurance claims, audits/reserve studies, budgets."
+          "text": "Financial statements, receipts, bank statements, capital asset/depreciation lists, tax returns, balance sheets, assessments, water billing data, vendor contracts, capital investment records, confidential delinquency files, insurance claims, audits/reserve studies, budgets."
         },
         {
           "id": "committees-and-groups",
@@ -32,7 +32,7 @@
     {
       "id": "vendor-contract-checklist",
       "heading": "Active Vendor / Contractor Contract Checklist.",
-      "text": "Track written agreements for: Ranch Manager (missing written contract), Kern Rucker (missing written contract), Waste Management, Altitude Community Law, Western Chipseal, Ryder Mountain Customs LLC, Visionary, Basin Coop, Stone Peak Power, Pioneer Energy Management, Tom Riley, LLC, Randal McKown, and Brown's Hill Engineering (SCADA)."
+      "text": "Maintain current written agreements for all active Association employees, contractors, legal counsel, accounting and billing providers, utility operators, and recurring maintenance vendors in the Financial Operations folder."
     }
   ],
   "footer": [

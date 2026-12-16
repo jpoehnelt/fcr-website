@@ -104,7 +104,7 @@
             },
             {
               "id": "dola-hud-resources",
-              "text": "how to access free online HOA collection, foreclosure, and HUD credit-counseling information through DOLA's HOA Information and Resource Center (https://dre.colorado.gov/hoa-center and https://cdola.colorado.gov/)."
+              "text": "how to access free online HOA collection, foreclosure, and HUD credit-counseling information through the Colorado Division of Real Estate's HOA Information and Resource Center and HUD housing-counseling resources."
             }
           ]
         },
@@ -118,7 +118,7 @@
     {
       "id": "statutory-procedures",
       "heading": "Status Statements, Foreclosure, and Statutory Procedures.",
-      "text": "Written statements of unpaid assessments, lien priority, six-month delinquency minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment prerequisites and 30-day pre-foreclosure intent and mediation notices for primary residences, 5-business-day notice to other lienholders, statutory attorney-fee caps, owner motion-to-stay rights, 5-year purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, and applicable Colorado law, together with the Bylaws (free Lot Owner assessment statements; actual processing costs apply to title/lender status letters). No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
+      "text": "Written statements of unpaid assessments, lien priority, foreclosure eligibility minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment and pre-foreclosure notice or mediation prerequisites, lienholder notice requirements, statutory attorney-fee limits, owner stay rights, purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, the Bylaws, and applicable Colorado law. No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
     },
     {
       "id": "communications-and-waivers",
