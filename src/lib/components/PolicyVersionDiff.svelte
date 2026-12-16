@@ -1409,6 +1409,7 @@
     margin: 0;
     font-size: 0.94rem;
     line-height: 1.65;
+    white-space: pre-line;
     color: var(--fcr-charcoal, #1e2421);
   }
 

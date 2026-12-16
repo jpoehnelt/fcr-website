@@ -17,7 +17,46 @@
     {
       "id": "code-of-ethics",
       "heading": "Director Code of Ethics.",
-      "text": "Directors shall comply with the Governing Documents in good faith and with loyalty to the Association, and shall: (a) never use Board office for private gain or contractor/supplier favoritism; (b) make no Association political contributions; (c) refuse gifts, gratuities, favors, or loans intended to influence official action or offered by actual or prospective vendors; (d) accept no compensation for volunteer Board service; (e) refrain from interfering with active Association contractors (routing contractor instructions through the President or authorized liaison); (f) make no unauthorized commitments during vendor negotiations; (g) avoid knowingly misrepresenting facts for personal benefit; (h) refrain from harassment, threats, or intimidation; and (i) maintain civil, professional decorum at all meetings."
+      "text": "Directors shall comply with the Governing Documents in good faith and with loyalty to the Association, and shall:",
+      "listStyle": "lower-alpha",
+      "children": [
+        {
+          "id": "private-gain",
+          "text": "never use Board office for private gain or contractor/supplier favoritism;"
+        },
+        {
+          "id": "political-contributions",
+          "text": "make no Association political contributions;"
+        },
+        {
+          "id": "gifts-and-favors",
+          "text": "refuse gifts, gratuities, favors, or loans intended to influence official action or offered by actual or prospective vendors;"
+        },
+        {
+          "id": "no-compensation",
+          "text": "accept no compensation for volunteer Board service;"
+        },
+        {
+          "id": "contractor-interference",
+          "text": "refrain from interfering with active Association contractors (routing contractor instructions through the President or authorized liaison);"
+        },
+        {
+          "id": "no-harassment",
+          "text": "refrain from harassment, threats, or intimidation;"
+        },
+        {
+          "id": "unauthorized-commitments",
+          "text": "make no unauthorized commitments during contractor or supplier negotiations;"
+        },
+        {
+          "id": "misrepresentation",
+          "text": "avoid knowingly misrepresenting facts for personal benefit; and"
+        },
+        {
+          "id": "decorum",
+          "text": "maintain civil, professional decorum at all meetings."
+        }
+      ]
     },
     {
       "id": "amendment",

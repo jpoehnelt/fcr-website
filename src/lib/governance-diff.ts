@@ -27,6 +27,11 @@ const MAX_WORD_LCS_TOKENS = 1200;
 const MAX_PARAGRAPH_LCS_COUNT = 250;
 const MAX_HUNK_DP_CELLS = 65_000;
 const PARAGRAPH_MATCH_THRESHOLD = 0.28;
+const MAX_PARAGRAPH_MERGE_GROUP = 4;
+const MERGE_COMPONENT_MIN_SIM = 0.18;
+const MERGE_COVERAGE_GAIN_MIN = 0.08;
+const MERGE_SIM_DROP_TOLERANCE = 0.04;
+const MERGE_CONTINUATION_BONUS = 0.03;
 
 const METADATA_LABEL_REGEX =
   /^(SUBJECT|PURPOSE|AUTHORITY|EFFECTIVE DATE|DATE|RESOLUTION):\s*([\s\S]*)$/i;
@@ -248,9 +253,55 @@ function diffParagraphPair(leftText: string, rightText: string): {
   return { tokens, addedWords, removedWords, equalWords };
 }
 
+function stemToken(token: string): string {
+  if (token.length <= 4 || /^\d+$/.test(token)) return token;
+  let s = token;
+  if (s.endsWith("ies") && s.length > 5) {
+    s = `${s.slice(0, -3)}y`;
+  } else if (s.length > 5 && /(?:ches|shes|xes|zes|ses)$/.test(s)) {
+    s = s.slice(0, -2);
+  } else if (
+    s.endsWith("s") &&
+    !s.endsWith("ss") &&
+    !s.endsWith("us") &&
+    !s.endsWith("is")
+  ) {
+    s = s.slice(0, -1);
+  }
+
+  if (s.endsWith("ment") && s.length > 7) {
+    s = s.slice(0, -4);
+  } else if (s.endsWith("ly") && s.length > 5) {
+    s = s.slice(0, -2);
+  }
+
+  if (s.endsWith("ing") && s.length > 6) {
+    s = s.slice(0, -3);
+  } else if (s.endsWith("ed") && s.length > 5) {
+    s = s.slice(0, -2);
+  } else if (s.endsWith("en") && s.length > 6) {
+    s = s.slice(0, -2);
+  }
+
+  if (s.endsWith("e") && s.length > 5) {
+    s = s.slice(0, -1);
+  }
+
+  return s;
+}
+
 function extractContentTokens(text: string): string[] {
   const raw = text.toLowerCase().match(/[a-z0-9]{2,}/g) ?? [];
-  return raw.filter((token) => !CONTENT_STOPWORDS.has(token));
+  return raw
+    .filter((token) => !CONTENT_STOPWORDS.has(token))
+    .map(stemToken);
+}
+
+function computeTargetCoverage(source: string, target: string): number {
+  const sourceTokens = new Set(extractContentTokens(source));
+  const targetTokens = new Set(extractContentTokens(target));
+  if (sourceTokens.size === 0 || targetTokens.size === 0) return 0;
+  return setIntersectionCount(sourceTokens, targetTokens) / targetTokens.size;
 }
 
 function setIntersectionCount(left: ReadonlySet<string>, right: ReadonlySet<string>): number {
@@ -312,6 +363,10 @@ function computeContentSimilarity(left: string, right: string): number {
   return Math.min(1, base + headingBonus);
 }
 
+function isMetadataParagraph(text: string): boolean {
+  return METADATA_LABEL_REGEX.test(text.trim());
+}
+
 /**
  * Computes a normalized [0, 1] similarity score between two paragraphs so
  * changed clauses align with their actual counterparts instead of by position.
@@ -339,7 +394,9 @@ type HunkOp =
 
 /**
  * Finds a monotonic sequence alignment between removed and added paragraphs
- * inside a diff hunk using Needleman-Wunsch dynamic programming.
+ * inside a diff hunk using Needleman-Wunsch dynamic programming, including
+ * bounded k:1 merges and 1:k splits when consecutive paragraphs combine into
+ * or expand from one condensed clause.
  */
 function alignParagraphHunk(
   removes: readonly string[],
@@ -364,7 +421,11 @@ function alignParagraphHunk(
 
   const width = aLen + 1;
   const dp = new Float64Array((rLen + 1) * width);
+  const moveI = new Uint8Array((rLen + 1) * width);
+  const moveJ = new Uint8Array((rLen + 1) * width);
   const sims = new Float64Array(rLen * aLen);
+  const leftIsMeta = removes.map(isMetadataParagraph);
+  const rightIsMeta = adds.map(isMetadataParagraph);
 
   for (let i = rLen - 1; i >= 0; i--) {
     const rowOffset = i * width;
@@ -376,16 +437,91 @@ function alignParagraphHunk(
       const skipRemove = dp[nextRowOffset + j];
       const skipAdd = dp[rowOffset + j + 1];
       let best = skipRemove >= skipAdd ? skipRemove : skipAdd;
+      let bestDi = skipRemove >= skipAdd ? 1 : 0;
+      let bestDj = skipRemove >= skipAdd ? 0 : 1;
 
       if (sim >= PARAGRAPH_MATCH_THRESHOLD) {
         const pairScore =
           dp[nextRowOffset + j + 1] + (sim - PARAGRAPH_MATCH_THRESHOLD + 0.05);
         if (pairScore > best) {
           best = pairScore;
+          bestDi = 1;
+          bestDj = 1;
         }
       }
 
-      dp[rowOffset + j] = best;
+      if (!leftIsMeta[i] && !rightIsMeta[j] && sim >= MERGE_COMPONENT_MIN_SIM) {
+        let maxMergeSim = sim;
+        let prevMergeCoverage = computeTargetCoverage(removes[i], adds[j]);
+        let mergedLeft = removes[i];
+        const maxMergeK = Math.min(MAX_PARAGRAPH_MERGE_GROUP, rLen - i);
+        for (let k = 2; k <= maxMergeK; k++) {
+          const nextIdx = i + k - 1;
+          const nextSim = sims[nextIdx * aLen + j];
+          if (leftIsMeta[nextIdx] || nextSim < MERGE_COMPONENT_MIN_SIM) break;
+          if (nextSim > maxMergeSim) maxMergeSim = nextSim;
+          mergedLeft = `${mergedLeft}\n\n${removes[nextIdx]}`;
+          const nextCoverage = computeTargetCoverage(mergedLeft, adds[j]);
+          if (nextCoverage < prevMergeCoverage + MERGE_COVERAGE_GAIN_MIN) {
+            prevMergeCoverage = nextCoverage;
+            continue;
+          }
+          prevMergeCoverage = nextCoverage;
+          const mergedSim = computeParagraphSimilarity(mergedLeft, adds[j]);
+          if (
+            mergedSim >= PARAGRAPH_MATCH_THRESHOLD &&
+            mergedSim >= maxMergeSim - MERGE_SIM_DROP_TOLERANCE
+          ) {
+            const mergeScore =
+              dp[(i + k) * width + (j + 1)] +
+              (mergedSim - PARAGRAPH_MATCH_THRESHOLD + 0.05) +
+              MERGE_CONTINUATION_BONUS * (k - 1);
+            if (mergeScore > best) {
+              best = mergeScore;
+              bestDi = k;
+              bestDj = 1;
+            }
+          }
+        }
+
+        let maxSplitSim = sim;
+        let prevSplitCoverage = computeTargetCoverage(adds[j], removes[i]);
+        let mergedRight = adds[j];
+        const maxSplitK = Math.min(MAX_PARAGRAPH_MERGE_GROUP, aLen - j);
+        for (let k = 2; k <= maxSplitK; k++) {
+          const nextIdx = j + k - 1;
+          const nextSim = sims[i * aLen + nextIdx];
+          if (rightIsMeta[nextIdx] || nextSim < MERGE_COMPONENT_MIN_SIM) break;
+          if (nextSim > maxSplitSim) maxSplitSim = nextSim;
+          mergedRight = `${mergedRight}\n\n${adds[nextIdx]}`;
+          const nextCoverage = computeTargetCoverage(mergedRight, removes[i]);
+          if (nextCoverage < prevSplitCoverage + MERGE_COVERAGE_GAIN_MIN) {
+            prevSplitCoverage = nextCoverage;
+            continue;
+          }
+          prevSplitCoverage = nextCoverage;
+          const mergedSim = computeParagraphSimilarity(removes[i], mergedRight);
+          if (
+            mergedSim >= PARAGRAPH_MATCH_THRESHOLD &&
+            mergedSim >= maxSplitSim - MERGE_SIM_DROP_TOLERANCE
+          ) {
+            const splitScore =
+              dp[(i + 1) * width + (j + k)] +
+              (mergedSim - PARAGRAPH_MATCH_THRESHOLD + 0.05) +
+              MERGE_CONTINUATION_BONUS * (k - 1);
+            if (splitScore > best) {
+              best = splitScore;
+              bestDi = 1;
+              bestDj = k;
+            }
+          }
+        }
+      }
+
+      const cell = rowOffset + j;
+      dp[cell] = best;
+      moveI[cell] = bestDi;
+      moveJ[cell] = bestDj;
     }
   }
 
@@ -393,25 +529,28 @@ function alignParagraphHunk(
   let i = 0;
   let j = 0;
   while (i < rLen && j < aLen) {
-    const sim = sims[i * aLen + j];
-    const current = dp[i * width + j];
-    const pairScore =
-      sim >= PARAGRAPH_MATCH_THRESHOLD
-        ? dp[(i + 1) * width + (j + 1)] + (sim - PARAGRAPH_MATCH_THRESHOLD + 0.05)
-        : -1;
-    const skipRemove = dp[(i + 1) * width + j];
-    const skipAdd = dp[i * width + (j + 1)];
+    const cell = i * width + j;
+    const di = moveI[cell];
+    const dj = moveJ[cell];
 
-    if (pairScore >= 0 && Math.abs(current - pairScore) < 1e-9) {
+    if (di >= 1 && dj >= 1) {
+      const leftText =
+        di === 1 ? removes[i] : removes.slice(i, i + di).join("\n\n");
+      const rightText =
+        dj === 1 ? adds[j] : adds.slice(j, j + dj).join("\n\n");
+      const similarity =
+        di === 1 && dj === 1
+          ? sims[i * aLen + j]
+          : computeParagraphSimilarity(leftText, rightText);
       ops.push({
         type: "pair",
-        leftText: removes[i],
-        rightText: adds[j],
-        similarity: sim,
+        leftText,
+        rightText,
+        similarity,
       });
-      i++;
-      j++;
-    } else if (skipRemove >= skipAdd) {
+      i += di;
+      j += dj;
+    } else if (di === 1) {
       ops.push({ type: "remove", leftText: removes[i] });
       i++;
     } else {
@@ -505,7 +644,7 @@ export function computeDocumentDiff(
         const wordDiff = diffParagraphPair(aligned.leftText, aligned.rightText);
         if (
           wordDiff.tokens &&
-          (wordDiff.equalWords >= 2 || aligned.similarity >= 0.75)
+          (wordDiff.equalWords >= 2 || aligned.similarity >= 0.35)
         ) {
           addedWords += wordDiff.addedWords;
           removedWords += wordDiff.removedWords;

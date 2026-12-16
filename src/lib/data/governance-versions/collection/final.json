@@ -79,7 +79,34 @@
         {
           "id": "second-notice",
           "heading": "Second Notice (after 60 days past due):",
-          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify: (i) whether the delinquency concerns unpaid assessments, unpaid fines, fees, or charges, or both (and that unpaid assessments may lead to foreclosure), together with an itemized accounting of the balance owed; (ii) the Lot Owner's right to enter an 18-month repayment plan under C.R.S. 38-33.3-316.3 and instructions for contacting the Association to arrange a plan; (iii) the name and contact information of an individual the Lot Owner may contact to request a ledger verifying the debt (provided within 7 business days of the request); (iv) that action is required to cure the delinquency and failure to cure within 30 days may result in collection referral, a lawsuit (including Small Claims Court), lien filing, judicial foreclosure, sale of the Lot at auction, and loss of some or all of the Lot Owner's equity (plus possible voting suspension under the Bylaws); (v) the pre-legal steps the Association must take for covenant violations under the Enforcement Policy; and (vi) how to access free online HOA collection, foreclosure, and HUD credit-counseling information through DOLA's HOA Information and Resource Center (https://dre.colorado.gov/hoa-center and https://cdola.colorado.gov/)."
+          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
+          "listStyle": "paren-decimal",
+          "children": [
+            {
+              "id": "delinquency-composition",
+              "text": "whether the delinquency concerns unpaid assessments, unpaid fines, fees, or charges, or both (and that unpaid assessments may lead to foreclosure), together with an itemized accounting of the balance owed;"
+            },
+            {
+              "id": "payment-plan-right",
+              "text": "the Lot Owner's right to enter an 18-month repayment plan under C.R.S. 38-33.3-316.3 and instructions for contacting the Association to arrange a plan;"
+            },
+            {
+              "id": "ledger-verification",
+              "text": "the name and contact information of an individual the Lot Owner may contact to request a ledger verifying the debt (provided within 7 business days of the request);"
+            },
+            {
+              "id": "cure-and-foreclosure-warning",
+              "text": "that action is required to cure the delinquency and failure to cure within 30 days may result in collection referral, a lawsuit (including Small Claims Court), lien filing, judicial foreclosure, sale of the Lot at auction, and loss of some or all of the Lot Owner's equity (plus possible voting suspension under the Bylaws);"
+            },
+            {
+              "id": "enforcement-pre-legal-steps",
+              "text": "the pre-legal steps the Association must take for covenant violations under the Enforcement Policy; and"
+            },
+            {
+              "id": "dola-hud-resources",
+              "text": "how to access free online HOA collection, foreclosure, and HUD credit-counseling information through DOLA's HOA Information and Resource Center (https://dre.colorado.gov/hoa-center and https://cdola.colorado.gov/)."
+            }
+          ]
         },
         {
           "id": "attorney-referral",
