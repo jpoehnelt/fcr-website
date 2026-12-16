@@ -26,8 +26,18 @@ test("identical documents produce zero changes and identical flag", () => {
   assert.equal(result.changedBlocks, 0);
   assert.equal(result.unchangedBlocks, 2);
   assert.deepEqual(result.blocks, [
-    { type: "equal", text: "Section 1. Assessments are due August 1." },
-    { type: "equal", text: "Section 2. Water bills are due on the 10th." },
+    {
+      type: "equal",
+      text: "Section 1. Assessments are due August 1.",
+      leftIndex: 0,
+      rightIndex: 0,
+    },
+    {
+      type: "equal",
+      text: "Section 2. Water bills are due on the 10th.",
+      leftIndex: 1,
+      rightIndex: 1,
+    },
   ]);
 });
 
@@ -361,4 +371,52 @@ test("conflict-of-interests diff aligns Code of Ethics clauses and merges (c)+(d
   assert.ok(
     ethicsRemovals[0].text.startsWith("(f) No Director shall willingly misrepresent"),
   );
+});
+
+test("diff blocks preserve source and target paragraph indices across edits, merges, and splits", () => {
+  const left = [
+    "Intro unchanged.",
+    "Removed notice.",
+    "(c) No Director shall solicit or accept gifts, gratuities, favors, or loans from prospective vendors seeking contractual relations.",
+    "(d) No Director shall accept a gift or favor made with the intent of influencing an official action.",
+    "Single clause split into two parts covering reserve funding and annual review schedule.",
+  ].join("\n\n");
+
+  const right = [
+    "Intro unchanged.",
+    "Inserted purpose block.",
+    "(c) refuse gifts, gratuities, favors, or loans intended to influence official action or offered by actual or prospective vendors;",
+    "Single clause split into two parts covering reserve funding.",
+    "Single clause split into two parts covering annual review schedule.",
+  ].join("\n\n");
+
+  const result = computeDocumentDiff(left, right);
+  const equal = result.blocks.find((b) => b.type === "equal");
+  assert.ok(equal && equal.type === "equal");
+  assert.equal(equal.leftIndex, 0);
+  assert.equal(equal.rightIndex, 0);
+
+  const removed = result.blocks.find((b) => b.type === "remove");
+  assert.ok(removed && removed.type === "remove");
+  assert.equal(removed.leftIndex, 1);
+
+  const added = result.blocks.find((b) => b.type === "add");
+  assert.ok(added && added.type === "add");
+  assert.equal(added.rightIndex, 1);
+
+  const merged = result.blocks.find(
+    (b) => b.type === "modify" && b.leftCount === 2,
+  );
+  assert.ok(merged && merged.type === "modify");
+  assert.equal(merged.leftIndex, 2);
+  assert.equal(merged.rightIndex, 2);
+  assert.equal(merged.rightCount, 1);
+
+  const split = result.blocks.find(
+    (b) => b.type === "modify" && b.rightCount === 2,
+  );
+  assert.ok(split && split.type === "modify");
+  assert.equal(split.leftIndex, 4);
+  assert.equal(split.leftCount, 1);
+  assert.equal(split.rightIndex, 3);
 });

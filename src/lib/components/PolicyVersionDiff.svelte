@@ -104,21 +104,26 @@
     onDeleteComment,
   }: Props = $props();
 
+  interface EditTarget {
+    versionKey: VersionSlotKey;
+    index: number;
+  }
+
   let activeChangeIndex = $state(0);
   let diffContainerEl: HTMLDivElement | undefined = $state();
   let showVersionSwitcher = $state(false);
 
-  let editingParaIndex = $state<number | null>(null);
+  let activeEditTarget = $state<EditTarget | null>(null);
   let editingDraftText = $state("");
-  let commentingParaIndex = $state<number | null>(null);
+  let activeCommentTarget = $state<EditTarget | null>(null);
   let commentDraftText = $state("");
   let generalCommentText = $state("");
 
   $effect(() => {
     void policyId;
-    editingParaIndex = null;
+    activeEditTarget = null;
     editingDraftText = "";
-    commentingParaIndex = null;
+    activeCommentTarget = null;
     commentDraftText = "";
     generalCommentText = "";
     activeChangeIndex = 0;
@@ -211,6 +216,14 @@
     showVersionSwitcher || effectiveReadKey !== "final",
   );
 
+  function resolveBaseVersionSlot(key: ComparableVersionKey): VersionSlotKey {
+    return key === "working" ? (workingEdit?.baseVersion ?? "final") : key;
+  }
+
+  const readBaseVersion = $derived(resolveBaseVersionSlot(effectiveReadKey));
+  const fromBaseVersion = $derived(resolveBaseVersionSlot(effectiveFromKey));
+  const toBaseVersion = $derived(resolveBaseVersionSlot(effectiveToKey));
+
   const readText = $derived(resolveVersionText(effectiveReadKey));
   const readParagraphs = $derived(splitParagraphs(readText));
   const structuredDoc = $derived(getStructuredPolicy(policyId));
@@ -293,6 +306,7 @@
 
   const fromText = $derived(resolveVersionText(effectiveFromKey));
   const toText = $derived(resolveVersionText(effectiveToKey));
+  const toParagraphs = $derived(splitParagraphs(toText));
 
   const diff = $derived(computeDocumentDiff(fromText, toText));
 
@@ -308,25 +322,70 @@
   });
 
   const commentsByParagraph = $derived.by(() => {
-    const map = new Map<number, ClauseComment[]>();
+    const map = new Map<string, ClauseComment[]>();
     for (const comment of comments) {
       if (comment.paragraphIndex === null) continue;
-      const list = map.get(comment.paragraphIndex) ?? [];
+      const key = `${comment.versionKey}:${comment.paragraphIndex}`;
+      const list = map.get(key) ?? [];
       list.push(comment);
-      map.set(comment.paragraphIndex, list);
+      map.set(key, list);
     }
     return map;
   });
+
+  function getParagraphComments(
+    versionKey: VersionSlotKey,
+    paragraphIndex: number,
+  ): ClauseComment[] {
+    return commentsByParagraph.get(`${versionKey}:${paragraphIndex}`) ?? [];
+  }
+
+  function getDiffBlockComments(block: (typeof diff.blocks)[number]): ClauseComment[] {
+    if (block.type === "remove") {
+      return getParagraphComments(fromBaseVersion, block.leftIndex);
+    }
+    const rightComments = getParagraphComments(toBaseVersion, block.rightIndex);
+    if (block.type !== "modify" || fromBaseVersion === toBaseVersion) {
+      return rightComments;
+    }
+    const seen = new Set(rightComments.map((c) => c.id));
+    const combined = [...rightComments];
+    for (let offset = 0; offset < block.leftCount; offset++) {
+      for (const comment of getParagraphComments(
+        fromBaseVersion,
+        block.leftIndex + offset,
+      )) {
+        if (!seen.has(comment.id)) {
+          seen.add(comment.id);
+          combined.push(comment);
+        }
+      }
+    }
+    return combined;
+  }
 
   const generalComments = $derived(
     comments.filter((comment) => comment.paragraphIndex === null),
   );
 
-  function getActiveEditBaseVersion(): VersionSlotKey {
-    if (effectiveReadKey === "working") {
-      return workingEdit?.baseVersion ?? "final";
-    }
-    return effectiveReadKey;
+  function canEditBaseVersion(baseVersion: VersionSlotKey): boolean {
+    return !hasWorkingDraft || workingEdit?.baseVersion === baseVersion;
+  }
+
+  function isEditingTarget(versionKey: VersionSlotKey, index: number): boolean {
+    return (
+      activeEditTarget !== null &&
+      activeEditTarget.versionKey === versionKey &&
+      activeEditTarget.index === index
+    );
+  }
+
+  function isCommentingTarget(versionKey: VersionSlotKey, index: number): boolean {
+    return (
+      activeCommentTarget !== null &&
+      activeCommentTarget.versionKey === versionKey &&
+      activeCommentTarget.index === index
+    );
   }
 
   function jumpToChange(targetIndex: number) {
@@ -351,38 +410,46 @@
     return `Paragraph ${index + 1}`;
   }
 
-  function openParagraphEdit(index: number, currentText: string) {
-    commentingParaIndex = null;
+  function openParagraphEdit(
+    versionKey: VersionSlotKey,
+    index: number,
+    currentText: string,
+  ) {
+    activeCommentTarget = null;
     commentDraftText = "";
-    editingParaIndex = index;
+    activeEditTarget = { versionKey, index };
     editingDraftText = currentText;
   }
 
-  function submitParagraphEdit(index: number) {
+  function submitParagraphEdit(versionKey: VersionSlotKey, index: number) {
     const trimmed = editingDraftText.trim();
     if (!trimmed) return;
-    onSaveParagraphEdit(getActiveEditBaseVersion(), index, trimmed);
-    editingParaIndex = null;
+    onSaveParagraphEdit(versionKey, index, trimmed);
+    activeEditTarget = null;
     editingDraftText = "";
   }
 
-  function openParagraphComment(index: number) {
-    editingParaIndex = null;
+  function openParagraphComment(versionKey: VersionSlotKey, index: number) {
+    activeEditTarget = null;
     editingDraftText = "";
-    commentingParaIndex = index;
+    activeCommentTarget = { versionKey, index };
     commentDraftText = "";
   }
 
-  function submitParagraphComment(index: number, paragraphText: string) {
+  function submitParagraphComment(
+    versionKey: VersionSlotKey,
+    index: number,
+    paragraphText: string,
+  ) {
     const trimmed = commentDraftText.trim();
     if (!trimmed) return;
     onAddComment(
-      getActiveEditBaseVersion(),
+      versionKey,
       index,
       deriveClauseLabel(paragraphText, index),
       trimmed,
     );
-    commentingParaIndex = null;
+    activeCommentTarget = null;
     commentDraftText = "";
   }
 
@@ -390,8 +457,24 @@
     event.preventDefault();
     const trimmed = generalCommentText.trim();
     if (!trimmed) return;
-    onAddComment(getActiveEditBaseVersion(), null, "General note", trimmed);
+    const targetVersion =
+      mode === "compare" ? toBaseVersion : readBaseVersion;
+    onAddComment(targetVersion, null, "General note", trimmed);
     generalCommentText = "";
+  }
+
+  function handleTextareaKeydown(
+    event: KeyboardEvent,
+    onSubmit: () => void,
+    onCancel: () => void,
+  ) {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      onSubmit();
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      onCancel();
+    }
   }
 
   function handleReadVersionSelect(event: Event) {
@@ -615,6 +698,231 @@
       </div>
     </div>
 
+    {#snippet inlineEditBox(versionKey: VersionSlotKey, idx: number, hasOverride: boolean)}
+      <div class="inline-editor">
+        <div class="editor-head">
+          <span>Editing paragraph {idx + 1} (saved in this browser · Cmd/Ctrl+Enter to save)</span>
+        </div>
+        <textarea
+          class="inline-textarea"
+          rows={Math.max(4, Math.min(12, Math.ceil(editingDraftText.length / 80)))}
+          bind:value={editingDraftText}
+          aria-label={`Edit paragraph ${idx + 1}`}
+          onkeydown={(e) =>
+            handleTextareaKeydown(
+              e,
+              () => submitParagraphEdit(versionKey, idx),
+              () => {
+                activeEditTarget = null;
+                editingDraftText = "";
+              },
+            )}
+        ></textarea>
+        <div class="editor-actions">
+          <button
+            type="button"
+            class="primary-btn"
+            onclick={() => submitParagraphEdit(versionKey, idx)}
+          >
+            Save edit
+          </button>
+          <button
+            type="button"
+            class="quiet-btn"
+            onclick={() => {
+              activeEditTarget = null;
+              editingDraftText = "";
+            }}
+          >
+            Cancel
+          </button>
+          {#if hasOverride}
+            <button
+              type="button"
+              class="quiet-btn danger-text"
+              onclick={() => {
+                onRevertParagraphEdit(idx);
+                activeEditTarget = null;
+              }}
+            >
+              <RotateCcwIcon size={13} />
+              Revert paragraph
+            </button>
+          {/if}
+        </div>
+      </div>
+    {/snippet}
+
+    {#snippet inlineCommentBox(versionKey: VersionSlotKey, idx: number, clauseText: string)}
+      <div class="inline-comment-box">
+        <textarea
+          class="inline-textarea"
+          rows="2"
+          placeholder="Add a comment or question on this paragraph... (Cmd/Ctrl+Enter to save)"
+          bind:value={commentDraftText}
+          aria-label={`Comment on paragraph ${idx + 1}`}
+          onkeydown={(e) =>
+            handleTextareaKeydown(
+              e,
+              () => submitParagraphComment(versionKey, idx, clauseText),
+              () => {
+                activeCommentTarget = null;
+                commentDraftText = "";
+              },
+            )}
+        ></textarea>
+        <div class="editor-actions">
+          <button
+            type="button"
+            class="primary-btn"
+            onclick={() => submitParagraphComment(versionKey, idx, clauseText)}
+          >
+            Save note
+          </button>
+          <button
+            type="button"
+            class="quiet-btn"
+            onclick={() => {
+              activeCommentTarget = null;
+              commentDraftText = "";
+            }}
+          >
+            Cancel
+          </button>
+        </div>
+      </div>
+    {/snippet}
+
+    {#snippet commentListBlock(list: ClauseComment[])}
+      {#if list.length > 0}
+        <ul class="comment-list">
+          {#each list as comment (comment.id)}
+            <li class="comment-item">
+              <span class="comment-meta">
+                {comment.paragraphIndex !== null
+                  ? `Paragraph ${comment.paragraphIndex + 1} · `
+                  : ""}{comment.clauseLabel}
+              </span>
+              <span class="comment-body">{comment.text}</span>
+              <button
+                type="button"
+                class="icon-delete-btn"
+                onclick={() => onDeleteComment(comment.id)}
+                aria-label="Delete note"
+                title="Delete note"
+              >
+                <Trash2Icon size={12} />
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    {/snippet}
+
+    {#snippet compareBlockControls(block: (typeof diff.blocks)[number])}
+      {@const noteVersion =
+        block.type === "remove" ? fromBaseVersion : toBaseVersion}
+      {@const noteIndex =
+        block.type === "remove" ? block.leftIndex : block.rightIndex}
+      {@const noteText = block.type === "modify" ? block.rightText : block.text}
+      {@const editIndex =
+        block.type === "remove" ||
+        (block.type === "modify" && block.rightCount !== 1)
+          ? null
+          : block.rightIndex}
+      {@const baseAllowed = canEditBaseVersion(toBaseVersion)}
+      {@const hasOverride =
+        editIndex !== null &&
+        baseAllowed &&
+        workingEdit?.paragraphs[editIndex] !== undefined}
+      <div class="compare-block-actions">
+        {#if hasOverride}
+          <span class="edited-badge">Edited</span>
+        {/if}
+        {#if editIndex !== null}
+          <button
+            type="button"
+            class="micro-btn"
+            disabled={!baseAllowed}
+            onclick={() =>
+              openParagraphEdit(
+                toBaseVersion,
+                editIndex,
+                toParagraphs[editIndex] ?? noteText,
+              )}
+            title={baseAllowed
+              ? `Edit ${toMeta.shortLabel} paragraph in your browser draft`
+              : `Revert edits on ${workingEdit?.baseVersion} before editing ${toMeta.shortLabel}`}
+          >
+            <PencilIcon size={12} />
+            Edit
+          </button>
+        {/if}
+        <button
+          type="button"
+          class="micro-btn"
+          onclick={() => openParagraphComment(noteVersion, noteIndex)}
+          title={block.type === "remove"
+            ? `Add note on removed ${fromMeta.shortLabel} paragraph`
+            : `Add note on ${toMeta.shortLabel} paragraph`}
+        >
+          <MessageSquarePlusIcon size={12} />
+          Note
+        </button>
+        {#if hasOverride && editIndex !== null}
+          <button
+            type="button"
+            class="micro-btn danger-text"
+            onclick={() => onRevertParagraphEdit(editIndex)}
+            title="Revert paragraph to original version"
+          >
+            Revert
+          </button>
+        {/if}
+      </div>
+    {/snippet}
+
+    {#snippet generalNotesSection()}
+      <div class="general-notes">
+        {#if generalComments.length > 0}
+          <ul class="comment-list">
+            {#each generalComments as comment (comment.id)}
+              <li class="comment-item">
+                <span class="comment-meta">General note</span>
+                <span class="comment-body">{comment.text}</span>
+                <button
+                  type="button"
+                  class="icon-delete-btn"
+                  onclick={() => onDeleteComment(comment.id)}
+                  aria-label="Delete general note"
+                  title="Delete note"
+                >
+                  <Trash2Icon size={12} />
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+
+        <form class="general-note-form" onsubmit={submitGeneralComment}>
+          <input
+            type="text"
+            class="general-note-input"
+            placeholder="Add general note on this policy..."
+            bind:value={generalCommentText}
+            aria-label="General note on this policy"
+          />
+          <button
+            type="submit"
+            class="quiet-btn"
+            disabled={!generalCommentText.trim()}
+          >
+            Add note
+          </button>
+        </form>
+      </div>
+    {/snippet}
+
     {#if mode === "read"}
       <div class="prose-column">
         {#if readRenderRows.length === 0}
@@ -623,9 +931,10 @@
           {#each readRenderRows as row (row.index)}
             {@const idx = row.index}
             {@const hasOverride = workingEdit?.paragraphs[idx] !== undefined}
-            {@const paraComments = commentsByParagraph.get(idx) ?? []}
-            {@const isEditing = editingParaIndex === idx}
-            {@const isCommenting = commentingParaIndex === idx}
+            {@const paraComments = getParagraphComments(readBaseVersion, idx)}
+            {@const isEditing = isEditingTarget(readBaseVersion, idx)}
+            {@const isCommenting = isCommentingTarget(readBaseVersion, idx)}
+            {@const baseAllowed = canEditBaseVersion(readBaseVersion)}
 
             <div
               id={row.clauseId}
@@ -637,49 +946,7 @@
               class:is-commented={paraComments.length > 0}
             >
               {#if isEditing}
-                <div class="inline-editor">
-                  <div class="editor-head">
-                    <span>Editing paragraph {idx + 1} (saved in this browser)</span>
-                  </div>
-                  <textarea
-                    class="inline-textarea"
-                    rows={Math.max(4, Math.min(12, Math.ceil(editingDraftText.length / 80)))}
-                    bind:value={editingDraftText}
-                    aria-label={`Edit paragraph ${idx + 1}`}
-                  ></textarea>
-                  <div class="editor-actions">
-                    <button
-                      type="button"
-                      class="primary-btn"
-                      onclick={() => submitParagraphEdit(idx)}
-                    >
-                      Save edit
-                    </button>
-                    <button
-                      type="button"
-                      class="quiet-btn"
-                      onclick={() => {
-                        editingParaIndex = null;
-                        editingDraftText = "";
-                      }}
-                    >
-                      Cancel
-                    </button>
-                    {#if hasOverride}
-                      <button
-                        type="button"
-                        class="quiet-btn danger-text"
-                        onclick={() => {
-                          onRevertParagraphEdit(idx);
-                          editingParaIndex = null;
-                        }}
-                      >
-                        <RotateCcwIcon size={13} />
-                        Revert paragraph
-                      </button>
-                    {/if}
-                  </div>
-                </div>
+                {@render inlineEditBox(readBaseVersion, idx, hasOverride)}
               {:else}
                 <div class="para-row">
                   {#if row.bulletItems}
@@ -746,8 +1013,12 @@
                     <button
                       type="button"
                       class="micro-btn"
-                      onclick={() => openParagraphEdit(idx, row.plainText)}
-                      title="Edit paragraph in your browser draft"
+                      disabled={!baseAllowed}
+                      onclick={() =>
+                        openParagraphEdit(readBaseVersion, idx, row.plainText)}
+                      title={baseAllowed
+                        ? "Edit paragraph in your browser draft"
+                        : `Revert edits on ${workingEdit?.baseVersion} before editing ${readMeta.shortLabel}`}
                     >
                       <PencilIcon size={12} />
                       Edit
@@ -755,7 +1026,7 @@
                     <button
                       type="button"
                       class="micro-btn"
-                      onclick={() => openParagraphComment(idx)}
+                      onclick={() => openParagraphComment(readBaseVersion, idx)}
                       title="Add note to this paragraph"
                     >
                       <MessageSquarePlusIcon size={12} />
@@ -775,106 +1046,23 @@
                 </div>
               {/if}
 
-              {#if paraComments.length > 0}
-                <ul class="comment-list">
-                  {#each paraComments as comment (comment.id)}
-                    <li class="comment-item">
-                      <span class="comment-meta">
-                        Paragraph {idx + 1} · {comment.clauseLabel}
-                      </span>
-                      <span class="comment-body">{comment.text}</span>
-                      <button
-                        type="button"
-                        class="icon-delete-btn"
-                        onclick={() => onDeleteComment(comment.id)}
-                        aria-label="Delete note"
-                        title="Delete note"
-                      >
-                        <Trash2Icon size={12} />
-                      </button>
-                    </li>
-                  {/each}
-                </ul>
-              {/if}
+              {@render commentListBlock(paraComments)}
 
               {#if isCommenting}
-                <div class="inline-comment-box">
-                  <textarea
-                    class="inline-textarea"
-                    rows="2"
-                    placeholder="Add a comment or question on this paragraph..."
-                    bind:value={commentDraftText}
-                    aria-label={`Comment on paragraph ${idx + 1}`}
-                  ></textarea>
-                  <div class="editor-actions">
-                    <button
-                      type="button"
-                      class="primary-btn"
-                      onclick={() => submitParagraphComment(idx, row.plainText)}
-                    >
-                      Save note
-                    </button>
-                    <button
-                      type="button"
-                      class="quiet-btn"
-                      onclick={() => {
-                        commentingParaIndex = null;
-                        commentDraftText = "";
-                      }}
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </div>
+                {@render inlineCommentBox(readBaseVersion, idx, row.plainText)}
               {/if}
             </div>
           {/each}
         {/if}
 
-        <div class="general-notes">
-          {#if generalComments.length > 0}
-            <ul class="comment-list">
-              {#each generalComments as comment (comment.id)}
-                <li class="comment-item">
-                  <span class="comment-meta">General note</span>
-                  <span class="comment-body">{comment.text}</span>
-                  <button
-                    type="button"
-                    class="icon-delete-btn"
-                    onclick={() => onDeleteComment(comment.id)}
-                    aria-label="Delete general note"
-                    title="Delete note"
-                  >
-                    <Trash2Icon size={12} />
-                  </button>
-                </li>
-              {/each}
-            </ul>
-          {/if}
-
-          <form class="general-note-form" onsubmit={submitGeneralComment}>
-            <input
-              type="text"
-              class="general-note-input"
-              placeholder="Add general note on this policy..."
-              bind:value={generalCommentText}
-              aria-label="General note on this policy"
-            />
-            <button
-              type="submit"
-              class="quiet-btn"
-              disabled={!generalCommentText.trim()}
-            >
-              Add note
-            </button>
-          </form>
-        </div>
+        {@render generalNotesSection()}
       </div>
     {:else if diff.identical}
       <div class="prose-column">
         <p class="empty-note">
           No text differences between {fromMeta.shortLabel} and {toMeta.shortLabel}.
         </p>
+        {@render generalNotesSection()}
       </div>
     {:else if compareLayout === "inline"}
       <div class="prose-column diff-inline-list">
@@ -882,6 +1070,19 @@
           {@const block = entry.block}
           {@const isActive =
             entry.changeIndex !== -1 && entry.changeIndex === activeChangeIndex}
+          {@const isRemoved = block.type === "remove"}
+          {@const targetVersion = isRemoved ? fromBaseVersion : toBaseVersion}
+          {@const targetIndex = isRemoved ? block.leftIndex : block.rightIndex}
+          {@const targetText = block.type === "modify" ? block.rightText : block.text}
+          {@const blockComments = getDiffBlockComments(block)}
+          {@const hasOverride =
+            !isRemoved &&
+            canEditBaseVersion(toBaseVersion) &&
+            (block.type !== "modify" || block.rightCount === 1) &&
+            workingEdit?.paragraphs[block.rightIndex] !== undefined}
+          {@const isEditing = !isRemoved && isEditingTarget(toBaseVersion, block.rightIndex)}
+          {@const isCommenting = isCommentingTarget(targetVersion, targetIndex)}
+
           <div
             class="diff-block diff-{block.type}"
             class:diff-active={isActive}
@@ -889,37 +1090,51 @@
               ? entry.changeIndex
               : undefined}
           >
-            {#if block.type === "equal"}
-              <p class="diff-para">
-                <LinkedPolicyText text={block.text} />
-              </p>
-            {:else if block.type === "add"}
-              <p class="diff-para diff-para-add">
-                <span class="diff-tag diff-tag-add">Added</span>
-                <LinkedPolicyText text={block.text} />
-              </p>
-            {:else if block.type === "remove"}
-              <p class="diff-para diff-para-remove">
-                <span class="diff-tag diff-tag-remove">Removed</span>
-                <LinkedPolicyText text={block.text} highlightTodos={false} />
-              </p>
+            {#if isEditing}
+              {@render inlineEditBox(toBaseVersion, targetIndex, hasOverride)}
             {:else}
-              <p class="diff-para diff-para-modify">
-                {#each block.tokens as token, ti (ti)}
-                  {#if token.type === "add"}
-                    <ins class="word-ins">
+              {#if block.type === "equal"}
+                <p class="diff-para">
+                  <LinkedPolicyText text={block.text} />
+                </p>
+              {:else if block.type === "add"}
+                <p class="diff-para diff-para-add">
+                  <span class="diff-tag diff-tag-add">Added</span>
+                  <LinkedPolicyText text={block.text} />
+                </p>
+              {:else if block.type === "remove"}
+                <p class="diff-para diff-para-remove">
+                  <span class="diff-tag diff-tag-remove">Removed</span>
+                  <LinkedPolicyText text={block.text} highlightTodos={false} />
+                </p>
+              {:else}
+                <p class="diff-para diff-para-modify">
+                  {#each block.tokens as token, ti (ti)}
+                    {#if token.type === "add"}
+                      <ins class="word-ins">
+                        <LinkedPolicyText text={token.text} />
+                      </ins>
+                    {:else if token.type === "remove"}
+                      <del class="word-del">{token.text}</del>
+                    {:else}
                       <LinkedPolicyText text={token.text} />
-                    </ins>
-                  {:else if token.type === "remove"}
-                    <del class="word-del">{token.text}</del>
-                  {:else}
-                    <LinkedPolicyText text={token.text} />
-                  {/if}
-                {/each}
-              </p>
+                    {/if}
+                  {/each}
+                </p>
+              {/if}
+
+              {@render compareBlockControls(block)}
+            {/if}
+
+            {@render commentListBlock(blockComments)}
+
+            {#if isCommenting}
+              {@render inlineCommentBox(targetVersion, targetIndex, targetText)}
             {/if}
           </div>
         {/each}
+
+        {@render generalNotesSection()}
       </div>
     {:else}
       <div class="side-by-side-wrap">
@@ -931,64 +1146,95 @@
           {@const block = entry.block}
           {@const isActive =
             entry.changeIndex !== -1 && entry.changeIndex === activeChangeIndex}
+          {@const isRemoved = block.type === "remove"}
+          {@const targetVersion = isRemoved ? fromBaseVersion : toBaseVersion}
+          {@const targetIndex = isRemoved ? block.leftIndex : block.rightIndex}
+          {@const targetText = block.type === "modify" ? block.rightText : block.text}
+          {@const blockComments = getDiffBlockComments(block)}
+          {@const hasOverride =
+            !isRemoved &&
+            canEditBaseVersion(toBaseVersion) &&
+            (block.type !== "modify" || block.rightCount === 1) &&
+            workingEdit?.paragraphs[block.rightIndex] !== undefined}
+          {@const isEditing = !isRemoved && isEditingTarget(toBaseVersion, block.rightIndex)}
+          {@const isCommenting = isCommentingTarget(targetVersion, targetIndex)}
+
           <div
-            class="side-row side-row-{block.type}"
+            class="side-row-group"
             class:diff-active={isActive}
             data-change-index={entry.changeIndex >= 0
               ? entry.changeIndex
               : undefined}
           >
-            <div class="side-cell side-cell-left">
-              {#if block.type === "equal"}
-                <p class="diff-para">
-                  <LinkedPolicyText text={block.text} highlightTodos={false} />
-                </p>
-              {:else if block.type === "remove"}
-                <p class="diff-para diff-para-remove">
-                  <LinkedPolicyText text={block.text} highlightTodos={false} />
-                </p>
-              {:else if block.type === "add"}
-                <p class="diff-placeholder">Not in {fromMeta.shortLabel}</p>
-              {:else}
-                <p class="diff-para">
-                  {#each block.tokens as token, ti (ti)}
-                    {#if token.type === "remove"}
-                      <del class="word-del">{token.text}</del>
-                    {:else if token.type === "equal"}
-                      <LinkedPolicyText text={token.text} highlightTodos={false} />
-                    {/if}
-                  {/each}
-                </p>
-              {/if}
+            <div class="side-row side-row-{block.type}">
+              <div class="side-cell side-cell-left">
+                {#if block.type === "equal"}
+                  <p class="diff-para">
+                    <LinkedPolicyText text={block.text} highlightTodos={false} />
+                  </p>
+                {:else if block.type === "remove"}
+                  <p class="diff-para diff-para-remove">
+                    <LinkedPolicyText text={block.text} highlightTodos={false} />
+                  </p>
+                {:else if block.type === "add"}
+                  <p class="diff-placeholder">Not in {fromMeta.shortLabel}</p>
+                {:else}
+                  <p class="diff-para">
+                    {#each block.tokens as token, ti (ti)}
+                      {#if token.type === "remove"}
+                        <del class="word-del">{token.text}</del>
+                      {:else if token.type === "equal"}
+                        <LinkedPolicyText text={token.text} highlightTodos={false} />
+                      {/if}
+                    {/each}
+                  </p>
+                {/if}
+              </div>
+
+              <div class="side-cell side-cell-right">
+                {#if block.type === "equal"}
+                  <p class="diff-para">
+                    <LinkedPolicyText text={block.text} />
+                  </p>
+                {:else if block.type === "add"}
+                  <p class="diff-para diff-para-add">
+                    <LinkedPolicyText text={block.text} />
+                  </p>
+                {:else if block.type === "remove"}
+                  <p class="diff-placeholder">Removed in {toMeta.shortLabel}</p>
+                {:else}
+                  <p class="diff-para">
+                    {#each block.tokens as token, ti (ti)}
+                      {#if token.type === "add"}
+                        <ins class="word-ins">
+                          <LinkedPolicyText text={token.text} />
+                        </ins>
+                      {:else if token.type === "equal"}
+                        <LinkedPolicyText text={token.text} />
+                      {/if}
+                    {/each}
+                  </p>
+                {/if}
+              </div>
             </div>
 
-            <div class="side-cell side-cell-right">
-              {#if block.type === "equal"}
-                <p class="diff-para">
-                  <LinkedPolicyText text={block.text} />
-                </p>
-              {:else if block.type === "add"}
-                <p class="diff-para diff-para-add">
-                  <LinkedPolicyText text={block.text} />
-                </p>
-              {:else if block.type === "remove"}
-                <p class="diff-placeholder">Removed in {toMeta.shortLabel}</p>
+            <div class="compare-row-extras">
+              {#if isEditing}
+                {@render inlineEditBox(toBaseVersion, targetIndex, hasOverride)}
               {:else}
-                <p class="diff-para">
-                  {#each block.tokens as token, ti (ti)}
-                    {#if token.type === "add"}
-                      <ins class="word-ins">
-                        <LinkedPolicyText text={token.text} />
-                      </ins>
-                    {:else if token.type === "equal"}
-                      <LinkedPolicyText text={token.text} />
-                    {/if}
-                  {/each}
-                </p>
+                {@render compareBlockControls(block)}
+              {/if}
+              {@render commentListBlock(blockComments)}
+              {#if isCommenting}
+                {@render inlineCommentBox(targetVersion, targetIndex, targetText)}
               {/if}
             </div>
           </div>
         {/each}
+      </div>
+
+      <div class="compare-general-wrap">
+        {@render generalNotesSection()}
       </div>
     {/if}
   </div>
@@ -1230,15 +1476,41 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    opacity: 0;
+    opacity: 0.55;
     transition: opacity 0.12s ease;
     padding-top: 0.2rem;
   }
 
   .doc-paragraph:hover .para-actions,
   .doc-paragraph:focus-within .para-actions,
-  .doc-paragraph.is-edited .para-actions {
+  .doc-paragraph.is-edited .para-actions,
+  .doc-paragraph.is-commented .para-actions {
     opacity: 1;
+  }
+
+  .compare-block-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+    opacity: 0.65;
+    transition: opacity 0.12s ease;
+  }
+
+  .diff-block:hover .compare-block-actions,
+  .diff-block:focus-within .compare-block-actions,
+  .side-row-group:hover .compare-block-actions,
+  .side-row-group:focus-within .compare-block-actions {
+    opacity: 1;
+  }
+
+  .edited-badge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+    margin-right: 0.2rem;
   }
 
   @media (hover: none) {
@@ -1260,9 +1532,14 @@
     cursor: pointer;
   }
 
-  .micro-btn:hover {
+  .micro-btn:hover:not(:disabled) {
     color: var(--fcr-charcoal, #1e2421);
     border-color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .micro-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .danger-text {
@@ -1482,14 +1759,30 @@
     border-left: 1px solid var(--fcr-aspen-line, #e2ded3);
   }
 
-  .side-row {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .side-row-group {
     border-bottom: 1px solid var(--fcr-aspen-line, #ece8de);
   }
 
-  .side-row:last-child {
+  .side-row-group:last-child {
     border-bottom: 0;
+  }
+
+  .side-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-row-extras {
+    padding: 0 0.8rem 0.5rem;
+    background: #fff;
+  }
+
+  .compare-row-extras .compare-block-actions {
+    margin-top: 0.25rem;
+  }
+
+  .compare-general-wrap {
+    max-width: 70ch;
   }
 
   .side-cell {
@@ -1539,6 +1832,7 @@
   @media print {
     .toolbar,
     .para-actions,
+    .compare-block-actions,
     .general-note-form,
     .icon-delete-btn {
       display: none !important;

@@ -7,6 +7,7 @@ import {
   EMPTY_SCRATCHPAD,
   formatScratchpadMarkdown,
   loadScratchpadFromStorage,
+  normalizeParagraphEditText,
   saveScratchpadToStorage,
   type ScratchpadState,
 } from "../src/lib/governance-scratchpad.ts";
@@ -180,4 +181,20 @@ test("saveScratchpadToStorage and loadScratchpadFromStorage round-trip final edi
   } finally {
     (globalThis as { window?: unknown }).window = prevWindow;
   }
+});
+
+test("normalizeParagraphEditText and applyWorkingEdits collapse blank lines to keep paragraph indices stable", () => {
+  const editedInput = "  First line updated.\n\nSecond line in same paragraph.\n\n\nThird line.  ";
+  assert.equal(
+    normalizeParagraphEditText(editedInput),
+    "First line updated.\nSecond line in same paragraph.\nThird line.",
+  );
+
+  const base = "Para zero.\n\nPara one.\n\nPara two.";
+  const merged = applyWorkingEdits(base, { 1: editedInput });
+  assert.deepEqual(merged.split(/\n{2,}/), [
+    "Para zero.",
+    "First line updated.\nSecond line in same paragraph.\nThird line.",
+    "Para two.",
+  ]);
 });

@@ -33,7 +33,11 @@ export interface EmailEnv {
   EMAIL_FROM: string;
   /** Optional comma-separated rollout scope for automatic gate PIN emails. */
   GATE_PIN_EMAIL_ALLOWLIST?: string;
+  /** Optional destination address for governance review feedback notes. */
+  GOVERNANCE_FEEDBACK_TO?: string;
 }
+
+export const DEFAULT_GOVERNANCE_FEEDBACK_TO = "secretary@fallscreekranch.org";
 
 
 export interface AuthEnv extends DirectoryEnv, EmailEnv {
@@ -89,7 +93,10 @@ const TENNIS_CALENDAR_OPTIONAL_KEYS = [
 
 
 const EMAIL_REQUIRED_KEYS = ["RESEND_API_KEY", "EMAIL_FROM"] as const;
-const EMAIL_OPTIONAL_KEYS = ["GATE_PIN_EMAIL_ALLOWLIST"] as const;
+const EMAIL_OPTIONAL_KEYS = [
+  "GATE_PIN_EMAIL_ALLOWLIST",
+  "GOVERNANCE_FEEDBACK_TO",
+] as const;
 
 const AUTH_REQUIRED_KEYS = [
   "AUTH_SECRET",
@@ -239,6 +246,9 @@ export function getEmailEnv(
     ...(env.GATE_PIN_EMAIL_ALLOWLIST
       ? { GATE_PIN_EMAIL_ALLOWLIST: env.GATE_PIN_EMAIL_ALLOWLIST }
       : {}),
+    ...(env.GOVERNANCE_FEEDBACK_TO
+      ? { GOVERNANCE_FEEDBACK_TO: env.GOVERNANCE_FEEDBACK_TO }
+      : {}),
   };
 }
 
@@ -284,6 +294,9 @@ export function getAuthEnv(
     EMAIL_FROM: env.EMAIL_FROM,
     ...(env.GATE_PIN_EMAIL_ALLOWLIST
       ? { GATE_PIN_EMAIL_ALLOWLIST: env.GATE_PIN_EMAIL_ALLOWLIST }
+      : {}),
+    ...(env.GOVERNANCE_FEEDBACK_TO
+      ? { GOVERNANCE_FEEDBACK_TO: env.GOVERNANCE_FEEDBACK_TO }
       : {}),
   };
 }

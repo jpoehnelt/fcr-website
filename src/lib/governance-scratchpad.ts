@@ -33,6 +33,14 @@ export const EMPTY_SCRATCHPAD: ScratchpadState = {
 };
 
 /**
+ * Collapses blank lines inside a single-paragraph edit so paragraph boundaries
+ * and saved indices remain stable across renders.
+ */
+export function normalizeParagraphEditText(text: string): string {
+  return text.trim().replace(/\r?\n\s*\n+/g, "\n");
+}
+
+/**
  * Applies per-paragraph overrides to a base policy text to produce a working draft.
  */
 export function applyWorkingEdits(
@@ -42,7 +50,7 @@ export function applyWorkingEdits(
   const paragraphs = splitParagraphs(baseText);
   const next = paragraphs.map((paragraph, index) => {
     if (Object.prototype.hasOwnProperty.call(overrides, index)) {
-      return overrides[index].trim();
+      return normalizeParagraphEditText(overrides[index]);
     }
     return paragraph;
   });

@@ -14,28 +14,61 @@
     type ProposedGovernanceDraft,
     type VersionSlotKey,
   } from "$lib/data/proposedGovernance.js";
-  import { countTodoMarkers } from "$lib/governance-diff.js";
   import {
     countScratchpadItems,
     EMPTY_SCRATCHPAD,
     formatScratchpadMarkdown,
     loadScratchpadFromStorage,
+    normalizeParagraphEditText,
     saveScratchpadToStorage,
     type ScratchpadState,
   } from "$lib/governance-scratchpad.js";
+  import { countTodoMarkers, splitLeadingHeading, splitParagraphs } from "$lib/governance-diff.js";
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import DownloadIcon from "@lucide/svelte/icons/download";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
+  import MailIcon from "@lucide/svelte/icons/mail";
+  import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
+  import SendIcon from "@lucide/svelte/icons/send";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
   import { onMount, tick } from "svelte";
 
-  interface Props {
-    email: string;
+  export interface GovernanceFeedbackFormResult {
+    feedbackSent?: boolean;
+    recipient?: string;
+    sentCopy?: boolean;
+    sentAt?: string;
+    feedbackError?: string;
+    previewOnly?: boolean;
   }
 
-  const { email }: Props = $props();
+  export type EnhanceFeedbackAction = (
+    form: HTMLFormElement,
+    handlers: {
+      onStart: () => void;
+      onDone: (result: GovernanceFeedbackFormResult) => void;
+    },
+  ) => { destroy?: () => void };
+
+  interface Props {
+    email: string;
+    feedbackRecipient?: string;
+    emailEnabled?: boolean;
+    feedbackAction?: string;
+    feedbackResult?: GovernanceFeedbackFormResult | null;
+    enhanceFeedbackForm?: EnhanceFeedbackAction;
+  }
+
+  const {
+    email,
+    feedbackRecipient = "secretary@fallscreekranch.org",
+    emailEnabled = true,
+    feedbackAction = "?/sendFeedback",
+    feedbackResult = null,
+    enhanceFeedbackForm,
+  }: Props = $props();
 
   type FilterOption = "all" | "required" | "other";
 
@@ -54,8 +87,21 @@
   let confirmingClear = $state<boolean>(false);
   let urlSynced = $state<boolean>(false);
 
+  let feedbackCoverMessage = $state<string>("");
+  let feedbackSendCopy = $state<boolean>(true);
+  let feedbackSending = $state<boolean>(false);
+  let feedbackState = $state<GovernanceFeedbackFormResult | null>(null);
+
   let scratchpad = $state<ScratchpadState>(EMPTY_SCRATCHPAD);
   let detailPaneEl: HTMLElement | undefined = $state();
+  let notesDrawerEl: HTMLElement | undefined = $state();
+
+  $effect(() => {
+    if (feedbackResult) {
+      feedbackState = feedbackResult;
+      showNotesPanel = true;
+    }
+  });
 
   const ccioaCount = PROPOSED_GOVERNANCE_DRAFTS.filter(
     (draft) => draft.category === "ccioa-required",
@@ -99,6 +145,53 @@
   const totalScratchpadItems = $derived(
     scratchpadSummary.totalEdits + scratchpadSummary.totalComments,
   );
+
+  const feedbackSummaryText = $derived(
+    `${scratchpadSummary.totalEdits} suggested edit(s), ${scratchpadSummary.totalComments} note(s) across ${scratchpadSummary.policyIds.length} document(s)`,
+  );
+
+  const structuredReviewGroups = $derived.by(() => {
+    const groups: Array<{
+      policyId: string;
+      title: string;
+      comments: typeof scratchpad.comments[string];
+      edits: Array<{
+        paragraphIndex: number;
+        heading: string;
+        updatedText: string;
+      }>;
+    }> = [];
+
+    for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
+      const edit = scratchpad.edits[draft.id];
+      const comments = scratchpad.comments[draft.id] ?? [];
+      const baseParagraphs = edit
+        ? splitParagraphs(getPolicyVersionText(draft.id, edit.baseVersion) ?? "")
+        : [];
+      const editEntries = edit
+        ? Object.entries(edit.paragraphs)
+            .map(([idx, updatedText]) => {
+              const paragraphIndex = Number(idx);
+              const originalText = baseParagraphs[paragraphIndex] ?? "";
+              const heading =
+                splitLeadingHeading(originalText).heading ??
+                `Paragraph ${paragraphIndex + 1}`;
+              return { paragraphIndex, heading, updatedText };
+            })
+            .sort((a, b) => a.paragraphIndex - b.paragraphIndex)
+        : [];
+
+      if (comments.length === 0 && editEntries.length === 0) continue;
+      groups.push({
+        policyId: draft.id,
+        title: draft.title,
+        comments,
+        edits: editEntries,
+      });
+    }
+
+    return groups;
+  });
 
   const exportedMarkdown = $derived(
     formatScratchpadMarkdown(
@@ -193,13 +286,13 @@
   function persistScratchpad(next: ScratchpadState) {
     scratchpad = next;
     saveScratchpadToStorage(next);
-    if (
-      countScratchpadItems(next).totalEdits +
-        countScratchpadItems(next).totalComments ===
-      0
-    ) {
-      showNotesPanel = false;
-    }
+  }
+
+  async function openNotesDrawer() {
+    showNotesPanel = true;
+    confirmingClear = false;
+    await tick();
+    notesDrawerEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function handleSaveParagraphEdit(
@@ -208,23 +301,31 @@
     paragraphIndex: number,
     newText: string,
   ) {
+    const normalizedText = normalizeParagraphEditText(newText);
+    if (!normalizedText) return;
     const prev = scratchpad.edits[policyId];
+    const resolvedBase = prev?.baseVersion ?? baseVersion;
     const nextParagraphs = {
       ...(prev?.paragraphs ?? {}),
-      [paragraphIndex]: newText,
+      [paragraphIndex]: normalizedText,
     };
     persistScratchpad({
       ...scratchpad,
       edits: {
         ...scratchpad.edits,
         [policyId]: {
-          baseVersion: prev?.baseVersion ?? baseVersion,
+          baseVersion: resolvedBase,
           paragraphs: nextParagraphs,
           updatedAt: new Date().toISOString(),
         },
       },
     });
-    readVersion = "working";
+    feedbackState = null;
+    if (mode === "read") {
+      readVersion = "working";
+    } else if (mode === "compare" && pairTo === resolvedBase) {
+      pairTo = "working";
+    }
   }
 
   function handleRevertParagraphEdit(policyId: string, paragraphIndex: number) {
@@ -235,8 +336,15 @@
     const nextEdits = { ...scratchpad.edits };
     if (Object.keys(nextParagraphs).length === 0) {
       delete nextEdits[policyId];
+      const fallback = prev.baseVersion ?? "final";
       if (readVersion === "working") {
-        readVersion = prev.baseVersion ?? "final";
+        readVersion = fallback;
+      }
+      if (pairTo === "working") {
+        pairTo = fallback;
+      }
+      if (pairFrom === "working") {
+        pairFrom = fallback;
       }
     } else {
       nextEdits[policyId] = {
@@ -245,6 +353,7 @@
         updatedAt: new Date().toISOString(),
       };
     }
+    feedbackState = null;
     persistScratchpad({
       ...scratchpad,
       edits: nextEdits,
@@ -330,7 +439,44 @@
     if (readVersion === "working") {
       readVersion = "final";
     }
+    if (pairTo === "working") {
+      pairTo = "final";
+    }
+    if (pairFrom === "working") {
+      pairFrom = "final";
+    }
+    feedbackState = null;
     persistScratchpad(EMPTY_SCRATCHPAD);
+  }
+
+  function attachFeedbackForm(node: HTMLFormElement) {
+    if (enhanceFeedbackForm) {
+      return enhanceFeedbackForm(node, {
+        onStart: () => {
+          feedbackSending = true;
+          feedbackState = null;
+        },
+        onDone: (result) => {
+          feedbackSending = false;
+          feedbackState = result;
+        },
+      });
+    }
+
+    const handleSubmit = (event: SubmitEvent) => {
+      event.preventDefault();
+      feedbackState = {
+        feedbackSent: true,
+        recipient: feedbackRecipient,
+        sentCopy: feedbackSendCopy,
+        sentAt: new Date().toISOString(),
+        previewOnly: true,
+      };
+    };
+    node.addEventListener("submit", handleSubmit);
+    return {
+      destroy: () => node.removeEventListener("submit", handleSubmit),
+    };
   }
 
   onMount(() => {
@@ -544,66 +690,226 @@
             </a>
           {/if}
 
-          {#if totalScratchpadItems > 0}
-            <button
-              type="button"
-              class="notes-toggle-btn"
-              aria-expanded={showNotesPanel}
-              onclick={() => {
-                showNotesPanel = !showNotesPanel;
-                confirmingClear = false;
-              }}
-            >
-              My notes ({totalScratchpadItems})
-            </button>
-          {/if}
+          <button
+            type="button"
+            class="notes-toggle-btn"
+            class:has-items={totalScratchpadItems > 0}
+            aria-expanded={showNotesPanel}
+            onclick={() => {
+              showNotesPanel = !showNotesPanel;
+              confirmingClear = false;
+            }}
+          >
+            <MailIcon size={14} />
+            {totalScratchpadItems > 0
+              ? `Review & send (${totalScratchpadItems})`
+              : "Review & send"}
+          </button>
         </div>
       </header>
 
-      {#if showNotesPanel && totalScratchpadItems > 0}
-        <div class="notes-export-drawer">
-          <div class="notes-export-head">
-            <span>
-              {scratchpadSummary.totalEdits} paragraph {scratchpadSummary.totalEdits ===
-              1
-                ? "edit"
-                : "edits"}, {scratchpadSummary.totalComments}
-              {scratchpadSummary.totalComments === 1 ? "note" : "notes"} saved in
-              this browser.
-            </span>
-            <div class="notes-export-actions">
-              <button
-                type="button"
-                class="drawer-btn"
-                onclick={copyNotesMarkdown}
-              >
-                {#if copiedExport}
-                  <CheckIcon size={13} />
-                  Copied
-                {:else}
-                  <CopyIcon size={13} />
-                  Copy Markdown
-                {/if}
-              </button>
-              <button
-                type="button"
-                class="drawer-btn"
-                onclick={downloadNotesMarkdown}
-              >
-                <DownloadIcon size={13} />
-                Download .md
-              </button>
-              <button
-                type="button"
-                class="drawer-btn danger-btn"
-                onclick={clearAllScratchpadNotes}
-              >
-                <Trash2Icon size={13} />
-                {confirmingClear ? "Confirm clear all" : "Clear all"}
-              </button>
+      {#if showNotesPanel}
+        <div class="notes-export-drawer" bind:this={notesDrawerEl}>
+          {#if totalScratchpadItems === 0}
+            <div class="notes-empty-guide">
+              <div class="notes-export-head">
+                <strong>No saved edits or notes yet</strong>
+                <button
+                  type="button"
+                  class="drawer-btn"
+                  onclick={() => {
+                    showNotesPanel = false;
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+              <p class="empty-guide-copy">
+                Use <strong>Edit</strong> or <strong>Note</strong> on any clause in Read or Compare view to draft wording changes or leave comments. Saved notes stay in this browser and can be emailed directly to <strong>{feedbackRecipient}</strong> or downloaded as Markdown from here.
+              </p>
             </div>
-          </div>
-          <pre class="notes-preview">{exportedMarkdown}</pre>
+          {:else}
+            <div class="notes-export-head">
+              <span>
+                <strong>{scratchpadSummary.totalEdits}</strong> {scratchpadSummary.totalEdits === 1 ? "edit" : "edits"}, <strong>{scratchpadSummary.totalComments}</strong> {scratchpadSummary.totalComments === 1 ? "note" : "notes"} across {scratchpadSummary.policyIds.length} {scratchpadSummary.policyIds.length === 1 ? "policy" : "policies"} (saved in this browser).
+              </span>
+              <div class="notes-export-actions">
+                <button
+                  type="button"
+                  class="drawer-btn"
+                  onclick={copyNotesMarkdown}
+                >
+                  {#if copiedExport}
+                    <CheckIcon size={13} />
+                    Copied
+                  {:else}
+                    <CopyIcon size={13} />
+                    Copy Markdown
+                  {/if}
+                </button>
+                <button
+                  type="button"
+                  class="drawer-btn"
+                  onclick={downloadNotesMarkdown}
+                >
+                  <DownloadIcon size={13} />
+                  Download .md
+                </button>
+                <button
+                  type="button"
+                  class="drawer-btn danger-btn"
+                  onclick={clearAllScratchpadNotes}
+                >
+                  <Trash2Icon size={13} />
+                  {confirmingClear ? "Confirm clear all" : "Clear all"}
+                </button>
+                <button
+                  type="button"
+                  class="drawer-btn"
+                  onclick={() => {
+                    showNotesPanel = false;
+                    confirmingClear = false;
+                  }}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+
+            <div class="review-groups">
+              {#each structuredReviewGroups as group (group.policyId)}
+                <div class="review-group">
+                  <button
+                    type="button"
+                    class="review-group-title"
+                    onclick={() => selectPolicy(group.policyId)}
+                  >
+                    {group.title}
+                  </button>
+                  <ul class="review-group-list">
+                    {#each group.comments as comment (comment.id)}
+                      <li class="review-group-item">
+                        <span class="review-item-tag">
+                          Note · {comment.paragraphIndex !== null
+                            ? `Paragraph ${comment.paragraphIndex + 1} (${comment.clauseLabel})`
+                            : "General"}
+                        </span>
+                        <span class="review-item-text">{comment.text}</span>
+                        <button
+                          type="button"
+                          class="review-item-action"
+                          onclick={() => handleDeleteComment(group.policyId, comment.id)}
+                          title="Delete note"
+                          aria-label="Delete note"
+                        >
+                          <Trash2Icon size={12} />
+                        </button>
+                      </li>
+                    {/each}
+                    {#each group.edits as editItem (`${group.policyId}:${editItem.paragraphIndex}`)}
+                      <li class="review-group-item">
+                        <span class="review-item-tag is-edit">
+                          Edit · {editItem.heading} (Paragraph {editItem.paragraphIndex + 1})
+                        </span>
+                        <span class="review-item-text">{editItem.updatedText}</span>
+                        <button
+                          type="button"
+                          class="review-item-action"
+                          onclick={() =>
+                            handleRevertParagraphEdit(
+                              group.policyId,
+                              editItem.paragraphIndex,
+                            )}
+                          title="Revert paragraph edit"
+                        >
+                          <RotateCcwIcon size={12} />
+                        </button>
+                      </li>
+                    {/each}
+                  </ul>
+                </div>
+              {/each}
+            </div>
+
+            <form
+              method="POST"
+              action={feedbackAction}
+              use:attachFeedbackForm
+              class="feedback-send-form"
+            >
+              <input type="hidden" name="feedbackMarkdown" value={exportedMarkdown} />
+              <input type="hidden" name="summary" value={feedbackSummaryText} />
+
+              <label class="feedback-field-label" for="feedback-cover-message">
+                Cover note to the Board (optional)
+              </label>
+              <textarea
+                id="feedback-cover-message"
+                name="coverMessage"
+                rows="2"
+                class="feedback-cover-textarea"
+                placeholder="Optional message to the Board (overall thoughts, priorities, or questions)..."
+                bind:value={feedbackCoverMessage}
+              ></textarea>
+
+              <div class="feedback-submit-row">
+                <label class="copy-check-label">
+                  <input
+                    type="checkbox"
+                    name="sendCopy"
+                    bind:checked={feedbackSendCopy}
+                  />
+                  <span>Send a copy to {email}</span>
+                </label>
+
+                <button
+                  type="submit"
+                  class="send-board-btn"
+                  disabled={!emailEnabled || feedbackSending}
+                >
+                  <SendIcon size={14} />
+                  {feedbackSending
+                    ? "Sending..."
+                    : `Send to Board (${feedbackRecipient})`}
+                </button>
+              </div>
+
+              {#if !emailEnabled}
+                <p class="feedback-config-note">
+                  Direct email isn't configured in this environment yet — use Copy Markdown or Download .md above.
+                </p>
+              {/if}
+
+              {#if feedbackState?.feedbackError}
+                <div class="feedback-alert is-error" role="alert">
+                  {feedbackState.feedbackError}
+                </div>
+              {:else if feedbackState?.feedbackSent}
+                <div class="feedback-alert is-success" role="status">
+                  <span>
+                    {#if feedbackState.previewOnly}
+                      Preview ready: {totalScratchpadItems} item(s) compiled for {feedbackState.recipient ?? feedbackRecipient}. On the live members site, this sends directly via email.
+                    {:else}
+                      Notes emailed to <strong>{feedbackState.recipient ?? feedbackRecipient}</strong>{feedbackState.sentCopy ? ` (copy sent to ${email})` : ""}. Your notes stay saved in this browser until you clear them.
+                    {/if}
+                  </span>
+                  <button
+                    type="button"
+                    class="drawer-btn danger-btn"
+                    onclick={clearAllScratchpadNotes}
+                  >
+                    <Trash2Icon size={12} />
+                    {confirmingClear ? "Confirm clear saved notes" : "Clear saved notes"}
+                  </button>
+                </div>
+              {/if}
+            </form>
+
+            <details class="markdown-preview-details">
+              <summary>Preview compiled Markdown</summary>
+              <pre class="notes-preview">{exportedMarkdown}</pre>
+            </details>
+          {/if}
         </div>
       {/if}
 
@@ -743,6 +1049,21 @@
           </ul>
         </div>
       </details>
+      {#if totalScratchpadItems > 0 && !showNotesPanel}
+        <div class="sticky-feedback-bar">
+          <span class="sticky-feedback-count">
+            <strong>{scratchpadSummary.totalEdits}</strong> {scratchpadSummary.totalEdits === 1 ? "edit" : "edits"}, <strong>{scratchpadSummary.totalComments}</strong> {scratchpadSummary.totalComments === 1 ? "note" : "notes"} saved in this browser
+          </span>
+          <button
+            type="button"
+            class="sticky-send-btn"
+            onclick={openNotesDrawer}
+          >
+            <MailIcon size={14} />
+            Review &amp; send to Board
+          </button>
+        </div>
+      {/if}
     </section>
   </div>
 </main>
@@ -976,22 +1297,242 @@
   }
 
   .notes-toggle-btn {
-    padding: 0.3rem 0.65rem;
-    border: 1px solid var(--fcr-ponderosa, #1e4234);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.65rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
     border-radius: 4px;
     background: #fff;
-    color: var(--fcr-ponderosa, #1e4234);
+    color: var(--fcr-charcoal, #1e2421);
     font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
   }
 
+  .notes-toggle-btn.has-items {
+    border-color: var(--fcr-ponderosa, #1e4234);
+    color: var(--fcr-ponderosa, #1e4234);
+    font-weight: 600;
+  }
+
   .notes-export-drawer {
     margin-bottom: 1rem;
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1rem;
     border: 1px solid var(--fcr-aspen-line, #d6d1c4);
     border-radius: 6px;
     background: var(--fcr-aspen, #f6f4ef);
+  }
+
+  .empty-guide-copy {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .review-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .review-group {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--fcr-aspen-line, #e2ded3);
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  .review-group-title {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--fcr-ponderosa, #1e4234);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .review-group-title:hover {
+    text-decoration: underline;
+  }
+
+  .review-group-list {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .review-group-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .review-item-tag {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: #92400e;
+  }
+
+  .review-item-tag.is-edit {
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .review-item-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .review-item-action {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--fcr-charcoal-soft, #525855);
+    padding: 0.1rem;
+    cursor: pointer;
+  }
+
+  .review-item-action:hover {
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .feedback-send-form {
+    padding: 0.75rem 0.85rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 5px;
+    background: #fff;
+  }
+
+  .feedback-field-label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .feedback-cover-textarea {
+    width: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: var(--fcr-charcoal, #1e2421);
+    resize: vertical;
+  }
+
+  .feedback-submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-top: 0.6rem;
+  }
+
+  .copy-check-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    color: var(--fcr-charcoal, #1e2421);
+    cursor: pointer;
+  }
+
+  .send-board-btn,
+  .sticky-send-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--fcr-ponderosa, #1e4234);
+    border-radius: 4px;
+    background: var(--fcr-ponderosa, #1e4234);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .send-board-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .feedback-config-note {
+    margin: 0.45rem 0 0;
+    font-size: 0.78rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .feedback-alert {
+    margin-top: 0.65rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .feedback-alert.is-success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #14532d;
+  }
+
+  .feedback-alert.is-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #7f1d1d;
+  }
+
+  .markdown-preview-details {
+    margin-top: 0.65rem;
+  }
+
+  .markdown-preview-details summary {
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--fcr-charcoal-soft, #525855);
+    margin-bottom: 0.4rem;
+  }
+
+  .sticky-feedback-bar {
+    position: sticky;
+    bottom: 0.75rem;
+    z-index: 15;
+    margin-top: 1rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--fcr-ponderosa, #1e4234);
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+  }
+
+  .sticky-feedback-count {
+    font-size: 0.84rem;
+    color: var(--fcr-charcoal, #1e2421);
   }
 
   .notes-export-head {
@@ -1195,6 +1736,7 @@
     .mobile-policy-bar,
     .detail-header-actions,
     .notes-export-drawer,
+    .sticky-feedback-bar,
     .context-drawer {
       display: none !important;
     }
