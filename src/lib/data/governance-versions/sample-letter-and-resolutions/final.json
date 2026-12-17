@@ -39,12 +39,12 @@
             {
               "id": "option-b",
               "heading": "Option B (17 Minimum Installments + Month 18 Balloon):",
-              "text": "$________ per month ($25.00 minimum toward arrears plus ongoing assessments/water bills) for 17 months, and $________ in Month 18."
+              "text": "$________ per month (at least $25.00 toward arrears until the remaining balance is under $25.00, plus ongoing assessments and water bills) for 17 months, and $________ in Month 18."
             },
             {
               "id": "option-c",
-              "heading": "Option C (Custom Proposal, subject to Board approval):",
-              "text": "________________________________________________."
+              "heading": "Option C (Owner-Chosen 18-Month Schedule or Longer Board-Approved Plan):",
+              "text": "Specify your chosen monthly installment toward arrears (at least $25.00 per month until the remaining balance is under $25.00, paid in full within 18 months) plus ongoing assessments and water bills, or propose a longer term subject to Board approval: ________________________________________________."
             }
           ]
         },
@@ -54,7 +54,7 @@
         },
         {
           "id": "action-required",
-          "text": "ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief under the Enforcement Policy and Governing Documents), or lien foreclosure and loss of equity in your Lot pursuant to C.R.S. 38-33.3-316. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/."
+          "text": "ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief after the cure and hearing steps in the Enforcement Policy for covenant violations), lien filing, judicial foreclosure, sale of your Lot at auction, and loss of some or all of your equity (plus possible voting suspension under the Bylaws) pursuant to C.R.S. 38-33.3-316. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/."
         },
         {
           "id": "delivery-record",
