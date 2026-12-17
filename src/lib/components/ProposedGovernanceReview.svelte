@@ -671,7 +671,7 @@
         <div class="detail-title-block">
           <h2 class="detail-title">{selectedDraft.title}</h2>
           <p class="detail-meta">
-            {selectedDraft.source} · {categoryFullLabel(selectedDraft)}{#if selectedDraft.ccioaTopic}{" "}(<LinkedPolicyText text={selectedDraft.ccioaTopic} highlightTodos={false} />){/if}{(todoCounts[selectedDraft.id] ?? 0) > 0
+            {categoryFullLabel(selectedDraft)}{#if selectedDraft.ccioaTopic}{" "}(<LinkedPolicyText text={selectedDraft.ccioaTopic} highlightTodos={false} />){/if}{(todoCounts[selectedDraft.id] ?? 0) > 0
               ? ` · ${todoCounts[selectedDraft.id]} open`
               : ""}
           </p>

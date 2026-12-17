@@ -27,7 +27,11 @@ test("proposed governance catalog covers all 14 drafts with unique ids and readi
   assert.ok(ADOPTION_TIMELINE_NOTES.length >= 2);
 
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
-    assert.ok(draft.source.length > 0, `${draft.id} needs source`);
+    assert.equal(
+      /Draft|\(2026\)|Governance Policy:|Board and Member Access Only/i.test(draft.title),
+      false,
+      `${draft.id} title contains draft/year clutter: ${draft.title}`,
+    );
     assert.ok(draft.keyTerms.length >= 2, `${draft.id} should define keyTerms`);
     for (const term of draft.keyTerms) {
       assert.ok(
@@ -101,6 +105,11 @@ test("every policy has a single structured final.json working draft with clean t
         assert.ok(fs.existsSync(jsonPath), `Missing version file: ${jsonPath}`);
         const doc = StructuredPolicyDocumentSchema.parse(
           JSON.parse(fs.readFileSync(jsonPath, "utf8")),
+        );
+        assert.equal(
+          /INTERNAL BOARD|Mary Ann/i.test(doc.title),
+          false,
+          `${draft.id}/final.json title contains internal/author clutter: ${doc.title}`,
         );
         assert.equal(
           doc.effectiveDate,

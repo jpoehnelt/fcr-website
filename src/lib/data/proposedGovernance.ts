@@ -18,7 +18,6 @@ export interface KeyTermRow {
 export interface ProposedGovernanceDraft {
   id: string;
   title: string;
-  source: string;
   category: ProposedDraftCategory;
   ccioaTopic?: string;
   currentPolicyLabel: string | null;
@@ -73,7 +72,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "adoption-of-policies",
     title: "Adoption of Policies Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(VII)",
     currentPolicyLabel: "Current PDF (May 2023)",
@@ -128,7 +126,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "collection",
     title: "Collection Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(I)",
     currentPolicyLabel: "Current PDF (Mar 2015)",
@@ -191,7 +188,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "conflict-of-interests",
     title: "Conflict of Interests Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(II)",
     currentPolicyLabel: "Current PDF (Jul 2012)",
@@ -235,7 +231,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "conduct-of-meetings",
     title: "Conduct of Meetings Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(III)",
     currentPolicyLabel: "Current PDF (May 2023)",
@@ -289,7 +284,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "enforcement",
     title: "Enforcement Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(IV)",
     currentPolicyLabel: "Current PDF (Jun 2012)",
@@ -342,8 +336,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   },
   {
     id: "inspection-and-copying-of-records",
-    title: "Governance Policy: Inspection and Copying of Records (2026)",
-    source: "Mary Ann Bryant · Mar 12, 2026",
+    title: "Inspection and Copying of Records Policy",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(V)",
     currentPolicyLabel: "Current PDF (Dec 2011)",
@@ -388,7 +381,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "adr",
     title: "ADR Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(VIII)",
     currentPolicyLabel: "Current PDF (Jun 2012)",
@@ -433,7 +425,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "capital-reserve-fund-investment",
     title: "Capital Reserve Fund Investment Governance Policy",
-    source: "Mary Ann Bryant · May 6, 2026",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(VI)",
     currentPolicyLabel: "Current PDF (Jan 2023)",
@@ -468,8 +459,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   },
   {
     id: "capital-reserve-fund-governance",
-    title: "Capital Reserve Fund Governance Policy (Draft 2026 Updates)",
-    source: "Mary Ann Bryant · May 6, 2026",
+    title: "Capital Reserve Fund Governance Policy",
     category: "ccioa-required",
     ccioaTopic: "C.R.S. 38-33.3-209.5(1)(b)(IX)",
     currentPolicyLabel: "Current PDF (Jan 2023)",
@@ -523,7 +513,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "phone-and-email",
     title: "Phone and Email Policy",
-    source: "Altitude · Jul 7, 2026",
     category: "companion",
     currentPolicyLabel: null,
     currentPolicyHref: null,
@@ -557,7 +546,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "sample-letter-and-resolutions",
     title: "Sample Letter and Resolutions",
-    source: "Altitude · Jul 7, 2026",
     category: "operational",
     currentPolicyLabel: null,
     currentPolicyHref: null,
@@ -598,7 +586,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "accounting-budgeting-financial-reporting",
     title: "Accounting, Budgeting and Financial Reporting Policies",
-    source: "Mary Ann Bryant · May 6, 2026",
     category: "operational",
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Accounting-Budgeting-and-Financial-Reporting-Policies-January-30-2023.pdf",
@@ -642,7 +629,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   {
     id: "retention-and-destruction",
     title: "Retention and Destruction of Records Policy",
-    source: "Mary Ann Bryant · Mar 12, 2026",
     category: "companion",
     currentPolicyLabel: null,
     currentPolicyHref: null,
@@ -675,8 +661,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
   },
   {
     id: "records-retention-structure",
-    title: "Records Retention Structure: Board and Member Access Only (2026)",
-    source: "Mary Ann Bryant · Mar 12, 2026",
+    title: "Records Retention Structure",
     category: "operational",
     currentPolicyLabel: null,
     currentPolicyHref: null,
