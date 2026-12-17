@@ -110,7 +110,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Prior notice to all Owners (Bylaws Section 5.2)",
           proposed: "Omitted",
-          final: "Broadly references Bylaws Owner notice & governing-document amendment rules (no hardcoded section numbers)",
+          final: "References Bylaws Owner notice & governing-document amendment rules",
         },
       },
       {
@@ -148,7 +148,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "18% per annum (1.5%/mo); water balance > $10",
           proposed: "8% per annum (HB22-1137 statutory cap); hardcodes 10th of month",
-          final: "8% per annum under Bylaws; water due on billing statement date; no restated interest text",
+          final: "8% per annum under Bylaws; water due on billing statement date",
         },
       },
       {
@@ -156,7 +156,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "No $25 flat late fee; $25 NSF fee",
           proposed: "$25/mo flat late charge; $20 NSF fee",
-          final: "8% per annum only (no monthly flat late charge; $20.00 NSF fee; no $10 threshold)",
+          final: "No monthly flat late charge; $20.00 returned-check fee",
         },
       },
       {
@@ -164,7 +164,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "30 days (Covenant #28)",
           proposed: "30 days in Paragraphs 1, 3, 12; contradicts with 15 days in Paragraph 5",
-          final: "30 days across all charges (including fines/other charges); incorporates Protective Covenants broadly",
+          final: "30 days across all charges (including fines and other charges)",
         },
       },
       {
@@ -207,7 +207,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Verbal declaration in open meeting; may discuss, cannot vote",
           proposed: "Verbal disclosure in open session; may discuss, cannot vote",
-          final: "References Bylaws conflict rules broadly (not restated)",
+          final: "Governed by Bylaws conflict rules",
         },
       },
       {
@@ -215,7 +215,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Remaining Board may determine conflict by majority vote (Bylaws Section 2.13)",
           proposed: "Omitted",
-          final: "Governed via broad Bylaws reference",
+          final: "Governed by Bylaws",
         },
       },
       {
@@ -252,7 +252,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Unanimous written consent of all Directors (Bylaws Section 2.11)",
           proposed: "Majority written vote unless a Director demands a meeting (C.R.S. 7-128-202)",
-          final: "Points broadly to Bylaws unanimous written consent of Directors",
+          final: "Governed by Bylaws",
         },
       },
       {
@@ -260,7 +260,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Subject owner may request and receive vote results (2023 Bylaws Section 3.14(a)(v))",
           proposed: "Omitted",
-          final: "References Bylaws vote-result disclosure without restating grounds",
+          final: "Governed by Bylaws vote-result disclosure rules",
         },
       },
       {
@@ -268,7 +268,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board meetings only (1-week email/mailbox agenda; 50% Board quorum)",
           proposed: "10-50d posted + website + 24h email for all Owner meetings; no quorums listed",
-          final: "Points broadly to Bylaws notice/quorums & C.R.S. 38-33.3-308 (no hardcoded Bylaws numbers)",
+          final: "Bylaws notice & quorums; C.R.S. 38-33.3-308; 10d mailbox & website posting",
         },
       },
       {
@@ -321,7 +321,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "One-way FCRA fee recovery; Board-initiated disputes",
           proposed: "Omitted",
-          final: "Broadly references Covenants & Bylaws enforcement, privilege suspension, joint co-owner liability & fees",
+          final: "Covenants & Bylaws enforcement, privilege suspension, joint co-owner liability & fees",
         },
       },
       {
@@ -357,7 +357,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "5 business days' notice; must state good-faith proper purpose (Bylaws Section 7.2)",
           proposed: "10 days' written notice; proper-purpose condition barred (C.R.S. 38-33.3-317)",
-          final: "10d notice & no proper purpose; cites C.R.S. 38-33.3-317 instead of pasting text",
+          final: "10-day written notice; no proper-purpose condition (C.R.S. 38-33.3-317)",
         },
       },
       {
@@ -401,7 +401,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Bylaws Section 10.1 & 2012 Policy allow mandatory mediation precondition",
           proposed: "Voluntary only (\"if agreed upon by the parties\")",
-          final: "Points broadly to Bylaws mandatory mediation precondition (conflict resolved)",
+          final: "Mandatory mediation precondition under the Bylaws",
         },
       },
       {
@@ -444,7 +444,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FDIC-insured accounts/CDs/MMAs and U.S. Treasury bills",
           proposed: "Same + explicit rule that interest stays in designated capital fund (Paragraph 4(h))",
-          final: "References Bylaws reserve & signature rules broadly; retains FDIC/Treasury rules",
+          final: "FDIC-insured accounts/CDs/MMAs and U.S. government obligations; interest stays in fund",
         },
       },
       {
@@ -452,7 +452,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Up to 50% or $150,000 of reserves (whichever is less)",
           proposed: "Up to 50% or $150,000 (unchanged wording after fund split)",
-          final: "Up to 50% of each separate reserve fund in term investments (no fixed dollar cap)",
+          final: "Up to 50% of each separate reserve fund in term investments",
         },
       },
     ],
@@ -481,7 +481,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Single Capital Reserve Fund ($150k min / $500k cap)",
           proposed: "Two accounts: General ($150k min) & Water ($100k min); open cap question",
-          final: "Separate General & Water accounts; target minimums and annual transfers set via annual budget (no hardcoded dollar caps)",
+          final: "Separate General & Water accounts; target minimums and transfers set via annual budget",
         },
       },
       {
@@ -489,7 +489,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "$60,600/year ($50/mo x 101)",
           proposed: "$121,200/year (merged typo \"$60,600121,200\")",
-          final: "100% of monthly water base service fees (no hardcoded annual total)",
+          final: "100% of monthly water base service fees",
         },
       },
       {
@@ -571,7 +571,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Repayment schedule wording",
         values: {
           proposed: "Assumes \"ongoing monthly assessments\"",
-          final: "Updated to semi-annual dues & monthly water bills; drops redundant prose",
+          final: "Semi-annual assessments & monthly water bills",
         },
       },
       {
@@ -605,7 +605,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "3 classes (Operating, Capital Reserve, Grant Reserve)",
           proposed: "4 classes (splits General & Water Reserve); Reporting still says \"three funds\"",
-          final: "4 classes; vendor PII moved to internal ops; broadly references Bylaws, Covenants & Reserve Policy",
+          final: "4 classes (Operating, General Capital Reserve, Water Capital Reserve, Grant Reserve)",
         },
       },
       {
@@ -647,14 +647,14 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Contract retention window",
         values: {
           proposed: "Section 1(l) lists 2 years; Section 2 lists 7 years after expiration",
-          final: "7 years after expiration; cross-references Inspection Policy instead of duplicating list",
+          final: "7 years after expiration; aligns with Inspection Policy",
         },
       },
       {
         label: "Annual purge workflow (Section 5)",
         values: {
           proposed: "Inline note asking Justin about Google auto-purge",
-          final: "Annual Board/designee review with standardized year-prefixed files (no fixed month)",
+          final: "Annual Board/designee review with year-prefixed files",
         },
       },
     ],
@@ -680,7 +680,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         label: "Classification",
         values: {
           proposed: "Labeled \"Proposed governance document\"",
-          final: "Concise internal folder map citing Inspection & Retention Policies (effective Feb 1, 2027)",
+          final: "Internal folder directory supporting Inspection & Retention Policies",
         },
       },
       {
