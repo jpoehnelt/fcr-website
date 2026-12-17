@@ -329,7 +329,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Board hearing (quorum 3); decision in 5 business days",
           proposed: "15d hearing notice [CF2], 15d decision [CF3/4]; unilateral amendment",
-          final: "7-day cure verification; flexible hearing timing (10-15d); cites Bylaws & C.R.S. 38-33.3-209.5",
+          final: "7-day cure verification; flexible hearing timing (at least 10d to request; reasonable advance notice); cites Bylaws & C.R.S. 38-33.3-209.5",
         },
       },
     ],
@@ -430,7 +430,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Investment-Policy-January-30-2023.pdf",
     summary:
-      "Updates the 2023 investment policy to preserve principal and liquidity by limiting reserve investments to FDIC-insured accounts/CDs/money markets and U.S. Treasury bills, capped at 50% or $150,000.",
+      "Updates the 2023 investment policy to preserve principal and liquidity by limiting reserve investments to FDIC-insured accounts/CDs/money markets and U.S. Treasury obligations, with up to 50% of each reserve fund in term investments.",
     reviewFlags: [
       "Has leftover \"1/30/2023 TBD\" dates to finalize and should clarify whether the \"50% or $150,000\" investment cap applies combined or separately to the General and Water reserve accounts.",
     ],
@@ -452,7 +452,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Up to 50% or $150,000 of reserves (whichever is less)",
           proposed: "Up to 50% or $150,000 (unchanged wording after fund split)",
-          final: "Up to 50% or $150,000 separately per reserve fund (General & Water each)",
+          final: "Up to 50% of each separate reserve fund in term investments (no fixed dollar cap)",
         },
       },
     ],
@@ -465,7 +465,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Policy-January-30-2023.pdf",
     summary:
-      "Splits General Capital and Water System Capital reserve accounts, sets minimum balances ($150,000 General / $100,000 Water), updates annual water base fee transfers to $121,200, and tracks annual component lists.",
+      "Splits General Capital and Water System Capital reserve accounts, sets target minimums and annual transfers through the annual budget and Reserve Funding Plan (including 100% of monthly water base fees), and tracks annual component lists.",
     reviewFlags: [
       "To satisfy CCIOA 38-33.3-209.5(1)(b)(IX), needs explicit statements on when a reserve study is prepared, whether a funding plan and projected sources exist for recommended work, and whether it relies on physical and financial analysis.",
       "Contains unmerged text edits (\"ATwo\", \"Thisese\", \"asset listinventory\", \"$60,600121,200\") and an open question on setting maximum caps for each reserve fund.",
@@ -481,7 +481,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Single Capital Reserve Fund ($150k min / $500k cap)",
           proposed: "Two accounts: General ($150k min) & Water ($100k min); open cap question",
-          final: "General ($150k min) & Water ($100k min); no fixed cap; broad Bylaws reference",
+          final: "Separate General & Water accounts; target minimums and annual transfers set via annual budget (no hardcoded dollar caps)",
         },
       },
       {
@@ -489,7 +489,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "$60,600/year ($50/mo x 101)",
           proposed: "$121,200/year (merged typo \"$60,600121,200\")",
-          final: "$121,200/year as of FY 2024-25",
+          final: "100% of monthly water base service fees (no hardcoded annual total)",
         },
       },
       {
@@ -613,7 +613,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "$50/mo/lot ($60,600/yr) to Reserve Fund",
           proposed: "$100/mo/lot ($121,200/yr) with unmerged text edits",
-          final: "$100/mo/lot ($121,200/yr) to Water Capital Reserve (effective Feb 1, 2027)",
+          final: "100% of monthly water base fees to Water Capital Reserve; water usage fees to Operating",
         },
       },
       {
@@ -621,7 +621,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Quarterly website report posting; $30k Grant seed; HOA equipment sharing",
           proposed: "3 inline parenthetical Board questions",
-          final: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual site posting (Jan 31 / Jul 31)",
+          final: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual website reporting",
         },
       },
     ],

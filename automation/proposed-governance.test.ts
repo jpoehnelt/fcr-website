@@ -255,3 +255,98 @@ test("every policy has a single structured final.json working draft with clean t
   assert.equal(serializedCatalog.includes("¶"), false, "Catalog contains pilcrow");
   assert.equal(serializedCatalog.includes("§"), false, "Catalog contains section symbol");
 });
+
+test("fines, fees, interest, and reserve amounts are coherent across policies and catalog", () => {
+  const readFinalText = (id: string) =>
+    renderStructuredPolicyToText(
+      StructuredPolicyDocumentSchema.parse(
+        JSON.parse(fs.readFileSync(path.join(versionsRoot, id, "final.json"), "utf8")),
+      ),
+    );
+
+  const collection = readFinalText("collection");
+  for (const phrase of [
+    "8% per annum",
+    "$20.00",
+    "$25.00",
+    "ongoing assessments and water bills",
+  ]) {
+    assert.ok(collection.includes(phrase), `collection/final.json missing "${phrase}"`);
+  }
+  const assessmentIdx = collection.indexOf("unpaid assessments owed");
+  const finesIdx = collection.indexOf("unpaid fines");
+  assert.ok(assessmentIdx !== -1 && finesIdx !== -1 && assessmentIdx < finesIdx);
+
+  const enforcement = readFinalText("enforcement");
+  for (const phrase of [
+    "$50.00 every other day",
+    "$500.00",
+    "$200.00",
+    "$300.00",
+    "Collection Policy",
+    "may not serve as the sole basis for lien foreclosure",
+  ]) {
+    assert.ok(enforcement.includes(phrase), `enforcement/final.json missing "${phrase}"`);
+  }
+
+  const sampleTemplates = readFinalText("sample-letter-and-resolutions");
+  for (const phrase of [
+    "$25.00",
+    "18-Month",
+    "30 days",
+    "15 days",
+    "7 business days",
+    "auction",
+    "voting suspension",
+    "Owner-Chosen 18-Month Schedule",
+  ]) {
+    assert.ok(
+      sampleTemplates.includes(phrase),
+      `sample-letter-and-resolutions/final.json missing "${phrase}"`,
+    );
+  }
+
+  const adr = readFinalText("adr");
+  assert.ok(adr.includes("authorized Association charge"));
+  assert.equal(adr.includes("collected as an assessment"), false);
+
+  const accounting = readFinalText("accounting-budgeting-financial-reporting");
+  assert.ok(accounting.includes("$5,000"));
+  assert.ok(accounting.includes("100% of monthly base fees"));
+
+  const reserveGovernance = readFinalText("capital-reserve-fund-governance");
+  assert.ok(reserveGovernance.includes("100% of monthly water base service fees"));
+  assert.ok(reserveGovernance.includes("minimum capitalization threshold"));
+  for (const hardcoded of ["$121,200", "$150,000", "$100,000"]) {
+    assert.equal(
+      reserveGovernance.includes(hardcoded),
+      false,
+      `capital-reserve-fund-governance/final.json should not hardcode ${hardcoded}`,
+    );
+  }
+
+  const reserveInvestment = readFinalText("capital-reserve-fund-investment");
+  assert.ok(reserveInvestment.includes("50% of each separate reserve fund"));
+  assert.equal(reserveInvestment.includes("$150,000"), false);
+
+  const staleCatalogFigures = ["$150,000", "$150k", "$100,000", "$100k", "$121,200", "$100/mo/lot"];
+  for (const id of [
+    "capital-reserve-fund-investment",
+    "capital-reserve-fund-governance",
+    "accounting-budgeting-financial-reporting",
+  ]) {
+    const draft = PROPOSED_GOVERNANCE_DRAFTS.find((entry) => entry.id === id);
+    assert.ok(draft, `Missing draft ${id}`);
+    const finalText = [
+      draft.summary,
+      ...draft.keyTerms.map((term) => term.values.final ?? ""),
+    ].join("\n");
+    for (const stale of staleCatalogFigures) {
+      assert.equal(
+        finalText.includes(stale),
+        false,
+        `${id} catalog summary/final keyTerms still contains removed figure "${stale}"`,
+      );
+    }
+  }
+});
