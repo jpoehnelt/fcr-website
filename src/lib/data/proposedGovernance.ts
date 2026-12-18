@@ -511,39 +511,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     ],
   },
   {
-    id: "phone-and-email",
-    title: "Phone and Email Policy",
-    category: "companion",
-    currentPolicyLabel: null,
-    currentPolicyHref: null,
-    summary:
-      "Requests Owners and Designated Contacts to register telephone, cellular, and email contact details to support statutory two-channel delinquency notifications under C.R.S. 38-33.3-209.5(1.7)(a)(I).",
-    reviewFlags: [
-      "Not one of the 9 standalone policies listed in C.R.S. 38-33.3-209.5(1)(b), but serves as the statutory contact-registration companion to the Collection Policy.",
-      "Header \"DATE:\" is blank and statutory citation formatting (\"(1.7(a)(I))\") needs cleanup; Board can adopt standalone or fold into the Collection Policy.",
-    ],
-    versions: makeVersions(
-      null,
-      { label: "Altitude Draft (Jul 2026)", shortLabel: "Altitude", date: "July 7, 2026" },
-    ),
-    keyTerms: [
-      {
-        label: "CCIOA status",
-        values: {
-          proposed: "Companion to Collection Policy (C.R.S. 38-33.3-209.5(1.7)(a)(I))",
-          final: "Registration-only companion citing Collection Policy & C.R.S. 38-33.3-209.5(1.7)",
-        },
-      },
-      {
-        label: "Contact channels requested",
-        values: {
-          proposed: "Phone call, SMS cellular number, and email for Owner & Designated Contact",
-          final: "Phone call, SMS cellular number, and email for Lot Owner & Designated Contact",
-        },
-      },
-    ],
-  },
-  {
     id: "accounting-budgeting-financial-reporting",
     title: "Accounting, Budgeting and Financial Reporting Policies",
     category: "operational",

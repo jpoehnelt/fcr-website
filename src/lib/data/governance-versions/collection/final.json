@@ -147,7 +147,7 @@
         {
           "id": "second-notice",
           "heading": "Second Notice (after 60 days past due):",
-          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
+          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered with the Association (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
           "listStyle": "paren-decimal",
           "notes": [
             {
@@ -211,8 +211,18 @@
     },
     {
       "id": "communications-and-waivers",
-      "heading": "Communications and Waivers.",
-      "text": "Records of statutory contacts shall be retained. Owners contacting the Association electronically consent to replies by the same method unless stated otherwise. The Board may waive interest or extend collection timelines when warranted; minor procedural variations do not discharge underlying debt."
+      "heading": "Contact Registration, Communications, and Waivers.",
+      "text": "Lot Owners and any Designated Contacts are responsible for providing and keeping current a voice telephone number, cellular SMS number, and email address with the Association for statutory notices (separate from Member Directory opt-in consent under the Inspection and Copying of Records Policy). If a registered channel is missing or undeliverable, the Association is not required to search for alternate electronic contacts and satisfies statutory notice by regular mail. Records of statutory contacts shall be retained. Owners contacting the Association electronically consent to replies by the same method unless stated otherwise. The Board may waive interest or extend collection timelines when warranted; minor procedural variations do not discharge underlying debt.",
+      "notes": [
+        {
+          "title": "Contact Registration & Directory Opt-In",
+          "body": "Consolidates contact-registration responsibilities for HB22-1137 two-channel delinquency notices into the Collection Policy. Registering phone, SMS, or email for statutory notices does not authorize Member Directory publication without separate written opt-in.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1.7)(a)(I)",
+            "C.R.S. 38-33.3-317(3.5)"
+          ]
+        }
+      ]
     }
   ]
 }

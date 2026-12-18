@@ -15,10 +15,10 @@ import {
 const staticRoot = path.resolve("static");
 const versionsRoot = path.resolve("src/lib/data/governance-versions");
 
-test("proposed governance catalog covers all 12 policies with unique ids and readiness/keyTerms", () => {
-  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 12);
+test("proposed governance catalog covers all 11 policies with unique ids and readiness/keyTerms", () => {
+  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 11);
   const ids = new Set(PROPOSED_GOVERNANCE_DRAFTS.map((draft) => draft.id));
-  assert.equal(ids.size, 12);
+  assert.equal(ids.size, 11);
 
   const ccioaRequired = PROPOSED_GOVERNANCE_DRAFTS.filter(
     (draft) => draft.category === "ccioa-required",
