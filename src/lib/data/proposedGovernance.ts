@@ -544,46 +544,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     ],
   },
   {
-    id: "sample-letter-and-resolutions",
-    title: "Sample Letter and Resolutions",
-    category: "operational",
-    currentPolicyLabel: null,
-    currentPolicyHref: null,
-    summary:
-      "Provides operational templates for the statutory 60-day delinquency notice letter (including 18-month repayment plan options), a Collection Turnover Resolution, and a Foreclosure Resolution.",
-    reviewFlags: [
-      "Not policy-adoption paperwork; these are Collection Policy operational templates.",
-      "Repayment plan options assume \"ongoing monthly assessments\" rather than FCR's semi-annual dues plus monthly water bills, and contain \"Unit\" terminology and section-symbol encoding glitches.",
-    ],
-    versions: makeVersions(
-      null,
-      { label: "Altitude Draft (Jul 2026)", shortLabel: "Altitude", date: "July 7, 2026" },
-    ),
-    keyTerms: [
-      {
-        label: "Document role",
-        values: {
-          proposed: "Misdescribed in cover text as policy-adoption paperwork",
-          final: "Streamlined templates referencing Collection Policy & Protective Covenants",
-        },
-      },
-      {
-        label: "Repayment schedule wording",
-        values: {
-          proposed: "Assumes \"ongoing monthly assessments\"",
-          final: "Semi-annual assessments & monthly water bills",
-        },
-      },
-      {
-        label: "Foreclosure resolution recitals",
-        values: {
-          proposed: "Cites C.R.S. 38-33.3-123(3) & 38-33.3-316(10.5)/(10.6) (had encoding glitches)",
-          final: "Streamlined recitals citing Collection Policy, C.R.S. 38-33.3-316 & Colorado law",
-        },
-      },
-    ],
-  },
-  {
     id: "accounting-budgeting-financial-reporting",
     title: "Accounting, Budgeting and Financial Reporting Policies",
     category: "operational",
@@ -655,39 +615,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           proposed: "Inline note asking Justin about Google auto-purge",
           final: "Annual Board/designee review with year-prefixed files",
-        },
-      },
-    ],
-  },
-  {
-    id: "records-retention-structure",
-    title: "Records Retention Structure",
-    category: "operational",
-    currentPolicyLabel: null,
-    currentPolicyHref: null,
-    summary:
-      "Outlines a proposed shared Google Drive folder taxonomy, access permissions, and known vendor/contractor agreements for Board and committee record management.",
-    reviewFlags: [
-      "Internal operational guide rather than a formal governance policy; should not be published on the public Governance Policies page.",
-      "Flags missing written contracts (Ranch Manager, Kern Rucker) and open committee folder/access questions for Board Operations follow-up.",
-    ],
-    versions: makeVersions(
-      null,
-      { label: "2026 Draft (Mar 2026)", shortLabel: "2026 Draft", date: "March 12, 2026" },
-    ),
-    keyTerms: [
-      {
-        label: "Classification",
-        values: {
-          proposed: "Labeled \"Proposed governance document\"",
-          final: "Internal folder directory supporting Inspection & Retention Policies",
-        },
-      },
-      {
-        label: "Open recordkeeper items",
-        values: {
-          proposed: "Missing Ranch Manager & Kern Rucker contracts; ACC spreadsheet access",
-          final: "Tracks missing Ranch Manager & Kern Rucker contracts outside signature line",
         },
       },
     ],

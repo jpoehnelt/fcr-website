@@ -55,7 +55,7 @@ test("classifyTextParagraph detects outline depth and bullet blocks", () => {
   );
 });
 
-test("all 14 final.json documents validate, have unique clauseIds, and flatten 1:1 with splitParagraphs", () => {
+test("all final.json documents validate, have unique clauseIds, and flatten 1:1 with splitParagraphs", () => {
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
     const jsonPath = path.join(versionsRoot, draft.id, "final.json");
     assert.ok(fs.existsSync(jsonPath), `Missing final.json for ${draft.id}`);

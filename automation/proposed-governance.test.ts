@@ -15,10 +15,10 @@ import {
 const staticRoot = path.resolve("static");
 const versionsRoot = path.resolve("src/lib/data/governance-versions");
 
-test("proposed governance catalog covers all 14 drafts with unique ids and readiness/keyTerms", () => {
-  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 14);
+test("proposed governance catalog covers all 12 policies with unique ids and readiness/keyTerms", () => {
+  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 12);
   const ids = new Set(PROPOSED_GOVERNANCE_DRAFTS.map((draft) => draft.id));
-  assert.equal(ids.size, 14);
+  assert.equal(ids.size, 12);
 
   const ccioaRequired = PROPOSED_GOVERNANCE_DRAFTS.filter(
     (draft) => draft.category === "ccioa-required",
@@ -115,15 +115,11 @@ test("every policy has a single structured final.json working draft with clean t
           doc.effectiveDate && doc.effectiveDate.trim().length > 0,
           `${draft.id}/final.json needs a non-empty effectiveDate`,
         );
-        if (draft.id === "records-retention-structure") {
-          assert.equal(doc.authority, undefined);
-        } else {
-          assert.equal(
-            doc.authority,
-            "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
-            `${draft.id}/final.json must have broad AUTHORITY`,
-          );
-        }
+        assert.equal(
+          doc.authority,
+          "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+          `${draft.id}/final.json must have broad AUTHORITY`,
+        );
         content = renderStructuredPolicyToText(doc);
         assert.equal(
           hardcodedSectionRegex.test(content),
