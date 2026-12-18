@@ -553,39 +553,6 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
       },
     ],
   },
-  {
-    id: "retention-and-destruction",
-    title: "Retention and Destruction of Records Policy",
-    category: "companion",
-    currentPolicyLabel: null,
-    currentPolicyHref: null,
-    summary:
-      "Sets retention schedules (permanent, 7 years, 3 years, 1 year, and ownership duration), storage standards, and annual purge/shredding responsibilities.",
-    reviewFlags: [
-      "Companion operational policy supporting CCIOA 38-33.3-317 and the Inspection Policy.",
-      "Contains an internal note to Justin in Section 5, a 2-year vs. 7-year contract retention discrepancy between Section 1(l) and Section 2, a 7-year vs. 3-year financial statement discrepancy with the Inspection draft, duplicate \"(o)\" numbering, and encoding glitches.",
-    ],
-    versions: makeVersions(
-      null,
-      { label: "2026 Draft (Mar 2026)", shortLabel: "2026 Draft", date: "March 12, 2026" },
-    ),
-    keyTerms: [
-      {
-        label: "Contract retention window",
-        values: {
-          proposed: "Section 1(l) lists 2 years; Section 2 lists 7 years after expiration",
-          final: "7 years after expiration; aligns with Inspection Policy",
-        },
-      },
-      {
-        label: "Annual purge workflow (Section 5)",
-        values: {
-          proposed: "Inline note asking Justin about Google auto-purge",
-          final: "Annual Board/designee review with year-prefixed files",
-        },
-      },
-    ],
-  },
 ];
 
 export const ADOPTION_TIMELINE_NOTES: string[] = [
