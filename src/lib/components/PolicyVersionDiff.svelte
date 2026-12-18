@@ -233,6 +233,9 @@
   const readText = $derived(resolveVersionText(effectiveReadKey));
   const readParagraphs = $derived(splitParagraphs(readText));
   const structuredDoc = $derived(getStructuredPolicy(policyId));
+  const allStructuredBlocks = $derived(
+    structuredDoc ? flattenStructuredPolicy(structuredDoc) : null,
+  );
   const isStructuredActive = $derived(
     Boolean(
       structuredDoc &&
@@ -242,9 +245,7 @@
     ),
   );
   const structuredBlocks = $derived(
-    isStructuredActive && structuredDoc
-      ? flattenStructuredPolicy(structuredDoc)
-      : null,
+    isStructuredActive ? allStructuredBlocks : null,
   );
 
   interface ReadRenderRow {
@@ -322,13 +323,6 @@
     });
   });
 
-  const referenceNoteCount = $derived(
-    readRenderRows.reduce((total, row) => total + row.notes.length, 0),
-  );
-  const showReferenceRail = $derived(
-    mode === "read" && showReferenceNotes && referenceNoteCount > 0,
-  );
-
   const fromText = $derived(resolveVersionText(effectiveFromKey));
   const toText = $derived(resolveVersionText(effectiveToKey));
   const toParagraphs = $derived(splitParagraphs(toText));
@@ -345,6 +339,51 @@
         return { block, index, changeIndex };
       });
   });
+
+  function getDiffBlockNotes(
+    block: (typeof diff.blocks)[number],
+  ): PolicyClauseNote[] {
+    if (!allStructuredBlocks) return [];
+    const collected: PolicyClauseNote[] = [];
+    const seen = new Set<string>();
+    const addFromIndex = (idx: number, count: number) => {
+      for (let offset = 0; offset < count; offset++) {
+        for (const note of allStructuredBlocks[idx + offset]?.notes ?? []) {
+          const key = `${note.title ?? ""}|${note.body}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            collected.push(note);
+          }
+        }
+      }
+    };
+
+    if (toBaseVersion === "final" && block.type !== "remove") {
+      addFromIndex(
+        block.rightIndex,
+        block.type === "modify" ? block.rightCount : 1,
+      );
+    } else if (fromBaseVersion === "final" && block.type !== "add") {
+      addFromIndex(
+        block.leftIndex,
+        block.type === "modify" ? block.leftCount : 1,
+      );
+    }
+
+    return collected;
+  }
+
+  const referenceNoteCount = $derived(
+    mode === "read"
+      ? readRenderRows.reduce((total, row) => total + row.notes.length, 0)
+      : renderedBlocks.reduce(
+          (total, entry) => total + getDiffBlockNotes(entry.block).length,
+          0,
+        ),
+  );
+  const showReferenceRail = $derived(
+    mode === "read" && showReferenceNotes && referenceNoteCount > 0,
+  );
 
   const commentsByParagraph = $derived.by(() => {
     const map = new Map<string, ClauseComment[]>();
@@ -656,22 +695,23 @@
     </div>
 
     <div class="toolbar-actions">
+      {#if referenceNoteCount > 0}
+        <button
+          type="button"
+          class="quiet-btn"
+          class:is-active={showReferenceNotes}
+          aria-pressed={showReferenceNotes}
+          onclick={() => {
+            showReferenceNotes = !showReferenceNotes;
+          }}
+          title="Show or hide legal and governing-document reference notes alongside clauses"
+        >
+          <BookOpenIcon size={13} />
+          References ({referenceNoteCount})
+        </button>
+      {/if}
+
       {#if mode === "read"}
-        {#if referenceNoteCount > 0}
-          <button
-            type="button"
-            class="quiet-btn"
-            class:is-active={showReferenceNotes}
-            aria-pressed={showReferenceNotes}
-            onclick={() => {
-              showReferenceNotes = !showReferenceNotes;
-            }}
-            title="Show or hide legal and governing-document reference notes alongside clauses"
-          >
-            <BookOpenIcon size={13} />
-            References ({referenceNoteCount})
-          </button>
-        {/if}
         <button
           type="button"
           class="quiet-btn"
@@ -726,7 +766,11 @@
     </div>
   </div>
 
-  <div class="doc-surface" bind:this={diffContainerEl}>
+  <div
+    class="doc-surface"
+    class:has-reference-rail={showReferenceRail}
+    bind:this={diffContainerEl}
+  >
     <div class="print-header">
       <div class="print-title">{title}</div>
       <div class="print-subtitle">
@@ -963,8 +1007,68 @@
       </div>
     {/snippet}
 
+    {#snippet referenceNoteItems(notes: PolicyClauseNote[], showTitle = true)}
+      {#each notes as note, ni (ni)}
+        <div class="clause-ref-item">
+          {#if showTitle && note.title}
+            <div class="ref-title">{note.title}</div>
+          {/if}
+          <p class="ref-body">
+            <LinkedPolicyText text={note.body} highlightTodos={false} />
+          </p>
+          {#if note.excerpt}
+            <blockquote class="ref-excerpt">{note.excerpt}</blockquote>
+          {/if}
+          {#if (note.citations && note.citations.length > 0) || (note.links && note.links.length > 0)}
+            <div class="ref-sources">
+              {#each note.citations ?? [] as citation, ci (ci)}
+                {#if ci > 0}<span aria-hidden="true"> · </span>{/if}
+                <span class="ref-citation">
+                  <LinkedPolicyText text={citation} highlightTodos={false} />
+                </span>
+              {/each}
+              {#each note.links ?? [] as link, li (link.href + li)}
+                {#if (note.citations?.length ?? 0) > 0 || li > 0}<span aria-hidden="true"> · </span>{/if}
+                <a
+                  class="ref-link"
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {link.label}
+                  <ExternalLinkIcon size={11} />
+                </a>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/each}
+    {/snippet}
+
+    {#snippet inlineReferenceDisclosure(notes: PolicyClauseNote[])}
+      <details class="clause-ref-disclosure">
+        <summary class="ref-disclosure-summary">
+          <span class="ref-disclosure-kicker">Reference note (not policy text):</span>
+          <span class="ref-disclosure-titles">
+            {notes.map((n) => n.title ?? "Legal & governing-document note").join(" · ")}
+          </span>
+        </summary>
+        <div class="ref-disclosure-body">
+          {@render referenceNoteItems(notes, notes.length > 1)}
+        </div>
+      </details>
+    {/snippet}
+
     {#if mode === "read"}
       <div class="prose-column" class:has-reference-rail={showReferenceRail}>
+        {#if showReferenceRail}
+          <div class="ref-rail-header">
+            <div class="ref-rail-paper-cap" aria-hidden="true"></div>
+            <div class="ref-rail-title-cell">
+              Reference notes · not part of policy
+            </div>
+          </div>
+        {/if}
         {#if readRenderRows.length === 0}
           <p class="empty-note">No document text available for this version.</p>
         {:else}
@@ -1111,52 +1215,35 @@
                 {#if isCommenting}
                   {@render inlineCommentBox(readBaseVersion, idx, row.plainText)}
                 {/if}
+
+                {#if showReferenceRail && row.notes.length > 0}
+                  <div class="clause-ref-mobile">
+                    {@render inlineReferenceDisclosure(row.notes)}
+                  </div>
+                {/if}
               </div>
 
-              {#if showReferenceRail && row.notes.length > 0}
-                <aside class="clause-references" aria-label="Clause references">
-                  {#each row.notes as note, ni (ni)}
-                    <div class="clause-ref-item">
-                      {#if note.title}
-                        <div class="ref-title">{note.title}</div>
-                      {/if}
-                      <p class="ref-body">
-                        <LinkedPolicyText text={note.body} highlightTodos={false} />
-                      </p>
-                      {#if note.excerpt}
-                        <blockquote class="ref-excerpt">{note.excerpt}</blockquote>
-                      {/if}
-                      {#if (note.citations && note.citations.length > 0) || (note.links && note.links.length > 0)}
-                        <div class="ref-sources">
-                          {#each note.citations ?? [] as citation, ci (ci)}
-                            {#if ci > 0}<span aria-hidden="true"> · </span>{/if}
-                            <span class="ref-citation">
-                              <LinkedPolicyText text={citation} highlightTodos={false} />
-                            </span>
-                          {/each}
-                          {#each note.links ?? [] as link, li (link.href + li)}
-                            {#if (note.citations?.length ?? 0) > 0 || li > 0}<span aria-hidden="true"> · </span>{/if}
-                            <a
-                              class="ref-link"
-                              href={link.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              {link.label}
-                              <ExternalLinkIcon size={11} />
-                            </a>
-                          {/each}
-                        </div>
-                      {/if}
-                    </div>
-                  {/each}
-                </aside>
+              {#if showReferenceRail}
+                <div class="clause-ref-rail-cell">
+                  {#if row.notes.length > 0}
+                    <aside class="clause-references" aria-label="Clause references">
+                      {@render referenceNoteItems(row.notes, true)}
+                    </aside>
+                  {/if}
+                </div>
               {/if}
             </div>
           {/each}
         {/if}
 
-        {@render generalNotesSection()}
+        <div class="general-notes-row">
+          <div class="general-notes-paper">
+            {@render generalNotesSection()}
+          </div>
+          {#if showReferenceRail}
+            <div class="general-notes-rail-spacer" aria-hidden="true"></div>
+          {/if}
+        </div>
       </div>
     {:else if diff.identical}
       <div class="prose-column">
@@ -1176,6 +1263,7 @@
           {@const targetIndex = isRemoved ? block.leftIndex : block.rightIndex}
           {@const targetText = block.type === "modify" ? block.rightText : block.text}
           {@const blockComments = getDiffBlockComments(block)}
+          {@const blockNotes = showReferenceNotes ? getDiffBlockNotes(block) : []}
           {@const hasOverride =
             !isRemoved &&
             canEditBaseVersion(toBaseVersion) &&
@@ -1232,6 +1320,10 @@
             {#if isCommenting}
               {@render inlineCommentBox(targetVersion, targetIndex, targetText)}
             {/if}
+
+            {#if blockNotes.length > 0}
+              {@render inlineReferenceDisclosure(blockNotes)}
+            {/if}
           </div>
         {/each}
 
@@ -1252,6 +1344,7 @@
           {@const targetIndex = isRemoved ? block.leftIndex : block.rightIndex}
           {@const targetText = block.type === "modify" ? block.rightText : block.text}
           {@const blockComments = getDiffBlockComments(block)}
+          {@const blockNotes = showReferenceNotes ? getDiffBlockNotes(block) : []}
           {@const hasOverride =
             !isRemoved &&
             canEditBaseVersion(toBaseVersion) &&
@@ -1328,6 +1421,9 @@
               {@render commentListBlock(blockComments)}
               {#if isCommenting}
                 {@render inlineCommentBox(targetVersion, targetIndex, targetText)}
+              {/if}
+              {#if blockNotes.length > 0}
+                {@render inlineReferenceDisclosure(blockNotes)}
               {/if}
             </div>
           </div>
@@ -1467,6 +1563,11 @@
     padding: 1.5rem 1.75rem;
   }
 
+  .doc-surface.has-reference-rail {
+    padding: 0;
+    background: var(--fcr-aspen, #f6f4ef);
+  }
+
   .print-header {
     display: none;
   }
@@ -1501,28 +1602,99 @@
     margin-left: 4.25rem;
   }
 
-  .prose-column.has-reference-rail .doc-paragraph {
+  .ref-rail-header,
+  .prose-column.has-reference-rail .doc-paragraph,
+  .prose-column.has-reference-rail .general-notes-row {
     display: grid;
-    grid-template-columns: minmax(0, 62ch) minmax(15rem, 1fr);
-    column-gap: 1.75rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(16.5rem, 21rem);
+    column-gap: 0;
+    align-items: stretch;
+    padding: 0;
+    border-left: 0;
+  }
+
+  .ref-rail-paper-cap {
+    background: #fff;
+    padding: 1.25rem 1.75rem 0.25rem;
+  }
+
+  .prose-column.has-reference-rail .para-main {
+    background: #fff;
+    padding: 0.45rem 1.5rem 0.45rem 1.75rem;
   }
 
   .prose-column.has-reference-rail .doc-paragraph.depth-1 .para-main {
-    padding-left: 1.5rem;
+    padding-left: 3.25rem;
   }
 
   .prose-column.has-reference-rail .doc-paragraph.depth-2 .para-main {
-    padding-left: 3rem;
+    padding-left: 4.75rem;
   }
 
   .prose-column.has-reference-rail .doc-paragraph.depth-3 .para-main {
-    padding-left: 4.25rem;
+    padding-left: 6rem;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.is-signature {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.is-signature .para-main {
+    padding-top: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.is-signature .signature-certification {
+    padding-top: 1rem;
+    border-top: 1px solid var(--fcr-aspen-line, #d6d1c4);
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.is-edited .para-main {
+    box-shadow: inset 3px 0 0 var(--fcr-ponderosa, #1e4234);
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.is-commented:not(.is-edited) .para-main {
+    box-shadow: inset 3px 0 0 #b45309;
+  }
+
+  .general-notes-paper {
+    background: #fff;
+  }
+
+  .prose-column.has-reference-rail .general-notes-paper {
+    padding: 0.5rem 1.75rem 1.5rem;
+  }
+
+  .ref-rail-title-cell,
+  .clause-ref-rail-cell,
+  .general-notes-rail-spacer {
+    background: var(--fcr-aspen, #f6f4ef);
+    border-left: 1px solid var(--fcr-aspen-line, #e2ded3);
+    min-width: 0;
+  }
+
+  .ref-rail-title-cell {
+    padding: 1.1rem 1.25rem 0.45rem;
+    font-size: 0.69rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .clause-ref-rail-cell {
+    padding: 0.45rem 1.25rem;
+  }
+
+  .clause-ref-mobile {
+    display: none;
   }
 
   .clause-references {
-    border-left: 2px solid var(--fcr-aspen-line, #d6d1c4);
-    padding: 0.1rem 0 0.1rem 0.8rem;
+    border-left: 2px solid var(--fcr-creek, #26606d);
+    padding: 0.05rem 0 0.05rem 0.75rem;
     font-size: 0.78rem;
     line-height: 1.5;
     color: var(--fcr-charcoal-soft, #525855);
@@ -1531,6 +1703,62 @@
     gap: 0.55rem;
     min-width: 0;
     overflow-wrap: break-word;
+  }
+
+  .clause-ref-disclosure {
+    margin-top: 0.45rem;
+    border: 1px dashed var(--fcr-aspen-line, #d6d1c4);
+    border-left: 2px solid var(--fcr-creek, #26606d);
+    border-radius: 0 4px 4px 0;
+    background: var(--fcr-aspen, #f6f4ef);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--fcr-charcoal-soft, #525855);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .ref-disclosure-summary {
+    padding: 0.34rem 0.65rem;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem;
+  }
+
+  .ref-disclosure-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .ref-disclosure-summary::before {
+    content: "▸";
+    font-size: 0.72rem;
+    color: var(--fcr-creek-deep, #1c4c57);
+  }
+
+  .clause-ref-disclosure[open] > .ref-disclosure-summary::before {
+    content: "▾";
+  }
+
+  .ref-disclosure-kicker {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--fcr-creek-deep, #1c4c57);
+  }
+
+  .ref-disclosure-titles {
+    font-weight: 500;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .ref-disclosure-body {
+    padding: 0.4rem 0.65rem 0.55rem;
+    border-top: 1px dashed var(--fcr-aspen-line, #e2ded3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
   }
 
   .clause-ref-item {
@@ -2041,29 +2269,79 @@
   }
 
   @media (max-width: 1120px) {
-    .prose-column.has-reference-rail .doc-paragraph {
+    .doc-surface.has-reference-rail {
+      padding: 1.25rem;
+      background: #fff;
+    }
+
+    .ref-rail-header,
+    .clause-ref-rail-cell,
+    .general-notes-rail-spacer {
+      display: none;
+    }
+
+    .clause-ref-mobile {
       display: block;
     }
 
-    .clause-references {
-      margin-top: 0.45rem;
+    .prose-column.has-reference-rail .doc-paragraph,
+    .prose-column.has-reference-rail .general-notes-row {
+      display: block;
+      padding: 0.45rem 0;
     }
 
-    .prose-column.has-reference-rail .doc-paragraph.depth-1 .clause-references {
-      margin-left: 1.5rem;
+    .prose-column.has-reference-rail .para-main {
+      background: transparent;
+      padding: 0;
+      box-shadow: none;
     }
 
-    .prose-column.has-reference-rail .doc-paragraph.depth-2 .clause-references {
-      margin-left: 3rem;
+    .prose-column.has-reference-rail .doc-paragraph.depth-1 .para-main {
+      padding-left: 1.5rem;
     }
 
-    .prose-column.has-reference-rail .doc-paragraph.depth-3 .clause-references {
-      margin-left: 4.25rem;
+    .prose-column.has-reference-rail .doc-paragraph.depth-2 .para-main {
+      padding-left: 3rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-3 .para-main {
+      padding-left: 4.25rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.is-signature {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.is-signature .para-main {
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.is-signature .signature-certification {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.is-edited {
+      padding-left: 0.75rem;
+      border-left: 2px solid var(--fcr-ponderosa, #1e4234);
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.is-commented:not(.is-edited) {
+      padding-left: 0.75rem;
+      border-left: 2px solid #b45309;
+    }
+
+    .prose-column.has-reference-rail .general-notes-paper {
+      padding: 0;
     }
   }
 
   @media (max-width: 780px) {
-    .doc-surface {
+    .doc-surface,
+    .doc-surface.has-reference-rail {
       padding: 1rem;
     }
 
@@ -2096,18 +2374,6 @@
       padding-left: 2.35rem;
     }
 
-    .prose-column.has-reference-rail .doc-paragraph.depth-1 .clause-references {
-      margin-left: 1rem;
-    }
-
-    .prose-column.has-reference-rail .doc-paragraph.depth-2 .clause-references {
-      margin-left: 1.75rem;
-    }
-
-    .prose-column.has-reference-rail .doc-paragraph.depth-3 .clause-references {
-      margin-left: 2.35rem;
-    }
-
     .side-by-side-head {
       display: none;
     }
@@ -2137,7 +2403,12 @@
 
     .toolbar,
     .para-actions,
+    .ref-rail-header,
+    .clause-ref-rail-cell,
+    .clause-ref-mobile,
     .clause-references,
+    .clause-ref-disclosure,
+    .general-notes-rail-spacer,
     .compare-block-actions,
     .general-note-form,
     .icon-delete-btn {
@@ -2148,8 +2419,21 @@
       border: 0;
     }
 
-    .doc-surface {
+    .doc-surface,
+    .doc-surface.has-reference-rail {
       padding: 0;
+      background: #fff;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph,
+    .prose-column.has-reference-rail .general-notes-row {
+      display: block;
+    }
+
+    .prose-column.has-reference-rail .para-main {
+      padding-left: 0;
+      padding-right: 0;
+      box-shadow: none;
     }
 
     .print-header {
