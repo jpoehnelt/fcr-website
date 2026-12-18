@@ -68,7 +68,16 @@
             {
               "id": "warning-letter",
               "heading": "Warning Letter:",
-              "text": "Discretionary first notice offering up to 10 days to cure (no fine)."
+              "text": "Discretionary first notice offering up to 10 days to cure (no fine).",
+              "notes": [
+                {
+                  "title": "Recommended Pre-Notice Step",
+                  "body": "Per counsel comment [CF1], a discretionary Warning Letter is recommended before issuing formal certified-mail violation notices, though not required by statute.",
+                  "citations": [
+                    "C.R.S. 38-33.3-209.5(1.7)(b)"
+                  ]
+                }
+              ]
             },
             {
               "id": "initial-letter",
@@ -103,7 +112,16 @@
         },
         {
           "id": "hearing-notice",
-          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b))."
+          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b)).",
+          "notes": [
+            {
+              "title": "Discretionary Hearing Timelines",
+              "body": "Per counsel comments [CF2]-[CF4], Colorado law requires an impartial hearing opportunity upon timely request, while specific advance-notice and written-decision day counts are discretionary Board choices.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)(b)"
+              ]
+            }
+          ]
         },
         {
           "id": "hearing-decision",

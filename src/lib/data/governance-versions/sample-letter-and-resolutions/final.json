@@ -30,6 +30,15 @@
           "id": "repayment-plan-offer",
           "text": "Repayment Plan Offer (18-Month Minimum): Pursuant to the Collection Policy, you may enter a written repayment plan by returning a signed election within 30 days to [Association Address]:",
           "listStyle": "bullet",
+          "notes": [
+            {
+              "title": "Statutory Repayment Plan Election",
+              "body": "Owners have the right to choose their monthly arrears installment (at least $25.00 per month) over a minimum 18-month term before collection referral.",
+              "citations": [
+                "C.R.S. 38-33.3-316.3"
+              ]
+            }
+          ],
           "children": [
             {
               "id": "option-a",
@@ -54,7 +63,28 @@
         },
         {
           "id": "action-required",
-          "text": "ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief after the cure and hearing steps in the Enforcement Policy for covenant violations), lien filing, judicial foreclosure, sale of your Lot at auction, and loss of some or all of your equity (plus possible voting suspension under the Bylaws) pursuant to C.R.S. 38-33.3-316. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/."
+          "text": "ACTION REQUIRED WITHIN 30 DAYS: Failure to cure may result in collection referral, a lawsuit (including Small Claims Court for qualifying claims or injunctive relief after the cure and hearing steps in the Enforcement Policy for covenant violations), lien filing, judicial foreclosure, sale of your Lot at auction, and loss of some or all of your equity (plus possible voting suspension under the Bylaws) pursuant to C.R.S. 38-33.3-316. Free HOA foreclosure information is available at https://dre.colorado.gov/hoa-center and HUD counseling links at https://cdola.colorado.gov/.",
+          "notes": [
+            {
+              "title": "Mandatory 60-Day Statutory Disclosures",
+              "body": "HB22-1137 and HB25-1043 require explicit cure/foreclosure/equity warnings, pre-legal enforcement steps, Small Claims Court notice, and links to state DORA and DOLA/HUD counseling resources.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)",
+                "C.R.S. 38-33.3-209.5(5)",
+                "C.R.S. 38-33.3-316"
+              ],
+              "links": [
+                {
+                  "label": "Colorado HOA Center",
+                  "href": "https://dre.colorado.gov/hoa-center"
+                },
+                {
+                  "label": "Colorado DOLA",
+                  "href": "https://cdola.colorado.gov/"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "delivery-record",
@@ -88,7 +118,17 @@
       "children": [
         {
           "id": "foreclosure-six-month",
-          "text": "WHEREAS, the Lot Owner of [Property Address] owes unpaid assessments equal to or exceeding six months of periodic common-expense assessments;"
+          "text": "WHEREAS, the Lot Owner of [Property Address] owes unpaid assessments equal to or exceeding six months of periodic common-expense assessments;",
+          "notes": [
+            {
+              "title": "Statutory Foreclosure Threshold & Recorded Vote",
+              "body": "Foreclosure requires at least six months of unpaid periodic assessments, an explicit recorded Board vote, and cannot be initiated solely for covenant fines or fine-related attorney fees.",
+              "citations": [
+                "C.R.S. 38-33.3-316(11)",
+                "C.R.S. 38-33.3-123(3)"
+              ]
+            }
+          ]
         },
         {
           "id": "foreclosure-compliance",

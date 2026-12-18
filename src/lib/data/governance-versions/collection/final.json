@@ -7,7 +7,31 @@
     {
       "id": "governing-authority",
       "heading": "Governing Authority and Administration.",
-      "text": "Underlying assessment authority, continuing liens, personal owner liability, special assessment voting, and common-property repair reimbursements are governed by the Protective Covenants and Bylaws. In compliance with the Bylaws, all billing, receipt posting, and ledger handling prior to attorney referral shall be performed by the Treasurer or a Board-authorized CPA/bookkeeper, and shall not be delegated to a managing agent."
+      "text": "Underlying assessment authority, continuing liens, personal owner liability, special assessment voting, and common-property repair reimbursements are governed by the Protective Covenants and Bylaws. In compliance with the Bylaws, all billing, receipt posting, and ledger handling prior to attorney referral shall be performed by the Treasurer or a Board-authorized CPA/bookkeeper, and shall not be delegated to a managing agent.",
+      "notes": [
+        {
+          "title": "No Managing Agent Delegation & Covenant Liens",
+          "body": "Bylaws Section 2.3 prohibits delegating collection, deposit, transfer, or disbursement of funds to a managing agent. Assessments, continuing liens, repair charges, and Special Assessments rest on the Protective Covenants.",
+          "citations": [
+            "Bylaws Section 2.3",
+            "Covenants #19, #28, #29 & #30"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            },
+            {
+              "label": "Protective Covenants (1985 PDF)",
+              "href": "/uploads/2012/05/Protective-Covenants-Reception-No.-51800-on-May-14-19851.pdf"
+            },
+            {
+              "label": "Covenants 2nd Amendment (PDF)",
+              "href": "/uploads/2012/05/Protective-Covenant-Second-Amendment-August-2011.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "due-dates",
@@ -125,6 +149,16 @@
           "heading": "Second Notice (after 60 days past due):",
           "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
           "listStyle": "paren-decimal",
+          "notes": [
+            {
+              "title": "HB22-1137 & HB25-1043 60-Day Notice Mandate",
+              "body": "Colorado law prescribes certified mail plus two electronic/phone contact attempts, language preferences, a 7-business-day ledger verification window, auction/equity disclosures, and DORA/HUD links.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)",
+                "C.R.S. 38-33.3-209.5(5)"
+              ]
+            }
+          ],
           "children": [
             {
               "id": "delinquency-composition",
@@ -162,7 +196,18 @@
     {
       "id": "statutory-procedures",
       "heading": "Status Statements, Foreclosure, and Statutory Procedures.",
-      "text": "Written statements of unpaid assessments, lien priority, foreclosure eligibility minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment and pre-foreclosure notice or mediation prerequisites, lienholder notice requirements, statutory attorney-fee limits, owner stay rights, purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, the Bylaws, and applicable Colorado law. No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
+      "text": "Written statements of unpaid assessments, lien priority, foreclosure eligibility minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment and pre-foreclosure notice or mediation prerequisites, lienholder notice requirements, statutory attorney-fee limits, owner stay rights, purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, the Bylaws, and applicable Colorado law. No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute.",
+      "notes": [
+        {
+          "title": "HB24-1337 Attorney Fee Cap & Foreclosure Rules",
+          "body": "C.R.S. 38-33.3-123 caps recoverable pre-foreclosure attorney fees on delinquency collection (generally the lesser of $5,000 or 50% of assessments/money owed), and C.R.S. 38-33.3-316 governs pre-foreclosure lienholder notices and purchase bars.",
+          "citations": [
+            "C.R.S. 38-33.3-123",
+            "C.R.S. 38-33.3-316",
+            "C.R.S. 38-33.3-316.3"
+          ]
+        }
+      ]
     },
     {
       "id": "communications-and-waivers",

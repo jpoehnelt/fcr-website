@@ -16,7 +16,23 @@
         {
           "id": "fiscal-year-accrual",
           "heading": "Fiscal Year & Accrual Basis:",
-          "text": "Pursuant to the Bylaws, the fiscal year runs August 1 through July 31. FCR uses the accrual basis of accounting (recognizing annual dues ratably at 1/12th per month as earned rather than on cash receipt, while recording unpaid dues in Accounts Receivable / Unearned Assessments)."
+          "text": "Pursuant to the Bylaws, the fiscal year runs August 1 through July 31. FCR uses the accrual basis of accounting (recognizing annual dues ratably at 1/12th per month as earned rather than on cash receipt, while recording unpaid dues in Accounts Receivable / Unearned Assessments).",
+          "notes": [
+            {
+              "title": "Bylaws Fiscal Year & Statutory Accounting Basis",
+              "body": "Bylaws Section 11.2 fixes the August 1 through July 31 fiscal year. This internal operational policy supports the accurate accounting records required under CCIOA.",
+              "citations": [
+                "Bylaws Section 11.2",
+                "C.R.S. 38-33.3-317(1)"
+              ],
+              "links": [
+                {
+                  "label": "2011 Bylaws (PDF)",
+                  "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "capitalization-depreciation",
@@ -56,7 +72,22 @@
         {
           "id": "timeline-and-surplus",
           "heading": "Timeline & Surplus Treatment:",
-          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs to prepare the four-fund budget for Board review and distribution prior to the Annual Meeting. Budget distribution and handling of any prior-year Operating surplus follow the Protective Covenants."
+          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs to prepare the four-fund budget for Board review and distribution prior to the Annual Meeting. Budget distribution and handling of any prior-year Operating surplus follow the Protective Covenants.",
+          "notes": [
+            {
+              "title": "Covenant #28 Budget & Surplus Rule",
+              "body": "Annual budget notice, ratification/distribution, and handling of prior-year operating surpluses are governed by Protective Covenant #28.",
+              "citations": [
+                "Covenant #28"
+              ],
+              "links": [
+                {
+                  "label": "Protective Covenants (1985 PDF)",
+                  "href": "/uploads/2012/05/Protective-Covenants-Reception-No.-51800-on-May-14-19851.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "revenue-allocation",
@@ -78,7 +109,16 @@
     {
       "id": "financial-reporting",
       "heading": "Financial Reporting and Tax Filings.",
-      "text": "Monthly financial packages from the Association's accounting firm are reviewed by the Board monthly, and summary financial reports are published semi-annually on the Association's website. FCR files federal income taxes under IRC Section 528 by the statutory filing deadline each year."
+      "text": "Monthly financial packages from the Association's accounting firm are reviewed by the Board monthly, and summary financial reports are published semi-annually on the Association's website. FCR files federal income taxes under IRC Section 528 by the statutory filing deadline each year.",
+      "notes": [
+        {
+          "title": "Homeowners Association Tax Filing",
+          "body": "Elects IRS Form 1120-H treatment under Internal Revenue Code Section 528 for qualifying HOA exempt-function income.",
+          "citations": [
+            "IRC Section 528"
+          ]
+        }
+      ]
     }
   ]
 }

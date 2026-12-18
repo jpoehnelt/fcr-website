@@ -74,7 +74,13 @@
         },
         {
           "id": "capitalization-threshold",
-          "text": "meets the minimum capitalization threshold established in the Accounting, Budgeting, and Financial Reporting Policies (items below the threshold are paid from Operating funds)."
+          "text": "meets the minimum capitalization threshold established in the Accounting, Budgeting, and Financial Reporting Policies (items below the threshold are paid from Operating funds).",
+          "notes": [
+            {
+              "title": "Linked Capitalization Threshold",
+              "body": "Kept aligned with the $5,000 / 3+ year capitalization threshold in the Accounting, Budgeting, and Financial Reporting Policies so any future adjustment applies uniformly."
+            }
+          ]
         }
       ]
     },

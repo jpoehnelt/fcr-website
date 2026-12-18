@@ -35,7 +35,17 @@
         },
         {
           "id": "mediation-default",
-          "text": "The default form of ADR is mediation conducted in compliance with the Colorado Dispute Resolution Act (or the Uniform Arbitration Act if arbitration is mutually chosen), using a trained neutral facilitator familiar with Colorado community association law."
+          "text": "The default form of ADR is mediation conducted in compliance with the Colorado Dispute Resolution Act (or the Uniform Arbitration Act if arbitration is mutually chosen), using a trained neutral facilitator familiar with Colorado community association law.",
+          "notes": [
+            {
+              "title": "Statutory Mediation & Arbitration Frameworks",
+              "body": "Mediation is governed by Colorado's Dispute Resolution Act and mutually agreed arbitration by the Uniform Arbitration Act.",
+              "citations": [
+                "C.R.S. 13-22-301",
+                "C.R.S. 13-22-201"
+              ]
+            }
+          ]
         },
         {
           "id": "refusal-or-urgent-relief",

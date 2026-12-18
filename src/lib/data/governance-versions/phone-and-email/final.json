@@ -7,7 +7,16 @@
     {
       "id": "companion-scope",
       "heading": "Scope.",
-      "text": "Statutory two-channel delinquency notices, pre-foreclosure contact requests, and mail fallbacks are governed directly by C.R.S. 38-33.3-209.5(1.7)(a)(I) and the Association's Collection Policy. This companion Policy covers only Lot Owner and Designated Contact registration and updates."
+      "text": "Statutory two-channel delinquency notices, pre-foreclosure contact requests, and mail fallbacks are governed directly by C.R.S. 38-33.3-209.5(1.7)(a)(I) and the Association's Collection Policy. This companion Policy covers only Lot Owner and Designated Contact registration and updates.",
+      "notes": [
+        {
+          "title": "Companion to Collection Policy",
+          "body": "Not one of the 9 standalone policies in C.R.S. 38-33.3-209.5(1)(b), but supports the two-channel electronic/phone contact rules required before delinquency referral.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1.7)(a)(I)"
+          ]
+        }
+      ]
     },
     {
       "id": "registration-and-updates",
@@ -20,7 +29,16 @@
         {
           "id": "privacy-opt-in",
           "heading": "Privacy & Opt-In:",
-          "text": "Publication of registered telephone numbers and email addresses in the Member Directory remains subject to prior written opt-in consent under the Inspection and Copying of Records Policy and C.R.S. 38-33.3-317(3.5)."
+          "text": "Publication of registered telephone numbers and email addresses in the Member Directory remains subject to prior written opt-in consent under the Inspection and Copying of Records Policy and C.R.S. 38-33.3-317(3.5).",
+          "notes": [
+            {
+              "title": "Separate Directory Opt-In Required",
+              "body": "Contact details registered for official Association notices are withheld from the Member Directory unless the Owner separately opts in in writing.",
+              "citations": [
+                "C.R.S. 38-33.3-317(3.5)"
+              ]
+            }
+          ]
         },
         {
           "id": "undeliverable-contacts",

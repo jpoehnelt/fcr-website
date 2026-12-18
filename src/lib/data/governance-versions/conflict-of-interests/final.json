@@ -7,12 +7,38 @@
     {
       "id": "bylaws-and-statute",
       "heading": "Matters Governed by Bylaws and Statute.",
-      "text": "Open-session disclosure of conflicts, abstention from voting, quorum and minute recording, and Board determination of undeclared conflicts are governed by the Bylaws. Statutory definitions, the prohibition on Association loans to Directors or officers, and transaction enforceability safe harbors are governed directly by C.R.S. 38-33.3-310.5 and C.R.S. 7-128-501."
+      "text": "Open-session disclosure of conflicts, abstention from voting, quorum and minute recording, and Board determination of undeclared conflicts are governed by the Bylaws. Statutory definitions, the prohibition on Association loans to Directors or officers, and transaction enforceability safe harbors are governed directly by C.R.S. 38-33.3-310.5 and C.R.S. 7-128-501.",
+      "notes": [
+        {
+          "title": "Bylaws Conflict Rule & Loan Ban",
+          "body": "Bylaws Section 2.13 requires open-meeting conflict disclosure, voting abstention, and lets the remaining Board determine undeclared conflicts by majority vote. Colorado law bars loans to Directors or officers.",
+          "citations": [
+            "Bylaws Section 2.13",
+            "C.R.S. 38-33.3-310.5",
+            "C.R.S. 7-128-501"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "periodic-review",
       "heading": "Annual Policy Review.",
-      "text": "Pursuant to C.R.S. 38-33.3-209.5(4.5), the Board shall review this Policy annually to determine whether revisions are warranted."
+      "text": "Pursuant to C.R.S. 38-33.3-209.5(4.5), the Board shall review this Policy annually to determine whether revisions are warranted.",
+      "notes": [
+        {
+          "title": "Annual Board Review Mandate",
+          "body": "Colorado law requires the Board to periodically review the Association's conflict-of-interest procedures and policies.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(4.5)"
+          ]
+        }
+      ]
     },
     {
       "id": "code-of-ethics",

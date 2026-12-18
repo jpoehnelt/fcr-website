@@ -47,7 +47,16 @@
         {
           "id": "owner-meetings",
           "heading": "Owner Meetings:",
-          "text": "At least 10 days before any Owner meeting, notice shall also be physically posted at the FCR mailbox area and published on the Association's website."
+          "text": "At least 10 days before any Owner meeting, notice shall also be physically posted at the FCR mailbox area and published on the Association's website.",
+          "notes": [
+            {
+              "title": "Physical Posting & Website Practice",
+              "body": "Conspicuous physical posting satisfies CCIOA notice posting rules; per counsel comment [CF1], website posting is recommended practice rather than strictly required by statute.",
+              "citations": [
+                "C.R.S. 38-33.3-308(1)"
+              ]
+            }
+          ]
         },
         {
           "id": "board-meetings",
@@ -79,7 +88,16 @@
         },
         {
           "id": "speaker-conduct",
-          "text": "Speakers must be recognized by the chair, identify themselves, and speak one at a time without interruption, profanity, or personal attacks. To keep meetings on schedule, the chair may set uniform time limits and limit repetitive comments."
+          "text": "Speakers must be recognized by the chair, identify themselves, and speak one at a time without interruption, profanity, or personal attacks. To keep meetings on schedule, the chair may set uniform time limits and limit repetitive comments.",
+          "notes": [
+            {
+              "title": "Discretionary Time Limits",
+              "body": "Per counsel comment [CF3], CCIOA allows reasonable time limits rather than prescribing a fixed minute cap per speaker; setting limits uniformly through the chair preserves flexibility.",
+              "citations": [
+                "C.R.S. 38-33.3-308(2.5)"
+              ]
+            }
+          ]
         },
         {
           "id": "recording",

@@ -7,7 +7,18 @@
     {
       "id": "scope-and-statute",
       "heading": "Scope and Incorporation of Statutory Record List.",
-      "text": "The Association shall maintain all official records required under C.R.S. 38-33.3-317(1), C.R.S. 38-33.3-209.4, and C.R.S. 7-136-106, as referenced in the Inspection and Copying of Association Records Policy, together with additional operational records. Where statutory inspection minimums are shorter, FCR retains records according to the longer schedule in Section 2 below."
+      "text": "The Association shall maintain all official records required under C.R.S. 38-33.3-317(1), C.R.S. 38-33.3-209.4, and C.R.S. 7-136-106, as referenced in the Inspection and Copying of Association Records Policy, together with additional operational records. Where statutory inspection minimums are shorter, FCR retains records according to the longer schedule in Section 2 below.",
+      "notes": [
+        {
+          "title": "Companion Operational Schedule",
+          "body": "Not one of the 9 standalone policies required by C.R.S. 38-33.3-209.5(1)(b), but sets concrete retention windows exceeding minimum CCIOA and Nonprofit Act lookback periods.",
+          "citations": [
+            "C.R.S. 38-33.3-317(1)",
+            "C.R.S. 38-33.3-209.4",
+            "C.R.S. 7-136-106"
+          ]
+        }
+      ]
     },
     {
       "id": "retention-schedule",
@@ -31,7 +42,16 @@
         {
           "id": "one-year",
           "heading": "One (1) Year:",
-          "text": "Election ballots, proxies, and voting records (1 year after the election or vote)."
+          "text": "Election ballots, proxies, and voting records (1 year after the election or vote).",
+          "notes": [
+            {
+              "title": "Statutory Ballot Retention Minimum",
+              "body": "Tracks Colorado's one-year statutory retention period for election ballots, proxies, and voting records.",
+              "citations": [
+                "C.R.S. 38-33.3-317(1)(c)"
+              ]
+            }
+          ]
         },
         {
           "id": "active-tenure",

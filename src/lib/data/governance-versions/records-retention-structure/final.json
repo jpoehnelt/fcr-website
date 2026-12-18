@@ -11,6 +11,15 @@
       "heading": "Folder Governance and Access Tiers.",
       "text": "Folder creation, annual retention review, and editing permissions follow the Retention and Destruction Policy. Public vs. confidential classification follows C.R.S. 38-33.3-317 and the Inspection and Copying of Records Policy:",
       "listStyle": "bullet",
+      "notes": [
+        {
+          "title": "Internal Folder Classification Guide",
+          "body": "Operational taxonomy only—not a Board-adopted CCIOA policy. Architectural submissions, violation/delinquency files, and privileged attorney records remain restricted from general inspection under CCIOA.",
+          "citations": [
+            "C.R.S. 38-33.3-317(3)"
+          ]
+        }
+      ],
       "children": [
         {
           "id": "board-operations",
