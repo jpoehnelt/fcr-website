@@ -7,22 +7,68 @@
     {
       "id": "statutory-governance",
       "heading": "Statutory Governance.",
-      "text": "Official Association record categories, permissive and mandatory withholding categories (including privileged legal communications, pending contract negotiations, personnel/medical records, and financial/identification numbers), commercial-use and solicitation restrictions on membership lists, and statutory non-compliance penalties are governed directly by C.R.S. 38-33.3-317 and C.R.S. 38-33.3-209.4. Committee reference and operational records are also maintained as provided in the Retention and Destruction Policy."
+      "text": "Official Association record categories, permissive and mandatory withholding categories (including privileged legal communications, pending contract negotiations, personnel/medical records, and financial/identification numbers), commercial-use and solicitation restrictions on membership lists, and statutory non-compliance penalties are governed directly by C.R.S. 38-33.3-317 and C.R.S. 38-33.3-209.4. Official records are retained at least for the periods required by C.R.S. 38-33.3-317, C.R.S. 38-33.3-209.4, and C.R.S. 7-136-106, and any disposal of Association records requires Board approval.",
+      "notes": [
+        {
+          "title": "Statutory Record Catalog & Penalties",
+          "body": "CCIOA defines the mandatory association records, privileged/confidential withholdings, the commercial-use bar on membership lists, and the statutory $50/day (up to $500) remedy for wrongful withholding.",
+          "citations": [
+            "C.R.S. 38-33.3-317",
+            "C.R.S. 38-33.3-209.4",
+            "C.R.S. 7-136-106"
+          ]
+        }
+      ]
     },
     {
       "id": "owner-request-procedure",
       "heading": "Owner Request Procedure.",
-      "text": "A Lot Owner or authorized agent may submit a written request describing with reasonable particularity the records sought at least ten (10) days prior to inspection or production. Examination and copying occur during normal business hours or at the next regularly scheduled Board meeting occurring within thirty (30) days of the request. In accordance with C.R.S. 38-33.3-317(2)(a), production may not be conditioned on stating a proper purpose, and the Association is not obligated to compile or synthesize new information."
+      "text": "A Lot Owner or authorized agent may submit a written request describing with reasonable particularity the records sought at least ten (10) days prior to inspection or production. Examination and copying occur during normal business hours or at the next regularly scheduled Board meeting occurring within thirty (30) days of the request. In accordance with C.R.S. 38-33.3-317(2)(a), production may not be conditioned on stating a proper purpose, and the Association is not obligated to compile or synthesize new information.",
+      "notes": [
+        {
+          "title": "Statutory Override of Bylaws Section 7.2",
+          "body": "Bylaws Section 7.2 states 5 business days' notice and a good-faith proper-purpose requirement; C.R.S. 38-33.3-317(2)(a) overrides conflicting bylaws by barring any proper-purpose condition and setting the 10-day / 30-day window.",
+          "citations": [
+            "C.R.S. 38-33.3-317(2)(a)",
+            "Bylaws Section 7.2"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "directory-opt-in",
       "heading": "Directory Opt-In Consent.",
-      "text": "Consistent with C.R.S. 38-33.3-317(3.5)(b), Member telephone numbers and email addresses are withheld from general inspection unless the Member or resident has provided prior written consent (including electronic consent under the Uniform Electronic Transactions Act) to publish those details in the Member Directory, valid until withdrawn in writing."
+      "text": "Consistent with C.R.S. 38-33.3-317(3.5)(b), Member telephone numbers and email addresses are withheld from general inspection unless the Member or resident has provided prior written consent (including electronic consent under the Uniform Electronic Transactions Act) to publish those details in the Member Directory, valid until withdrawn in writing.",
+      "notes": [
+        {
+          "title": "Member Directory Consent Requirement",
+          "body": "Requires affirmative prior written or electronic opt-in before email addresses or phone numbers appear in the Member Directory.",
+          "citations": [
+            "C.R.S. 38-33.3-317(3.5)(b)",
+            "C.R.S. 24-71.3-107"
+          ]
+        }
+      ]
     },
     {
       "id": "format-and-charges",
       "heading": "Format and Copying Charges.",
-      "text": "Requested records may be delivered electronically if available or by photocopy. The Association may collect in advance a reasonable fee covering the estimated actual cost of labor, materials, copying, mailing, and any necessary special processing."
+      "text": "Requested records may be delivered electronically if available or by photocopy. The Association may collect in advance a reasonable fee covering the estimated actual cost of labor, materials, copying, mailing, and any necessary special processing.",
+      "notes": [
+        {
+          "title": "Actual-Cost Production Fee",
+          "body": "Colorado law limits copying and production charges to the Association's actual estimated cost and allows advance collection.",
+          "citations": [
+            "C.R.S. 38-33.3-317(4)"
+          ]
+        }
+      ]
     }
   ]
 }

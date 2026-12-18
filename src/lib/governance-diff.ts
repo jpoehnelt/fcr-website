@@ -839,7 +839,7 @@ export type CrsTextSegment =
   | { kind: "crs"; text: string; section: string; href: string };
 
 const CRS_CITATION_REGEX =
-  /(?<![0-9.-])(?:C\.R\.S\.?\s+)?((?:38-33(?:\.3)?|7-1\d\d|24-71\.3)-\d+(?:\.\d+)?)(?![0-9]|\.\d)(?:\([0-9a-zA-Z.]+\)|\s\(\d[0-9a-zA-Z.]*\))*/g;
+  /(?<![0-9.-])(?:C\.R\.S\.?\s+)?((?:38-33(?:\.3)?|7-1\d\d|24-71\.3|13-2[12])-\d+(?:\.\d+)?)(?![0-9]|\.\d)(?:\([0-9a-zA-Z.]+\)|\s\(\d[0-9a-zA-Z.]*\))*/g;
 
 /**
  * Builds the canonical colorado.public.law URL for a C.R.S. section number.

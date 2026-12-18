@@ -7,7 +7,22 @@
     {
       "id": "scope",
       "heading": "Scope.",
-      "text": "This Policy governs the adoption and amendment of Board-adopted policies, procedures, rules, regulations, and guidelines (\"Policies\") pursuant to the Bylaws. Amendments to the Bylaws are governed separately by the Bylaws and Articles of Incorporation, and amendments to the Protective Covenants are governed by the Protective Covenants."
+      "text": "This Policy governs the adoption and amendment of Board-adopted policies, procedures, rules, regulations, and guidelines (\"Policies\") pursuant to the Bylaws. Amendments to the Bylaws are governed separately by the Bylaws and Articles of Incorporation, and amendments to the Protective Covenants are governed by the Protective Covenants.",
+      "notes": [
+        {
+          "title": "Bylaws vs. Covenant Amendments",
+          "body": "The Board may amend Bylaws by majority vote after Owner notice and comment (subject to mortgagee protections), whereas amending the Protective Covenants requires Member supermajority approval.",
+          "citations": [
+            "Bylaws Sections 12.1 & 12.2"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "drafting-review",
@@ -17,17 +32,60 @@
     {
       "id": "notice-and-comment",
       "heading": "Notice and Comment.",
-      "text": "For any non-emergency Policy or amendment, the Board shall include the proposed draft with the meeting notice to Lot Owners and Designated Contacts, list it on the agenda as an action item, and allow Lot Owner comment before voting."
+      "text": "For any non-emergency Policy or amendment, the Board shall include the proposed draft with the meeting notice to Lot Owners and Designated Contacts, list it on the agenda as an action item, and allow Lot Owner comment before voting.",
+      "notes": [
+        {
+          "title": "2015 Member Resolution Notice Rules",
+          "body": "Sections 1 and 2 of the July 15, 2015 Member Resolution require circulating draft policy text with meeting notices and labeling items as action or information items.",
+          "links": [
+            {
+              "label": "2015 Member Resolution (PDF)",
+              "href": "/uploads/2012/05/Member-Resolution-Regarding-Board-Meeting-Notices-Agenda-and-Policy-Adoption-2015.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "adoption-and-effective-date",
       "heading": "Adoption, Website Posting, and 30-Day Effective Date.",
-      "text": "Upon adoption, the Association shall send the adopted Policy and notice of its effective date in writing to all Lot Owners and Designated Contacts and post the Policy on the Association's website. Except for emergency policies or where Colorado statute requires an earlier date, no new or amended Policy shall take effect sooner than thirty (30) days after Board approval, written notice, and website posting."
+      "text": "Upon adoption, the Association shall send the adopted Policy and notice of its effective date in writing to all Lot Owners and Designated Contacts and post the Policy on the Association's website. Except for emergency policies or where Colorado statute requires an earlier date, no new or amended Policy shall take effect sooner than thirty (30) days after Board approval, written notice, and website posting.",
+      "notes": [
+        {
+          "title": "2015 Member Resolution (Open Counsel Check)",
+          "body": "Section 3 of the 2015 Member Resolution imposes the 30-day post-adoption wait; CCIOA does not require that delay once drafts are circulated for comment. Confirm with legal counsel whether amending this requires a Member vote.",
+          "excerpt": "2015 Resolution Section 3: \"No new policy or new regulation (except emergency policies or regulations) shall take effect prior to thirty days after written notice... and posted on the Association's web site.\"",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1)(b)(VII)"
+          ],
+          "links": [
+            {
+              "label": "2015 Member Resolution (PDF)",
+              "href": "/uploads/2012/05/Member-Resolution-Regarding-Board-Meeting-Notices-Agenda-and-Policy-Adoption-2015.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "amendments-affecting-fines",
       "heading": "Amendments Affecting Fines.",
-      "text": "Any amendment to the Schedule of Fines must also comply with the prior notice to Lot Owners required by the Bylaws."
+      "text": "Any amendment to the Schedule of Fines must also comply with the prior notice to Lot Owners required by the Bylaws.",
+      "notes": [
+        {
+          "title": "Bylaws Notice Requirement",
+          "body": "The Board may amend the Schedule of Fines by majority vote only after notice to all Owners.",
+          "citations": [
+            "Bylaws Section 5.2"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "website-and-records",

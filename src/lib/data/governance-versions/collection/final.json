@@ -7,7 +7,31 @@
     {
       "id": "governing-authority",
       "heading": "Governing Authority and Administration.",
-      "text": "Underlying assessment authority, continuing liens, personal owner liability, special assessment voting, and common-property repair reimbursements are governed by the Protective Covenants and Bylaws. In compliance with the Bylaws, all billing, receipt posting, and ledger handling prior to attorney referral shall be performed by the Treasurer or a Board-authorized CPA/bookkeeper, and shall not be delegated to a managing agent."
+      "text": "Underlying assessment authority, continuing liens, personal owner liability, special assessment voting, and common-property repair reimbursements are governed by the Protective Covenants and Bylaws. In compliance with the Bylaws, all billing, receipt posting, and ledger handling prior to attorney referral shall be performed by the Treasurer or a Board-authorized CPA/bookkeeper, and shall not be delegated to a managing agent.",
+      "notes": [
+        {
+          "title": "No Managing Agent Delegation & Covenant Liens",
+          "body": "Bylaws Section 2.3 prohibits delegating collection, deposit, transfer, or disbursement of funds to a managing agent. Assessments, continuing liens, repair charges, and Special Assessments rest on the Protective Covenants.",
+          "citations": [
+            "Bylaws Section 2.3",
+            "Covenants #19, #28, #29 & #30"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            },
+            {
+              "label": "Protective Covenants (1985 PDF)",
+              "href": "/uploads/2012/05/Protective-Covenants-Reception-No.-51800-on-May-14-19851.pdf"
+            },
+            {
+              "label": "Covenants 2nd Amendment (PDF)",
+              "href": "/uploads/2012/05/Protective-Covenant-Second-Amendment-August-2011.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "due-dates",
@@ -43,12 +67,37 @@
         {
           "id": "interest",
           "heading": "Interest:",
-          "text": "The Association does not assess a monthly flat late charge. For accounts more than 30 days past due, the Association assesses interest from the due date at 8% per annum in accordance with the Bylaws and Colorado law."
+          "text": "The Association does not assess a monthly flat late charge. For accounts more than 30 days past due, the Association assesses interest from the due date at 8% per annum in accordance with the Bylaws and Colorado law.",
+          "notes": [
+            {
+              "title": "Statutory 8% Cap & Bylaws Alignment",
+              "body": "HB22-1137 limits overdue-assessment interest to 8% per annum. The May 25, 2023 Bylaws amendment ties FCR's rate directly to the Collection Policy within state law limits.",
+              "citations": [
+                "C.R.S. 38-33.3-315(2)",
+                "Bylaws Section 5.3"
+              ],
+              "links": [
+                {
+                  "label": "2023 Bylaws Amendments (PDF)",
+                  "href": "/uploads/documents/bylaws/fcr_bylaws_partial_amendments_2023_05_23.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "returned-checks",
           "heading": "Returned Check Charge:",
-          "text": "Any dishonored payment is subject to a returned-check fee of $20.00. After two returned checks in one fiscal year, the Board may require certified funds for one year."
+          "text": "Any dishonored payment is subject to a returned-check fee of $20.00. After two returned checks in one fiscal year, the Board may require certified funds for one year.",
+          "notes": [
+            {
+              "title": "Colorado Returned Check Limit",
+              "body": "Matches Colorado's statutory $20.00 civil returned-check charge limit.",
+              "citations": [
+                "C.R.S. 13-21-109"
+              ]
+            }
+          ]
         },
         {
           "id": "costs-and-fees",
@@ -60,12 +109,31 @@
     {
       "id": "repayment-plan",
       "heading": "18-Month Repayment Plan.",
-      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan pursuant to C.R.S. 38-33.3-316.3 allowing the Lot Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments and water bills. The Association is not required to offer a repayment plan if the Lot Owner does not occupy the Lot and acquired title through a mortgage or Association lien foreclosure, or if the Lot Owner has previously entered into a repayment plan with the Association. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments and water bills, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time."
+      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan pursuant to C.R.S. 38-33.3-316.3 allowing the Lot Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments and water bills. The Association is not required to offer a repayment plan if the Lot Owner does not occupy the Lot and acquired title through a mortgage or Association lien foreclosure, or if the Lot Owner has previously entered into a repayment plan with the Association. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments and water bills, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time.",
+      "notes": [
+        {
+          "title": "Statutory Repayment Plan Terms",
+          "body": "CCIOA sets the 18-month minimum term, the $25.00 owner-chosen installment floor, the 3-installment / 15-day default threshold, and the investor and repeat-plan exceptions.",
+          "citations": [
+            "C.R.S. 38-33.3-316.3"
+          ]
+        }
+      ]
     },
     {
       "id": "application-of-payments",
       "heading": "Application of Payments.",
-      "text": "Payments on delinquent accounts shall be applied first to unpaid assessments owed, then to unpaid fines, attorney fees and legal costs, enforcement/collection expenses, accrued interest, returned-check charges, and lien fees. Once referred to counsel, all payments and portal access are handled through the Association's attorney."
+      "text": "Payments on delinquent accounts shall be applied first to unpaid assessments owed, then to unpaid fines, attorney fees and legal costs, enforcement/collection expenses, accrued interest, returned-check charges, and lien fees. Once referred to counsel, all payments and portal access are handled through the Association's attorney.",
+      "notes": [
+        {
+          "title": "Payment Allocation & Foreclosure Bar",
+          "body": "Colorado requires delinquent payments to reduce unpaid assessments before fees, interest, or costs, and prohibits foreclosing solely for covenant fines or fine-related legal costs.",
+          "citations": [
+            "C.R.S. 38-33.3-316.3",
+            "C.R.S. 38-33.3-316(11)"
+          ]
+        }
+      ]
     },
     {
       "id": "notice-schedule",
@@ -79,8 +147,18 @@
         {
           "id": "second-notice",
           "heading": "Second Notice (after 60 days past due):",
-          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered under the Phone and Email Policy (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
+          "text": "Sent in compliance with C.R.S. 38-33.3-209.5(1.7) and (5) via certified mail (return receipt requested) plus two Lot Owner/Designated Contact channels registered with the Association (or regular mail if none are on file), in English and any preferred language registered by the Lot Owner. The notice shall specify:",
           "listStyle": "paren-decimal",
+          "notes": [
+            {
+              "title": "HB22-1137 & HB25-1043 60-Day Notice Mandate",
+              "body": "Colorado law prescribes certified mail plus two electronic/phone contact attempts, language preferences, a 7-business-day ledger verification window, auction/equity disclosures, and DORA/HUD links.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)",
+                "C.R.S. 38-33.3-209.5(5)"
+              ]
+            }
+          ],
           "children": [
             {
               "id": "delinquency-composition",
@@ -118,12 +196,33 @@
     {
       "id": "statutory-procedures",
       "heading": "Status Statements, Foreclosure, and Statutory Procedures.",
-      "text": "Written statements of unpaid assessments, lien priority, foreclosure eligibility minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment and pre-foreclosure notice or mediation prerequisites, lienholder notice requirements, statutory attorney-fee limits, owner stay rights, purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, the Bylaws, and applicable Colorado law. No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute."
+      "text": "Written statements of unpaid assessments, lien priority, foreclosure eligibility minimums, the prohibition on foreclosing solely for covenant fines or fine-related costs, personal-judgment and pre-foreclosure notice or mediation prerequisites, lienholder notice requirements, statutory attorney-fee limits, owner stay rights, purchase restrictions, and strict compliance requirements are governed by C.R.S. 38-33.3-316, C.R.S. 38-33.3-316.3, C.R.S. 38-33.3-123, the Bylaws, and applicable Colorado law. No assessment acceleration or receivership provisions are added beyond the Protective Covenants or applicable statute.",
+      "notes": [
+        {
+          "title": "HB24-1337 Attorney Fee Cap & Foreclosure Rules",
+          "body": "C.R.S. 38-33.3-123 caps recoverable pre-foreclosure attorney fees on delinquency collection (generally the lesser of $5,000 or 50% of assessments/money owed), and C.R.S. 38-33.3-316 governs pre-foreclosure lienholder notices and purchase bars.",
+          "citations": [
+            "C.R.S. 38-33.3-123",
+            "C.R.S. 38-33.3-316",
+            "C.R.S. 38-33.3-316.3"
+          ]
+        }
+      ]
     },
     {
       "id": "communications-and-waivers",
-      "heading": "Communications and Waivers.",
-      "text": "Records of statutory contacts shall be retained. Owners contacting the Association electronically consent to replies by the same method unless stated otherwise. The Board may waive interest or extend collection timelines when warranted; minor procedural variations do not discharge underlying debt."
+      "heading": "Contact Registration, Communications, and Waivers.",
+      "text": "Lot Owners and any Designated Contacts are responsible for providing and keeping current a voice telephone number, cellular SMS number, and email address with the Association for statutory notices (separate from Member Directory opt-in consent under the Inspection and Copying of Records Policy). If a registered channel is missing or undeliverable, the Association is not required to search for alternate electronic contacts and satisfies statutory notice by regular mail. Records of statutory contacts shall be retained. Owners contacting the Association electronically consent to replies by the same method unless stated otherwise. The Board may waive interest or extend collection timelines when warranted; minor procedural variations do not discharge underlying debt.",
+      "notes": [
+        {
+          "title": "Contact Registration & Directory Opt-In",
+          "body": "Consolidates contact-registration responsibilities for HB22-1137 two-channel delinquency notices into the Collection Policy. Registering phone, SMS, or email for statutory notices does not authorize Member Directory publication without separate written opt-in.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1.7)(a)(I)",
+            "C.R.S. 38-33.3-317(3.5)"
+          ]
+        }
+      ]
     }
   ]
 }

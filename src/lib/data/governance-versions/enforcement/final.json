@@ -7,7 +7,33 @@
     {
       "id": "governing-authority",
       "heading": "Governing Authority, Owner Liability, and Enforcement Rights.",
-      "text": "Authority to levy fines and suspend voting and membership privileges after notice and hearing is governed by the Bylaws, and all fines remain subject to the Bylaws compliance-limit standard. Individual Lot Owners may also pursue separate covenant enforcement after notifying the Board under the Protective Covenants, and prevailing-party attorney fees in legal enforcement proceedings are governed by the Protective Covenants. Each Lot Owner (jointly and severally if there are multiple owners of a Lot) is responsible for compliance and fines resulting from their actions and those of tenants, family members, guests, contractors, or occupants under the Protective Covenants. The Board exercises business judgment in determining whether to pursue formal enforcement."
+      "text": "Authority to levy fines and suspend voting and membership privileges after notice and hearing is governed by the Bylaws, and all fines remain subject to the Bylaws compliance-limit standard. Individual Lot Owners may also pursue separate covenant enforcement after notifying the Board under the Protective Covenants, and prevailing-party attorney fees in legal enforcement proceedings are governed by the Protective Covenants. Each Lot Owner (jointly and severally if there are multiple owners of a Lot) is responsible for compliance and fines resulting from their actions and those of tenants, family members, guests, contractors, or occupants under the Protective Covenants. The Board exercises business judgment in determining whether to pursue formal enforcement.",
+      "notes": [
+        {
+          "title": "Bylaws Compliance Cap & Covenant Authority",
+          "body": "Fines may not exceed the amount necessary to ensure compliance. Covenant #11 (Third Amendment) authorizes leasing fines, and Covenant #31 (Second Amendment) provides individual Owner enforcement and reciprocal fee-shifting.",
+          "excerpt": "Bylaws Section 5.2: \"this amount shall not exceed that amount necessary to ensure compliance with the rule or order of the Board of Directors.\"",
+          "citations": [
+            "Bylaws Section 5.2",
+            "Covenant #11",
+            "Covenant #31"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            },
+            {
+              "label": "Covenants 2nd Amendment (PDF)",
+              "href": "/uploads/2012/05/Protective-Covenant-Second-Amendment-August-2011.pdf"
+            },
+            {
+              "label": "Covenants 3rd Amendment (PDF)",
+              "href": "/uploads/documents/covenants/third_amendment_july_2024.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "complaints",
@@ -22,7 +48,17 @@
         {
           "id": "safety-health",
           "heading": "Public Safety or Health Threats (72-Hour Cure):",
-          "text": "The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured and pursue legal remedies, subject to the Bylaws compliance standard; upon reaching $500.00 in cumulative fines, the Board shall review compliance necessity before continuing fines or seeking injunctive relief. Only one hearing opportunity applies."
+          "text": "The Association shall send an Initial Letter giving 72 hours to cure. If uncured upon inspection after 72 hours, the Association may assess a fine of $50.00 every other day until cured and pursue legal remedies, subject to the Bylaws compliance standard; upon reaching $500.00 in cumulative fines, the Board shall review compliance necessity before continuing fines or seeking injunctive relief. Only one hearing opportunity applies.",
+          "notes": [
+            {
+              "title": "Public Safety & Health Track",
+              "body": "HB22-1137 sets the 72-hour cure window and allows every-other-day fines without a statutory cap. The $50.00 figure is a Board choice, and the $500.00 checkpoint prevents open-ended accrual under Bylaws Section 5.2.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)(b)",
+                "Bylaws Section 5.2"
+              ]
+            }
+          ]
         },
         {
           "id": "standard-violations",
@@ -32,7 +68,16 @@
             {
               "id": "warning-letter",
               "heading": "Warning Letter:",
-              "text": "Discretionary first notice offering up to 10 days to cure (no fine)."
+              "text": "Discretionary first notice offering up to 10 days to cure (no fine).",
+              "notes": [
+                {
+                  "title": "Recommended Pre-Notice Step",
+                  "body": "Per counsel comment [CF1], a discretionary Warning Letter is recommended before issuing formal certified-mail violation notices, though not required by statute.",
+                  "citations": [
+                    "C.R.S. 38-33.3-209.5(1.7)(b)"
+                  ]
+                }
+              ]
             },
             {
               "id": "initial-letter",
@@ -42,7 +87,16 @@
             {
               "id": "second-letter",
               "heading": "Second Letter:",
-              "text": "If uncured after the first 30 days, imposes the $200.00 fine and provides a second 30-day cure period with notice of an additional $300.00 fine ($500.00 maximum total per violation). If still uncured after both 30-day periods expire, the Association may impose the $300.00 fine and refer the matter to legal counsel."
+              "text": "If uncured after the first 30 days, imposes the $200.00 fine and provides a second 30-day cure period with notice of an additional $300.00 fine ($500.00 maximum total per violation). If still uncured after both 30-day periods expire, the Association may impose the $300.00 fine and refer the matter to legal counsel.",
+              "notes": [
+                {
+                  "title": "Standard Violation Cap & Tier Amounts",
+                  "body": "Colorado law requires two 30-day cure periods and caps total fines at $500.00 per violation. Per counsel comment [CF5], the $200/$300 split is discretionary as long as the total does not exceed $500.00.",
+                  "citations": [
+                    "C.R.S. 38-33.3-209.5(1.7)(b)(IV)"
+                  ]
+                }
+              ]
             }
           ]
         }
@@ -58,11 +112,36 @@
         },
         {
           "id": "hearing-notice",
-          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b))."
+          "text": "Written notice of the hearing date, time, and location shall be provided to the Lot Owner with reasonable advance notice before an Impartial Decision Maker (as defined in C.R.S. 38-33.3-209.5(1.7)(b)).",
+          "notes": [
+            {
+              "title": "Discretionary Hearing Timelines",
+              "body": "Per counsel comments [CF2]-[CF4], Colorado law requires an impartial hearing opportunity upon timely request, while specific advance-notice and written-decision day counts are discretionary Board choices.",
+              "citations": [
+                "C.R.S. 38-33.3-209.5(1.7)(b)"
+              ]
+            }
+          ]
         },
         {
           "id": "hearing-decision",
-          "text": "Hearings are conducted in executive session under the Bylaws; the subject Lot Owner may request and receive the results of any vote taken as provided in the Bylaws. Written findings and decision shall be issued to the Lot Owner within a reasonable time."
+          "text": "Hearings are conducted in executive session under the Bylaws; the subject Lot Owner may request and receive the results of any vote taken as provided in the Bylaws. Written findings and decision shall be issued to the Lot Owner within a reasonable time.",
+          "notes": [
+            {
+              "title": "Executive Session Vote Disclosure",
+              "body": "Added under the May 25, 2023 Bylaws amendment giving an Owner facing a disciplinary hearing or delinquency referral the right to request and receive the vote results.",
+              "citations": [
+                "C.R.S. 38-33.3-308(4)(e)",
+                "Bylaws Section 3.14(a)(v)"
+              ],
+              "links": [
+                {
+                  "label": "2023 Bylaws Amendments (PDF)",
+                  "href": "/uploads/documents/bylaws/fcr_bylaws_partial_amendments_2023_05_23.pdf"
+                }
+              ]
+            }
+          ]
         }
       ]
     },

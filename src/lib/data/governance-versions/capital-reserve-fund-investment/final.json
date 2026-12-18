@@ -7,7 +7,23 @@
     {
       "id": "bylaws-framework",
       "heading": "Bylaws Framework.",
-      "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws."
+      "text": "Authority to deposit and invest reserve funds in low-risk instruments, segregation from operating cash, and dual-Director check/order execution authorized by the Treasurer are governed by the Bylaws.",
+      "notes": [
+        {
+          "title": "Bylaws Segregation & Signing Controls",
+          "body": "Bylaws Sections 4.7 and 11.6 require segregated reserve accounts, FDIC-insured deposits, Treasurer authorization, and two-Director execution for withdrawals.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1)(b)(VI)",
+            "Bylaws Sections 4.7 & 11.6"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "segregated-accounts",
@@ -26,7 +42,22 @@
         {
           "id": "permitted-instruments",
           "heading": "Permitted Instruments:",
-          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit, insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government. Equities and mutual funds are not permitted under this Policy."
+          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit, insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government. Equities and mutual funds are not permitted under this Policy.",
+          "notes": [
+            {
+              "title": "Stricter Than Bylaws Section 11.6",
+              "body": "Bylaws Section 11.6 permits low-risk stocks or mutual funds if advised, but this Policy restricts Association reserves strictly to FDIC-insured instruments and direct U.S. government obligations.",
+              "citations": [
+                "Bylaws Section 11.6"
+              ],
+              "links": [
+                {
+                  "label": "2011 Bylaws (PDF)",
+                  "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "concentration-limit",
