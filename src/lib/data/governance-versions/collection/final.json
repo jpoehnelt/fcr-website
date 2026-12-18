@@ -43,12 +43,37 @@
         {
           "id": "interest",
           "heading": "Interest:",
-          "text": "The Association does not assess a monthly flat late charge. For accounts more than 30 days past due, the Association assesses interest from the due date at 8% per annum in accordance with the Bylaws and Colorado law."
+          "text": "The Association does not assess a monthly flat late charge. For accounts more than 30 days past due, the Association assesses interest from the due date at 8% per annum in accordance with the Bylaws and Colorado law.",
+          "notes": [
+            {
+              "title": "Statutory 8% Cap & Bylaws Alignment",
+              "body": "HB22-1137 limits overdue-assessment interest to 8% per annum. The May 25, 2023 Bylaws amendment ties FCR's rate directly to the Collection Policy within state law limits.",
+              "citations": [
+                "C.R.S. 38-33.3-315(2)",
+                "Bylaws Section 5.3"
+              ],
+              "links": [
+                {
+                  "label": "2023 Bylaws Amendments (PDF)",
+                  "href": "/uploads/documents/bylaws/fcr_bylaws_partial_amendments_2023_05_23.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "returned-checks",
           "heading": "Returned Check Charge:",
-          "text": "Any dishonored payment is subject to a returned-check fee of $20.00. After two returned checks in one fiscal year, the Board may require certified funds for one year."
+          "text": "Any dishonored payment is subject to a returned-check fee of $20.00. After two returned checks in one fiscal year, the Board may require certified funds for one year.",
+          "notes": [
+            {
+              "title": "Colorado Returned Check Limit",
+              "body": "Matches Colorado's statutory $20.00 civil returned-check charge limit.",
+              "citations": [
+                "C.R.S. 13-21-109"
+              ]
+            }
+          ]
         },
         {
           "id": "costs-and-fees",
@@ -60,12 +85,31 @@
     {
       "id": "repayment-plan",
       "heading": "18-Month Repayment Plan.",
-      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan pursuant to C.R.S. 38-33.3-316.3 allowing the Lot Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments and water bills. The Association is not required to offer a repayment plan if the Lot Owner does not occupy the Lot and acquired title through a mortgage or Association lien foreclosure, or if the Lot Owner has previously entered into a repayment plan with the Association. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments and water bills, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time."
+      "text": "Before referring a delinquent account to legal counsel or a collection agency, the Association shall offer a written repayment plan pursuant to C.R.S. 38-33.3-316.3 allowing the Lot Owner to cure over at least 18 months in installments of their choosing (at least $25.00 per month until the remaining balance is under $25.00) while staying current on ongoing assessments and water bills. The Association is not required to offer a repayment plan if the Lot Owner does not occupy the Lot and acquired title through a mortgage or Association lien foreclosure, or if the Lot Owner has previously entered into a repayment plan with the Association. An offer not accepted in writing within 30 days is deemed declined. Failure to pay at least three monthly installments within 15 days of their due date, or failure to stay current on ongoing assessments and water bills, places the plan in default and permits referral without further notice. An Owner may pay off the balance at any time.",
+      "notes": [
+        {
+          "title": "Statutory Repayment Plan Terms",
+          "body": "CCIOA sets the 18-month minimum term, the $25.00 owner-chosen installment floor, the 3-installment / 15-day default threshold, and the investor and repeat-plan exceptions.",
+          "citations": [
+            "C.R.S. 38-33.3-316.3"
+          ]
+        }
+      ]
     },
     {
       "id": "application-of-payments",
       "heading": "Application of Payments.",
-      "text": "Payments on delinquent accounts shall be applied first to unpaid assessments owed, then to unpaid fines, attorney fees and legal costs, enforcement/collection expenses, accrued interest, returned-check charges, and lien fees. Once referred to counsel, all payments and portal access are handled through the Association's attorney."
+      "text": "Payments on delinquent accounts shall be applied first to unpaid assessments owed, then to unpaid fines, attorney fees and legal costs, enforcement/collection expenses, accrued interest, returned-check charges, and lien fees. Once referred to counsel, all payments and portal access are handled through the Association's attorney.",
+      "notes": [
+        {
+          "title": "Payment Allocation & Foreclosure Bar",
+          "body": "Colorado requires delinquent payments to reduce unpaid assessments before fees, interest, or costs, and prohibits foreclosing solely for covenant fines or fine-related legal costs.",
+          "citations": [
+            "C.R.S. 38-33.3-316.3",
+            "C.R.S. 38-33.3-316(11)"
+          ]
+        }
+      ]
     },
     {
       "id": "notice-schedule",

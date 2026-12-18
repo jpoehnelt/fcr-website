@@ -7,7 +7,23 @@
     {
       "id": "bylaws-alignment",
       "heading": "Bylaws Alignment and Scope.",
-      "text": "Pursuant to the Bylaws, mediation is a mandatory precondition to filing a legal complaint between a Lot Owner and the Association after Notice and Hearing procedures have been exhausted, except where immediate injunctive relief is required for public health or safety, where a statute of limitations would expire before mediation can occur, or for statutory collection/foreclosure pre-filing notices governed by the Collection Policy and C.R.S. 38-33.3-316. Alternative Dispute Resolution (\"ADR\") includes mediation or, if mutually agreed in writing, non-binding or binding arbitration."
+      "text": "Pursuant to the Bylaws, mediation is a mandatory precondition to filing a legal complaint between a Lot Owner and the Association after Notice and Hearing procedures have been exhausted, except where immediate injunctive relief is required for public health or safety, where a statute of limitations would expire before mediation can occur, or for statutory collection/foreclosure pre-filing notices governed by the Collection Policy and C.R.S. 38-33.3-316. Alternative Dispute Resolution (\"ADR\") includes mediation or, if mutually agreed in writing, non-binding or binding arbitration.",
+      "notes": [
+        {
+          "title": "Mandatory Mediation Precondition",
+          "body": "Bylaws Section 10.1 makes mediation a precondition to filing a complaint after Notice and Hearing procedures are exhausted. CCIOA governs voluntary ADR policy standards.",
+          "citations": [
+            "C.R.S. 38-33.3-124",
+            "Bylaws Section 10.1"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "initiation",

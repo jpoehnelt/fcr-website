@@ -1070,7 +1070,7 @@
 
 <style>
   .review-shell {
-    max-width: var(--container, 74rem);
+    max-width: 84rem;
     margin: 0 auto;
     padding: 0 var(--space-4, 1rem) var(--space-8, 3rem);
   }
@@ -1153,8 +1153,8 @@
 
   .master-detail {
     display: grid;
-    grid-template-columns: 16.5rem minmax(0, 1fr);
-    gap: 2rem;
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    gap: 1.75rem;
     align-items: start;
   }
 
@@ -1699,7 +1699,7 @@
 
   @media (max-width: 959px) {
     .master-detail {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 0.9rem;
     }
 
@@ -1711,16 +1711,20 @@
       display: flex;
       align-items: center;
       gap: 0.6rem;
+      min-width: 0;
     }
 
     .mobile-label {
+      flex: 0 0 auto;
       font-size: 0.84rem;
       font-weight: 500;
       color: var(--fcr-charcoal-soft, #525855);
     }
 
     .mobile-select {
-      flex: 1 1 auto;
+      flex: 1 1 0%;
+      min-width: 0;
+      max-width: 100%;
       padding: 0.42rem 0.6rem;
       border: 1px solid var(--fcr-aspen-line, #d6d1c4);
       border-radius: 4px;

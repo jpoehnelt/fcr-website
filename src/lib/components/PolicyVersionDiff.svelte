@@ -15,7 +15,10 @@
     splitLeadingHeading,
     splitParagraphs,
   } from "$lib/governance-diff.js";
-  import { flattenStructuredPolicy } from "$lib/governance-policy-schema.js";
+  import {
+    flattenStructuredPolicy,
+    type PolicyClauseNote,
+  } from "$lib/governance-policy-schema.js";
   import {
     applyWorkingEdits,
     type ClauseComment,
@@ -25,8 +28,10 @@
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
   import ArrowLeftRightIcon from "@lucide/svelte/icons/arrow-left-right";
   import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
+  import BookOpenIcon from "@lucide/svelte/icons/book-open";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
+  import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import MessageSquarePlusIcon from "@lucide/svelte/icons/message-square-plus";
   import PencilIcon from "@lucide/svelte/icons/pencil";
   import PrinterIcon from "@lucide/svelte/icons/printer";
@@ -112,6 +117,7 @@
   let activeChangeIndex = $state(0);
   let diffContainerEl: HTMLDivElement | undefined = $state();
   let showVersionSwitcher = $state(false);
+  let showReferenceNotes = $state(true);
 
   let activeEditTarget = $state<EditTarget | null>(null);
   let editingDraftText = $state("");
@@ -251,6 +257,7 @@
     body: string;
     bulletItems: string[] | null;
     plainText: string;
+    notes: PolicyClauseNote[];
   }
 
   const readRenderRows = $derived.by((): ReadRenderRow[] => {
@@ -269,6 +276,7 @@
             body: split.body,
             bulletItems: null,
             plainText: override,
+            notes: block.notes,
           };
         }
         return {
@@ -281,6 +289,7 @@
           body: block.body,
           bulletItems: null,
           plainText: block.plainText,
+          notes: block.notes,
         };
       });
     }
@@ -300,9 +309,17 @@
         body: split.body,
         bulletItems: classified.bulletItems,
         plainText: para,
+        notes: [],
       };
     });
   });
+
+  const referenceNoteCount = $derived(
+    readRenderRows.reduce((total, row) => total + row.notes.length, 0),
+  );
+  const showReferenceRail = $derived(
+    mode === "read" && showReferenceNotes && referenceNoteCount > 0,
+  );
 
   const fromText = $derived(resolveVersionText(effectiveFromKey));
   const toText = $derived(resolveVersionText(effectiveToKey));
@@ -632,6 +649,21 @@
 
     <div class="toolbar-actions">
       {#if mode === "read"}
+        {#if referenceNoteCount > 0}
+          <button
+            type="button"
+            class="quiet-btn"
+            class:is-active={showReferenceNotes}
+            aria-pressed={showReferenceNotes}
+            onclick={() => {
+              showReferenceNotes = !showReferenceNotes;
+            }}
+            title="Show or hide legal and governing-document reference notes alongside clauses"
+          >
+            <BookOpenIcon size={13} />
+            References ({referenceNoteCount})
+          </button>
+        {/if}
         <button
           type="button"
           class="quiet-btn"
@@ -924,7 +956,7 @@
     {/snippet}
 
     {#if mode === "read"}
-      <div class="prose-column">
+      <div class="prose-column" class:has-reference-rail={showReferenceRail}>
         {#if readRenderRows.length === 0}
           <p class="empty-note">No document text available for this version.</p>
         {:else}
@@ -945,37 +977,57 @@
               class:is-edited={hasOverride}
               class:is-commented={paraComments.length > 0}
             >
-              {#if isEditing}
-                {@render inlineEditBox(readBaseVersion, idx, hasOverride)}
-              {:else}
-                <div class="para-row">
-                  {#if row.bulletItems}
-                    <ul class="para-bullet-list">
-                      {#each row.bulletItems as item, bi (bi)}
-                        {@const itemSplit = splitLeadingHeading(item)}
-                        <li>
-                          {#if itemSplit.heading}
+              <div class="para-main">
+                {#if isEditing}
+                  {@render inlineEditBox(readBaseVersion, idx, hasOverride)}
+                {:else}
+                  <div class="para-row">
+                    {#if row.bulletItems}
+                      <ul class="para-bullet-list">
+                        {#each row.bulletItems as item, bi (bi)}
+                          {@const itemSplit = splitLeadingHeading(item)}
+                          <li>
+                            {#if itemSplit.heading}
+                              <strong class="clause-heading">
+                                <LinkedPolicyText text={itemSplit.heading} />
+                              </strong>
+                              {#if itemSplit.body}
+                                {" "}
+                                <LinkedPolicyText text={itemSplit.body} />
+                              {/if}
+                            {:else}
+                              <LinkedPolicyText text={item} />
+                            {/if}
+                          </li>
+                        {/each}
+                      </ul>
+                    {:else if row.kind === "title"}
+                      <h3 class="doc-title-block">
+                        <LinkedPolicyText text={row.plainText} highlightTodos={false} />
+                      </h3>
+                    {:else if row.kind === "bullet"}
+                      <div class="para-bullet-row">
+                        <span class="bullet-dot" aria-hidden="true">•</span>
+                        <p class="para-text">
+                          {#if row.heading}
                             <strong class="clause-heading">
-                              <LinkedPolicyText text={itemSplit.heading} />
+                              <LinkedPolicyText text={row.heading} />
                             </strong>
-                            {#if itemSplit.body}
+                            {#if row.body}
                               {" "}
-                              <LinkedPolicyText text={itemSplit.body} />
+                              <LinkedPolicyText text={row.body} />
                             {/if}
                           {:else}
-                            <LinkedPolicyText text={item} />
+                            <LinkedPolicyText text={row.body || row.plainText} />
                           {/if}
-                        </li>
-                      {/each}
-                    </ul>
-                  {:else if row.kind === "title"}
-                    <h3 class="doc-title-block">
-                      <LinkedPolicyText text={row.plainText} highlightTodos={false} />
-                    </h3>
-                  {:else if row.kind === "bullet"}
-                    <div class="para-bullet-row">
-                      <span class="bullet-dot" aria-hidden="true">•</span>
+                        </p>
+                      </div>
+                    {:else}
                       <p class="para-text">
+                        {#if row.marker}
+                          <span class="clause-marker">{row.marker}</span>
+                          {" "}
+                        {/if}
                         {#if row.heading}
                           <strong class="clause-heading">
                             <LinkedPolicyText text={row.heading} />
@@ -988,68 +1040,90 @@
                           <LinkedPolicyText text={row.body || row.plainText} />
                         {/if}
                       </p>
-                    </div>
-                  {:else}
-                    <p class="para-text">
-                      {#if row.marker}
-                        <span class="clause-marker">{row.marker}</span>
-                        {" "}
-                      {/if}
-                      {#if row.heading}
-                        <strong class="clause-heading">
-                          <LinkedPolicyText text={row.heading} />
-                        </strong>
-                        {#if row.body}
-                          {" "}
-                          <LinkedPolicyText text={row.body} />
-                        {/if}
-                      {:else}
-                        <LinkedPolicyText text={row.body || row.plainText} />
-                      {/if}
-                    </p>
-                  {/if}
+                    {/if}
 
-                  <div class="para-actions">
-                    <button
-                      type="button"
-                      class="micro-btn"
-                      disabled={!baseAllowed}
-                      onclick={() =>
-                        openParagraphEdit(readBaseVersion, idx, row.plainText)}
-                      title={baseAllowed
-                        ? "Edit paragraph in your browser draft"
-                        : `Revert edits on ${workingEdit?.baseVersion} before editing ${readMeta.shortLabel}`}
-                    >
-                      <PencilIcon size={12} />
-                      Edit
-                    </button>
-                    <button
-                      type="button"
-                      class="micro-btn"
-                      onclick={() => openParagraphComment(readBaseVersion, idx)}
-                      title="Add note to this paragraph"
-                    >
-                      <MessageSquarePlusIcon size={12} />
-                      Note
-                    </button>
-                    {#if hasOverride}
+                    <div class="para-actions">
                       <button
                         type="button"
-                        class="micro-btn danger-text"
-                        onclick={() => onRevertParagraphEdit(idx)}
-                        title="Revert paragraph to original version"
+                        class="micro-btn"
+                        disabled={!baseAllowed}
+                        onclick={() =>
+                          openParagraphEdit(readBaseVersion, idx, row.plainText)}
+                        title={baseAllowed
+                          ? "Edit paragraph in your browser draft"
+                          : `Revert edits on ${workingEdit?.baseVersion} before editing ${readMeta.shortLabel}`}
                       >
-                        Revert
+                        <PencilIcon size={12} />
+                        Edit
                       </button>
-                    {/if}
+                      <button
+                        type="button"
+                        class="micro-btn"
+                        onclick={() => openParagraphComment(readBaseVersion, idx)}
+                        title="Add note to this paragraph"
+                      >
+                        <MessageSquarePlusIcon size={12} />
+                        Note
+                      </button>
+                      {#if hasOverride}
+                        <button
+                          type="button"
+                          class="micro-btn danger-text"
+                          onclick={() => onRevertParagraphEdit(idx)}
+                          title="Revert paragraph to original version"
+                        >
+                          Revert
+                        </button>
+                      {/if}
+                    </div>
                   </div>
-                </div>
-              {/if}
+                {/if}
 
-              {@render commentListBlock(paraComments)}
+                {@render commentListBlock(paraComments)}
 
-              {#if isCommenting}
-                {@render inlineCommentBox(readBaseVersion, idx, row.plainText)}
+                {#if isCommenting}
+                  {@render inlineCommentBox(readBaseVersion, idx, row.plainText)}
+                {/if}
+              </div>
+
+              {#if showReferenceRail && row.notes.length > 0}
+                <aside class="clause-references" aria-label="Clause references">
+                  {#each row.notes as note, ni (ni)}
+                    <div class="clause-ref-item">
+                      {#if note.title}
+                        <div class="ref-title">{note.title}</div>
+                      {/if}
+                      <p class="ref-body">
+                        <LinkedPolicyText text={note.body} highlightTodos={false} />
+                      </p>
+                      {#if note.excerpt}
+                        <blockquote class="ref-excerpt">{note.excerpt}</blockquote>
+                      {/if}
+                      {#if (note.citations && note.citations.length > 0) || (note.links && note.links.length > 0)}
+                        <div class="ref-sources">
+                          {#each note.citations ?? [] as citation, ci (ci)}
+                            {#if ci > 0}<span aria-hidden="true"> · </span>{/if}
+                            <span class="ref-citation">
+                              <LinkedPolicyText text={citation} highlightTodos={false} />
+                            </span>
+                          {/each}
+                          {#each note.links ?? [] as link, li (link.href + li)}
+                            {#if (note.citations?.length ?? 0) > 0 || li > 0}<span aria-hidden="true"> · </span>{/if}
+                            <a
+                              class="ref-link"
+                              href={link.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {link.label}
+                              <ExternalLinkIcon size={11} />
+                            </a>
+                          {/each}
+                        </div>
+                      {/if}
+                    </div>
+                  {/each}
+                </aside>
               {/if}
             </div>
           {/each}
@@ -1323,6 +1397,13 @@
     border-color: var(--fcr-ponderosa, #1e4234);
   }
 
+  .quiet-btn.is-active {
+    background: var(--fcr-aspen, #f6f4ef);
+    border-color: var(--fcr-ponderosa, #1e4234);
+    color: var(--fcr-ponderosa, #1e4234);
+    font-weight: 500;
+  }
+
   .quiet-btn:disabled {
     opacity: 0.45;
     cursor: default;
@@ -1367,22 +1448,104 @@
     max-width: 70ch;
   }
 
+  .prose-column.has-reference-rail {
+    max-width: none;
+  }
+
   .doc-paragraph {
     position: relative;
     padding: 0.45rem 0;
     border-left: 2px solid transparent;
   }
 
-  .doc-paragraph.depth-1 {
+  .para-main {
+    min-width: 0;
+  }
+
+  .prose-column:not(.has-reference-rail) .doc-paragraph.depth-1 {
     margin-left: 1.5rem;
   }
 
-  .doc-paragraph.depth-2 {
+  .prose-column:not(.has-reference-rail) .doc-paragraph.depth-2 {
     margin-left: 3rem;
   }
 
-  .doc-paragraph.depth-3 {
+  .prose-column:not(.has-reference-rail) .doc-paragraph.depth-3 {
     margin-left: 4.25rem;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph {
+    display: grid;
+    grid-template-columns: minmax(0, 62ch) minmax(15rem, 1fr);
+    column-gap: 1.75rem;
+    align-items: start;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.depth-1 .para-main {
+    padding-left: 1.5rem;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.depth-2 .para-main {
+    padding-left: 3rem;
+  }
+
+  .prose-column.has-reference-rail .doc-paragraph.depth-3 .para-main {
+    padding-left: 4.25rem;
+  }
+
+  .clause-references {
+    border-left: 2px solid var(--fcr-aspen-line, #d6d1c4);
+    padding: 0.1rem 0 0.1rem 0.8rem;
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--fcr-charcoal-soft, #525855);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .clause-ref-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .ref-title {
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+    font-size: 0.76rem;
+  }
+
+  .ref-body {
+    margin: 0;
+  }
+
+  .ref-excerpt {
+    margin: 0.2rem 0 0.1rem;
+    padding-left: 0.55rem;
+    border-left: 2px solid var(--fcr-aspen-line, #e2ded3);
+    font-style: italic;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .ref-sources {
+    font-size: 0.74rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .ref-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    color: var(--fcr-creek-deep, #1c4c57);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .ref-link:hover {
+    color: var(--fcr-ponderosa, #1e4234);
   }
 
   .doc-paragraph.is-title {
@@ -1461,6 +1624,8 @@
   .para-text {
     margin: 0;
     flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: break-word;
     font-size: 0.96875rem;
     line-height: 1.68;
     color: var(--fcr-charcoal, #1e2421);
@@ -1810,9 +1975,72 @@
     color: var(--fcr-charcoal-soft, #525855);
   }
 
+  @media (max-width: 1120px) {
+    .prose-column.has-reference-rail .doc-paragraph {
+      display: block;
+    }
+
+    .clause-references {
+      margin-top: 0.45rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-1 .clause-references {
+      margin-left: 1.5rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-2 .clause-references {
+      margin-left: 3rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-3 .clause-references {
+      margin-left: 4.25rem;
+    }
+  }
+
   @media (max-width: 780px) {
     .doc-surface {
       padding: 1rem;
+    }
+
+    .para-row {
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .prose-column:not(.has-reference-rail) .doc-paragraph.depth-1 {
+      margin-left: 1rem;
+    }
+
+    .prose-column:not(.has-reference-rail) .doc-paragraph.depth-2 {
+      margin-left: 1.75rem;
+    }
+
+    .prose-column:not(.has-reference-rail) .doc-paragraph.depth-3 {
+      margin-left: 2.35rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-1 .para-main {
+      padding-left: 1rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-2 .para-main {
+      padding-left: 1.75rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-3 .para-main {
+      padding-left: 2.35rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-1 .clause-references {
+      margin-left: 1rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-2 .clause-references {
+      margin-left: 1.75rem;
+    }
+
+    .prose-column.has-reference-rail .doc-paragraph.depth-3 .clause-references {
+      margin-left: 2.35rem;
     }
 
     .side-by-side-head {
@@ -1832,6 +2060,7 @@
   @media print {
     .toolbar,
     .para-actions,
+    .clause-references,
     .compare-block-actions,
     .general-note-form,
     .icon-delete-btn {

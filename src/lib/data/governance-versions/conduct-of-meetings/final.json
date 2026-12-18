@@ -11,7 +11,27 @@
         {
           "id": "bylaws-rules",
           "heading": "Bylaws Rules:",
-          "text": "Calling meetings, Owner and Board notice windows, Board and Member quorums, electronic Board participation, Director action without a meeting, and executive-session vote-result disclosure rights are governed by the Bylaws."
+          "text": "Calling meetings, Owner and Board notice windows, Board and Member quorums, electronic Board participation, Director action without a meeting, and executive-session vote-result disclosure rights are governed by the Bylaws.",
+          "notes": [
+            {
+              "title": "Controlling Bylaws Provisions",
+              "body": "Kept in the Bylaws to avoid conflicts: Director unanimous written consent, 50% Board and 30% Member quorums, electronic attendance, 10-50 day notice windows, and executive-session vote disclosure.",
+              "citations": [
+                "Bylaws Sections 2.10-2.12",
+                "Bylaws Sections 3.10 & 3.14(a)(v)"
+              ],
+              "links": [
+                {
+                  "label": "2011 Bylaws (PDF)",
+                  "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+                },
+                {
+                  "label": "2023 Bylaws Amendments (PDF)",
+                  "href": "/uploads/documents/bylaws/fcr_bylaws_partial_amendments_2023_05_23.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "statutory-rules",
@@ -46,7 +66,16 @@
         },
         {
           "id": "owner-forum",
-          "text": "Board meetings include an open comment period for Member questions and comments. Before any formal vote at an Owner or Board meeting, Owners (or designated representatives) may speak on the motion—with a reasonable number of speakers on each side if there are opposing views—until the chair closes comment."
+          "text": "Board meetings include an open comment period for Member questions and comments. Before any formal vote at an Owner or Board meeting, Owners (or designated representatives) may speak on the motion—with a reasonable number of speakers on each side if there are opposing views—until the chair closes comment.",
+          "notes": [
+            {
+              "title": "Statutory Comment Requirement",
+              "body": "Colorado law guarantees Owners or designated representatives a reasonable opportunity to speak before formal Board votes, including a reasonable number of speakers on opposing sides.",
+              "citations": [
+                "C.R.S. 38-33.3-308(2.5)"
+              ]
+            }
+          ]
         },
         {
           "id": "speaker-conduct",

@@ -263,7 +263,7 @@ test("splitCrsSegments links C.R.S. sections and ignores non-statute numbers", (
 
   assert.deepEqual(
     splitCrsSegments(
-      "section 7-136-106, C.R.S., section 24-71.3-105, C.R.S., and section 38-33-110 (7)",
+      "section 7-136-106, C.R.S., section 24-71.3-105, C.R.S., C.R.S. 13-21-109, and section 38-33-110 (7)",
     ).filter((s) => s.kind === "crs"),
     [
       {
@@ -277,6 +277,12 @@ test("splitCrsSegments links C.R.S. sections and ignores non-statute numbers", (
         text: "24-71.3-105",
         section: "24-71.3-105",
         href: "https://colorado.public.law/statutes/crs_24-71.3-105",
+      },
+      {
+        kind: "crs",
+        text: "C.R.S. 13-21-109",
+        section: "13-21-109",
+        href: "https://colorado.public.law/statutes/crs_13-21-109",
       },
       {
         kind: "crs",

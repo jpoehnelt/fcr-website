@@ -22,12 +22,43 @@
     {
       "id": "adoption-and-effective-date",
       "heading": "Adoption, Website Posting, and 30-Day Effective Date.",
-      "text": "Upon adoption, the Association shall send the adopted Policy and notice of its effective date in writing to all Lot Owners and Designated Contacts and post the Policy on the Association's website. Except for emergency policies or where Colorado statute requires an earlier date, no new or amended Policy shall take effect sooner than thirty (30) days after Board approval, written notice, and website posting."
+      "text": "Upon adoption, the Association shall send the adopted Policy and notice of its effective date in writing to all Lot Owners and Designated Contacts and post the Policy on the Association's website. Except for emergency policies or where Colorado statute requires an earlier date, no new or amended Policy shall take effect sooner than thirty (30) days after Board approval, written notice, and website posting.",
+      "notes": [
+        {
+          "title": "2015 Member Resolution (Open Counsel Check)",
+          "body": "Section 3 of the 2015 Member Resolution imposes the 30-day post-adoption wait; CCIOA does not require that delay once drafts are circulated for comment. Confirm with legal counsel whether amending this requires a Member vote.",
+          "excerpt": "2015 Resolution Section 3: \"No new policy or new regulation (except emergency policies or regulations) shall take effect prior to thirty days after written notice... and posted on the Association's web site.\"",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1)(b)(VII)"
+          ],
+          "links": [
+            {
+              "label": "2015 Member Resolution (PDF)",
+              "href": "/uploads/2012/05/Member-Resolution-Regarding-Board-Meeting-Notices-Agenda-and-Policy-Adoption-2015.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "amendments-affecting-fines",
       "heading": "Amendments Affecting Fines.",
-      "text": "Any amendment to the Schedule of Fines must also comply with the prior notice to Lot Owners required by the Bylaws."
+      "text": "Any amendment to the Schedule of Fines must also comply with the prior notice to Lot Owners required by the Bylaws.",
+      "notes": [
+        {
+          "title": "Bylaws Notice Requirement",
+          "body": "The Board may amend the Schedule of Fines by majority vote only after notice to all Owners.",
+          "citations": [
+            "Bylaws Section 5.2"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "website-and-records",

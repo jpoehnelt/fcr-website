@@ -11,11 +11,35 @@ export const PolicyListStyleSchema = z.enum([
 
 export type PolicyListStyle = z.infer<typeof PolicyListStyleSchema>;
 
+export const PolicyReferenceLinkSchema = z.object({
+  label: z.string().min(1),
+  href: z
+    .string()
+    .min(1)
+    .refine(
+      (value) => value.startsWith("/") || /^https?:\/\//.test(value),
+      "Reference href must be an internal path or http(s) URL",
+    ),
+});
+
+export type PolicyReferenceLink = z.infer<typeof PolicyReferenceLinkSchema>;
+
+export const PolicyClauseNoteSchema = z.object({
+  title: z.string().min(1).optional(),
+  body: z.string().min(1),
+  excerpt: z.string().min(1).optional(),
+  citations: z.array(z.string().min(1)).optional(),
+  links: z.array(PolicyReferenceLinkSchema).optional(),
+});
+
+export type PolicyClauseNote = z.infer<typeof PolicyClauseNoteSchema>;
+
 export interface PolicyClause {
   id: string;
   heading?: string;
   text?: string;
   listStyle?: PolicyListStyle;
+  notes?: PolicyClauseNote[];
   children?: PolicyClause[];
 }
 
@@ -27,6 +51,7 @@ export const PolicyClauseSchema: z.ZodType<PolicyClause> = z.lazy(() =>
     heading: z.string().min(1).optional(),
     text: z.string().min(1).optional(),
     listStyle: PolicyListStyleSchema.optional(),
+    notes: z.array(PolicyClauseNoteSchema).optional(),
     children: z.array(PolicyClauseSchema).optional(),
   }),
 );
@@ -63,6 +88,7 @@ export interface RenderedPolicyBlock {
   heading: string | null;
   body: string;
   plainText: string;
+  notes: PolicyClauseNote[];
 }
 
 const DEFAULT_STYLES_BY_DEPTH: readonly PolicyListStyle[] = [
@@ -131,6 +157,7 @@ export function flattenStructuredPolicy(
     heading: null,
     body: title,
     plainText: title,
+    notes: [],
   });
 
   if (doc.authority) {
@@ -143,6 +170,7 @@ export function flattenStructuredPolicy(
       heading: "AUTHORITY:",
       body: authority,
       plainText: `AUTHORITY: ${authority}`,
+      notes: [],
     });
   }
 
@@ -155,6 +183,7 @@ export function flattenStructuredPolicy(
     heading: "EFFECTIVE DATE:",
     body: effectiveDate,
     plainText: `EFFECTIVE DATE: ${effectiveDate}`,
+    notes: [],
   });
 
   for (const [introIdx, item] of (doc.intro ?? []).entries()) {
@@ -167,6 +196,7 @@ export function flattenStructuredPolicy(
       heading: null,
       body: text,
       plainText: text,
+      notes: [],
     });
   }
 
@@ -197,6 +227,7 @@ export function flattenStructuredPolicy(
           heading,
           body,
           plainText,
+          notes: clause.notes ?? [],
         });
       }
 
@@ -225,6 +256,7 @@ export function flattenStructuredPolicy(
       heading: null,
       body: text,
       plainText: text,
+      notes: [],
     });
   }
 

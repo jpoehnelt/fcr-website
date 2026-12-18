@@ -7,11 +7,35 @@
     {
       "id": "bylaws-framework",
       "heading": "Bylaws Framework.",
-      "text": "The duty to budget for reserves and the requirement that reserve funds remain segregated and be withdrawn strictly \"for the purposes for which they were deposited\" under Treasurer authorization and two-Director signature are governed by the Bylaws. In strict compliance with the Bylaws, reserve funds may be used only for capital component repair, replacement, or emergency capital needs and may not be used to cover operating budget overages."
+      "text": "The duty to budget for reserves and the requirement that reserve funds remain segregated and be withdrawn strictly \"for the purposes for which they were deposited\" under Treasurer authorization and two-Director signature are governed by the Bylaws. In strict compliance with the Bylaws, reserve funds may be used only for capital component repair, replacement, or emergency capital needs and may not be used to cover operating budget overages.",
+      "notes": [
+        {
+          "title": "Bylaws Reserve Restrictions",
+          "body": "Bylaws Sections 4.7 and 11.6 require segregated reserve funds and disallow using capital reserves to cover operating shortfalls.",
+          "citations": [
+            "Bylaws Sections 4.7 & 11.6"
+          ],
+          "links": [
+            {
+              "label": "2011 Bylaws (PDF)",
+              "href": "/uploads/documents/bylaws/Bylaws-Amended-and-Restated-December-17-2011-ocr.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "reserve-study-policy",
       "heading": "Reserve Study Policy (C.R.S. 38-33.3-209.5(1)(b)(IX)).",
+      "notes": [
+        {
+          "title": "Statutory Reserve Study Disclosures",
+          "body": "Colorado does not mandate conducting an external reserve study, but requires a written policy stating when studies are prepared, whether a funding plan and projected sources exist, and whether planning uses physical and financial analysis.",
+          "citations": [
+            "C.R.S. 38-33.3-209.5(1)(b)(IX)"
+          ]
+        }
+      ],
       "children": [
         {
           "id": "study-schedule",

@@ -10,10 +10,12 @@ import {
 import {
   flattenStructuredPolicy,
   formatClauseMarker,
+  PolicyClauseNoteSchema,
   renderStructuredPolicyToText,
   StructuredPolicyDocumentSchema,
 } from "../src/lib/governance-policy-schema.ts";
 
+const staticRoot = path.resolve("static");
 const versionsRoot = path.resolve("src/lib/data/governance-versions");
 
 test("formatClauseMarker formats all list styles deterministically", () => {
@@ -79,5 +81,62 @@ test("all 14 final.json documents validate, have unique clauseIds, and flatten 1
       blocks.map((block) => block.plainText),
       `${draft.id}/final.json flattened blocks do not match splitParagraphs(renderStructuredPolicyToText)`,
     );
+
+    for (const block of blocks) {
+      for (const note of block.notes) {
+        assert.equal(
+          plainText.includes(note.body),
+          false,
+          `${draft.id}/final.json leaked reference note body into adoptable plainText`,
+        );
+        for (const link of note.links ?? []) {
+          if (link.href.startsWith("/uploads/")) {
+            const diskPath = path.join(staticRoot, link.href.slice(1));
+            assert.ok(
+              fs.existsSync(diskPath),
+              `Missing static upload linked in ${draft.id} note: ${diskPath}`,
+            );
+          }
+        }
+      }
+    }
   }
+});
+
+test("PolicyClauseNoteSchema validates safe links and preserves notes only on RenderedPolicyBlock", () => {
+  const validNote = PolicyClauseNoteSchema.parse({
+    title: "Statutory basis",
+    body: "Sample reference note.",
+    excerpt: "Sample excerpt.",
+    citations: ["C.R.S. 38-33.3-209.5"],
+    links: [{ label: "Bylaws (PDF)", href: "/uploads/example.pdf" }],
+  });
+  assert.equal(validNote.title, "Statutory basis");
+
+  assert.throws(() =>
+    PolicyClauseNoteSchema.parse({
+      body: "Unsafe link.",
+      links: [{ label: "Bad", href: "javascript:alert(1)" }],
+    }),
+  );
+
+  const sampleDoc = StructuredPolicyDocumentSchema.parse({
+    id: "sample-policy",
+    title: "SAMPLE POLICY",
+    effectiveDate: "February 1, 2027",
+    sections: [
+      {
+        id: "clause-one",
+        heading: "Clause One.",
+        text: "Adoptable policy text.",
+        notes: [validNote],
+      },
+    ],
+  });
+
+  const blocks = flattenStructuredPolicy(sampleDoc);
+  const clauseBlock = blocks.find((b) => b.clauseId === "clause-one");
+  assert.equal(clauseBlock?.notes.length, 1);
+  assert.equal(clauseBlock?.notes[0].body, "Sample reference note.");
+  assert.equal(renderStructuredPolicyToText(sampleDoc).includes("Sample reference note."), false);
 });
