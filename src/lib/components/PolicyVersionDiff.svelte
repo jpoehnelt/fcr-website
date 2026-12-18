@@ -1048,7 +1048,7 @@
     {#snippet inlineReferenceDisclosure(notes: PolicyClauseNote[])}
       <details class="clause-ref-disclosure">
         <summary class="ref-disclosure-summary">
-          <span class="ref-disclosure-kicker">Reference note (not policy text):</span>
+          <span class="ref-disclosure-kicker">Note:</span>
           <span class="ref-disclosure-titles">
             {notes.map((n) => n.title ?? "Legal & governing-document note").join(" · ")}
           </span>
