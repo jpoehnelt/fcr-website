@@ -251,7 +251,15 @@
     index: number;
     clauseId: string | undefined;
     depth: number;
-    kind: "title" | "meta" | "intro" | "clause" | "bullet" | "footer" | "legacy";
+    kind:
+      | "title"
+      | "meta"
+      | "intro"
+      | "clause"
+      | "bullet"
+      | "footer"
+      | "signature"
+      | "legacy";
     marker: string | null;
     heading: string | null;
     body: string;
@@ -974,11 +982,27 @@
               class:is-title={row.kind === "title"}
               class:is-meta={row.kind === "meta"}
               class:is-footer={row.kind === "footer"}
+              class:is-signature={row.kind === "signature"}
               class:is-edited={hasOverride}
               class:is-commented={paraComments.length > 0}
             >
               <div class="para-main">
-                {#if isEditing}
+                {#if row.kind === "signature"}
+                  <p class="signature-certification">
+                    Adopted by the Board of Directors of Falls Creek Ranch Association, Inc. on
+                    <span class="blank-line" aria-label="adoption date"></span>.
+                  </p>
+                  <div class="signature-grid">
+                    <div>
+                      <div class="signature-line" aria-label="President signature"></div>
+                      <div class="signature-caption">President, Falls Creek Ranch Association, Inc.</div>
+                    </div>
+                    <div>
+                      <div class="signature-line" aria-label="Signature date"></div>
+                      <div class="signature-caption">Date</div>
+                    </div>
+                  </div>
+                {:else if isEditing}
                   {@render inlineEditBox(readBaseVersion, idx, hasOverride)}
                 {:else}
                   <div class="para-row">
@@ -1032,7 +1056,10 @@
                           <strong class="clause-heading">
                             <LinkedPolicyText text={row.heading} />
                           </strong>
-                          {#if row.body}
+                          {#if row.kind === "meta" && /^_+$/.test(row.body)}
+                            {" "}
+                            <span class="blank-line" aria-label="blank date"></span>
+                          {:else if row.body}
                             {" "}
                             <LinkedPolicyText text={row.body} />
                           {/if}
@@ -1563,6 +1590,44 @@
     color: var(--fcr-charcoal-soft, #525855);
   }
 
+  .blank-line {
+    display: inline-block;
+    min-width: 9.5rem;
+    border-bottom: 1px solid var(--fcr-charcoal-soft, #525855);
+    vertical-align: baseline;
+  }
+
+  .doc-paragraph.is-signature {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--fcr-aspen-line, #d6d1c4);
+  }
+
+  .signature-certification {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .signature-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(8rem, 0.9fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+
+  .signature-line {
+    height: 1.6rem;
+    border-bottom: 1px solid var(--fcr-charcoal, #1e2421);
+  }
+
+  .signature-caption {
+    margin-top: 0.3rem;
+    font-size: 0.78rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
   .doc-title-block {
     margin: 0;
     flex: 1 1 auto;
@@ -2057,7 +2122,19 @@
     }
   }
 
+  @media (max-width: 560px) {
+    .signature-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
   @media print {
+    .doc-paragraph.is-signature {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
     .toolbar,
     .para-actions,
     .clause-references,

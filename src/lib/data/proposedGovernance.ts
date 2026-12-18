@@ -57,7 +57,7 @@ function makeVersions(
     key: "final",
     label: "Board Working Draft",
     shortLabel: "Working Draft",
-    date: "February 1, 2027",
+    date: null,
   });
   return list;
 }
@@ -102,7 +102,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "30 days after approval, notice, and website posting (except emergency/statute)",
           proposed: "No 30-day delay; effective date blank",
-          final: "February 1, 2027 effective; keeps 30-day delay pending counsel review of 2015 Resolution",
+          final: "Effective date left blank pending adoption; keeps 30-day delay pending counsel review of 2015 Resolution",
         },
       },
       {

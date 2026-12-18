@@ -77,7 +77,8 @@ export type RenderedBlockKind =
   | "intro"
   | "clause"
   | "bullet"
-  | "footer";
+  | "footer"
+  | "signature";
 
 export interface RenderedPolicyBlock {
   index: number;
@@ -259,6 +260,18 @@ export function flattenStructuredPolicy(
       notes: [],
     });
   }
+
+  pushBlock({
+    clauseId: "footer.signature",
+    depth: 0,
+    kind: "signature",
+    marker: null,
+    heading: null,
+    body: "Adopted by the Board of Directors of Falls Creek Ranch Association, Inc.",
+    plainText:
+      "Adopted by the Board of Directors of Falls Creek Ranch Association, Inc. on ____________________. President: ______________________________ Date: ________________",
+    notes: [],
+  });
 
   return blocks;
 }
