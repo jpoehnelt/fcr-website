@@ -13,11 +13,15 @@ In November 2025, the Board presented a proposal to implement an automated gate.
 
 Here are the results of the vote on an automated gate.
 
-<iframe title="Automated gate proposal vote chart" class="w-full border-0" style="min-width: 500px; min-height: 400px" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTsCZAg814ZJrVvWG04GT2ebAz775_bKKjck6oSuhnHpM1EasqkcNDG8lpk-QzYxmEYmWfPr1spqq0z/pubchart?oid=403960307&amp;format=interactive"></iframe>
+<div class="not-prose my-6 overflow-x-auto border border-aspen-line bg-snow">
+<iframe title="Automated gate proposal vote chart" class="block w-full border-0" style="min-width: 500px; min-height: 400px" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTsCZAg814ZJrVvWG04GT2ebAz775_bKKjck6oSuhnHpM1EasqkcNDG8lpk-QzYxmEYmWfPr1spqq0z/pubchart?oid=403960307&amp;format=interactive"></iframe>
+</div>
 
 The following table includes the votes for the proposal, listing the voter emails and lot numbers as a hash. A hash is a secure, one-way code that replaces private information.
 
-<iframe title="Automated gate proposal anonymized votes" class="w-full border-0" style="min-width: 500px; min-height: 400px" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTsCZAg814ZJrVvWG04GT2ebAz775_bKKjck6oSuhnHpM1EasqkcNDG8lpk-QzYxmEYmWfPr1spqq0z/pubhtml?gid=770824715&amp;single=true&amp;widget=true&amp;headers=false"></iframe>
+<div class="not-prose my-6 overflow-x-auto border border-aspen-line bg-snow">
+<iframe title="Automated gate proposal anonymized votes" class="block w-full border-0" style="min-width: 500px; min-height: 400px" seamless frameborder="0" scrolling="no" src="https://docs.google.com/spreadsheets/d/e/2PACX-1vTsCZAg814ZJrVvWG04GT2ebAz775_bKKjck6oSuhnHpM1EasqkcNDG8lpk-QzYxmEYmWfPr1spqq0z/pubhtml?gid=770824715&amp;single=true&amp;widget=true&amp;headers=false"></iframe>
+</div>
 
 ## Information
 

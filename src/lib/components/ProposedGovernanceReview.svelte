@@ -1102,6 +1102,8 @@
   }
 
   .utility-center {
+    /* Anchors the adoption-rules popover so it cannot leave the viewport. */
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1109,7 +1111,6 @@
   }
 
   .inline-details {
-    position: relative;
     display: inline-block;
   }
 
@@ -1131,7 +1132,7 @@
     left: 0;
     top: calc(100% + 0.4rem);
     z-index: 20;
-    width: min(26rem, 85vw);
+    width: min(26rem, 100%);
     padding: 0.85rem 1rem;
     border: 1px solid var(--fcr-aspen-line, #d6d1c4);
     border-radius: 6px;
@@ -1143,6 +1144,7 @@
   }
 
   .details-popover ul {
+    list-style: disc;
     margin: 0;
     padding-left: 1.1rem;
   }
@@ -1158,9 +1160,17 @@
     align-items: start;
   }
 
+  /* Sits below the sticky site header and scrolls on short windows. */
   .policy-sidebar {
     position: sticky;
-    top: 1rem;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+  }
+
+  .filter-tab:focus-visible,
+  .policy-nav-item:focus-visible {
+    outline-offset: -2px;
   }
 
   .filter-tabs {
@@ -1250,6 +1260,7 @@
 
   .detail-pane {
     min-width: 0;
+    scroll-margin-top: 5rem;
   }
 
   .detail-header {
@@ -1266,6 +1277,7 @@
     font-size: 1.55rem;
     line-height: 1.2;
     color: var(--fcr-ponderosa, #1e4234);
+    text-wrap: balance;
   }
 
   .detail-meta {
@@ -1310,6 +1322,11 @@
     cursor: pointer;
   }
 
+  .notes-toggle-btn:hover,
+  .drawer-btn:hover {
+    border-color: var(--fcr-ponderosa, #1e4234);
+  }
+
   .notes-toggle-btn.has-items {
     border-color: var(--fcr-ponderosa, #1e4234);
     color: var(--fcr-ponderosa, #1e4234);
@@ -1317,6 +1334,7 @@
   }
 
   .notes-export-drawer {
+    scroll-margin-top: 5rem;
     margin-bottom: 1rem;
     padding: 0.9rem 1rem;
     border: 1px solid var(--fcr-aspen-line, #d6d1c4);
@@ -1400,6 +1418,11 @@
     color: var(--fcr-charcoal-soft, #525855);
     padding: 0.1rem;
     cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-start;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
   }
 
   .review-item-action:hover {
@@ -1455,6 +1478,7 @@
   .sticky-send-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     padding: 0.42rem 0.85rem;
     border: 1px solid var(--fcr-ponderosa, #1e4234);
@@ -1464,6 +1488,12 @@
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  .send-board-btn:hover:not(:disabled),
+  .sticky-send-btn:hover {
+    background: var(--fcr-pine-deep, #163d39);
+    border-color: var(--fcr-pine-deep, #163d39);
   }
 
   .send-board-btn:disabled {
@@ -1603,6 +1633,11 @@
     cursor: pointer;
   }
 
+  .context-drawer summary:hover,
+  .markdown-preview-details summary:hover {
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
   .context-drawer-body {
     padding: 0 0.95rem 0.95rem;
     border-top: 1px solid var(--fcr-aspen-line, #e2ded3);
@@ -1618,6 +1653,7 @@
   }
 
   .review-flags-list {
+    list-style: disc;
     margin: 0.65rem 0 0;
     padding-left: 1.15rem;
     font-size: 0.86rem;
@@ -1731,6 +1767,61 @@
       background: #fff;
       font-size: 0.88rem;
       color: var(--fcr-charcoal, #1e2421);
+    }
+  }
+
+  /* Narrow screens: label and action on one line, the text below at full width. */
+  @media (max-width: 780px) {
+    .review-group-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.15rem 0.5rem;
+    }
+
+    .review-item-tag {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .review-item-action {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .review-item-text {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .send-board-btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Touch: comfortable targets, and 16px fields so iOS does not zoom on focus. */
+  @media (pointer: coarse) {
+    .filter-tab,
+    .notes-toggle-btn,
+    .drawer-btn,
+    .send-board-btn,
+    .sticky-send-btn,
+    .mobile-select,
+    .copy-check-label,
+    .header-action-link,
+    .utility-link {
+      min-height: 2.75rem;
+    }
+
+    .review-item-action {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .mobile-select,
+    .feedback-cover-textarea {
+      font-size: 1rem;
     }
   }
 

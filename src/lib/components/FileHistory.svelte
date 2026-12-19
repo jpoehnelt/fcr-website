@@ -59,29 +59,31 @@
 {#if commits.length > 0}
 	<div class="not-prose mt-8 border-t border-aspen-line pt-4 text-sm">
 		<h3 class="mb-2 font-display text-base text-ponderosa">Page history</h3>
-		<ul class="flex flex-col gap-1.5">
+		<ul class="flex flex-col gap-2 sm:gap-1.5">
 			{#each commits as commit}
-				<li class="flex flex-wrap items-baseline gap-1.5">
+				<li class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
 					<a
-						class="max-w-[30ch] shrink-0 overflow-hidden text-ellipsis whitespace-nowrap text-creek-deep hover:underline"
+						class="min-w-0 break-words text-creek-deep underline-offset-4 hover:text-ponderosa hover:underline"
 						href={commit.html_url}
 						target="_blank"
 						rel="noopener"
 					>
 						{commit.commit.message.split('\n')[0]}
 					</a>
-					{#if commit.commit.author.date}
-						<time class="text-xs text-charcoal-soft" datetime={commit.commit.author.date}>
-							{new Date(commit.commit.author.date).toLocaleDateString('en-US', {
-								year: 'numeric',
-								month: 'short',
-								day: 'numeric'
-							})}
-						</time>
-					{/if}
-					{#if commit.commit.author.name}
-						<span class="text-xs text-charcoal-soft">by {commit.commit.author.name}</span>
-					{/if}
+					<span class="text-xs whitespace-nowrap text-charcoal-soft tabular-nums">
+						{#if commit.commit.author.date}
+							<time datetime={commit.commit.author.date}>
+								{new Date(commit.commit.author.date).toLocaleDateString('en-US', {
+									year: 'numeric',
+									month: 'short',
+									day: 'numeric'
+								})}
+							</time>
+						{/if}
+						{#if commit.commit.author.name}
+							by {commit.commit.author.name}
+						{/if}
+					</span>
 				</li>
 			{/each}
 		</ul>

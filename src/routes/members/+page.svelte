@@ -113,8 +113,10 @@
 
   <aside class="external-accounts" aria-labelledby="accounts-heading">
     <header>
-      <p class="portal-label">Separate sign-ins</p>
-      <h2 id="accounts-heading">Billing accounts</h2>
+      <div>
+        <p class="portal-label">Separate sign-ins</p>
+        <h2 id="accounts-heading">Billing accounts</h2>
+      </div>
       <p>These services open outside the Ranch website.</p>
     </header>
     <div class="portal-grid">
@@ -174,6 +176,10 @@
     padding-bottom: var(--space-4);
     border-bottom: 3px solid var(--fcr-meadow);
   }
+  .section-heading > div,
+  .external-accounts > header > div {
+    flex: none;
+  }
   .section-heading h2,
   .external-accounts h2 {
     margin: 0;
@@ -184,6 +190,8 @@
     max-width: 30rem;
     margin: 0;
     color: var(--fcr-charcoal-soft);
+    text-align: right;
+    text-wrap: balance;
   }
   .resource-links {
     display: grid;
@@ -193,9 +201,13 @@
     padding: 0;
     list-style: none;
   }
+  /* A lone card on the last row spans it instead of leaving empty cells. */
+  .resource-links li:last-child:nth-child(3n + 1) {
+    grid-column: 1 / -1;
+  }
   .resource-links a {
     display: grid;
-    min-height: 9rem;
+    height: 100%;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: start;
     gap: var(--space-3);
@@ -302,6 +314,8 @@
   }
   @media (max-width: 64rem) {
     .resource-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .resource-links li:last-child:nth-child(3n + 1) { grid-column: auto; }
+    .resource-links li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .portal-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 42rem) {
@@ -311,8 +325,9 @@
       flex-direction: column;
       gap: var(--space-2);
     }
+    .section-heading > p,
+    .external-accounts header > p:last-child { text-align: left; }
     .resource-links { grid-template-columns: minmax(0, 1fr); }
-    .resource-links a { min-height: 0; }
     .external-account {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-3);

@@ -728,6 +728,7 @@
     margin: 0;
     color: var(--fcr-ponderosa);
     font-size: var(--text-2xl);
+    text-wrap: balance;
   }
   .gate-heading nav {
     display: flex;
@@ -743,6 +744,9 @@
     text-transform: uppercase;
   }
   .gate-heading nav a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--fcr-aspen-line);
     background: var(--fcr-aspen);
@@ -750,6 +754,9 @@
     font-size: var(--text-sm);
     font-weight: 600;
     text-decoration: none;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
   .gate-heading nav a:hover {
     border-color: var(--fcr-creek);
@@ -788,6 +795,7 @@
     font-family: var(--font-display);
     font-size: var(--text-lg);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
   }
   .gate-problem,
   .loading-state {
@@ -833,7 +841,8 @@
     background: var(--fcr-snow);
     box-shadow: var(--shadow-sm);
     color: var(--fcr-charcoal);
-    scroll-margin-top: var(--space-7);
+    /* Clear the sticky site header when a "Jump to" link lands here. */
+    scroll-margin-top: 5.5rem;
   }
   #vehicles { border-top-color: var(--fcr-creek); }
   .visitors-card {
@@ -869,6 +878,7 @@
     color: var(--fcr-charcoal-soft);
     font-size: var(--text-xs);
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   .credential-state.active {
@@ -883,6 +893,7 @@
   }
   .pin-display {
     display: grid;
+    margin-top: var(--space-4);
     min-height: var(--space-8);
     place-items: center;
     border: 1px solid var(--fcr-aspen-line);
@@ -935,7 +946,10 @@
     border: 1px solid var(--fcr-aspen-line);
     background: color-mix(in srgb, var(--fcr-snow) 74%, var(--fcr-aspen));
   }
-  .plate-list li { padding: var(--space-2) var(--space-3); }
+  .plate-list li {
+    flex-wrap: wrap;
+    padding: var(--space-2) var(--space-3);
+  }
   .plate-list code {
     color: var(--fcr-ponderosa);
     font-size: var(--text-lg);
@@ -991,7 +1005,9 @@
     margin: var(--space-1) 0 0;
     color: var(--fcr-charcoal-soft);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
   }
+  .visitor-name-row strong { overflow-wrap: anywhere; }
   .visitor-status {
     padding: var(--space-1) var(--space-2);
     background: var(--fcr-aspen);
@@ -1017,9 +1033,16 @@
     border-color: var(--fcr-red-cliff);
     color: var(--fcr-red-cliff);
   }
+  /* Keep the destructive colour on hover; the outline variant would
+     otherwise swap it for the neutral muted fill and body text colour. */
+  :global(.revoke-button:hover) {
+    border-color: var(--fcr-cliff-deep);
+    background: color-mix(in srgb, var(--fcr-red-cliff) 10%, var(--fcr-snow));
+    color: var(--fcr-cliff-deep);
+  }
   .diagnostic {
     margin-top: var(--space-5);
-    padding: var(--space-4);
+    padding: var(--space-5) var(--space-6);
     border: 1px solid var(--fcr-aspen-line);
     background: var(--fcr-snow);
   }
@@ -1044,9 +1067,11 @@
     }
     .credential-grid { grid-template-columns: minmax(0, 1fr); }
     .visitors-card { grid-column: auto; }
-    .plate-list form,
     .visitor-list form { margin-left: 0; }
     .visitor-list :global(.revoke-button) { width: 100%; }
+    /* Comfortable touch targets for every gate action on small screens. */
+    .gate-dashboard :global(button) { min-height: 2.75rem; }
+    .plate-row :global(input) { min-height: 2.75rem; }
   }
   @media (max-width: 32rem) {
     .gate-page {
@@ -1054,7 +1079,8 @@
       padding-top: var(--space-4);
     }
     .gate-dashboard,
-    .credential-card { padding: var(--space-4); }
+    .credential-card,
+    .diagnostic { padding: var(--space-4); }
     .credential-heading {
       align-items: flex-start;
       flex-wrap: wrap;

@@ -46,7 +46,7 @@
 		{#if committee.members && committee.members.length > 0}
 			<div>
 				<h3 class="mb-2 text-sm font-medium text-charcoal">Members</h3>
-				<ul class="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-x-6">
+				<ul class="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-x-6 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
 					{#each committee.members as member}
 						<li class="border-t border-aspen-line py-2 text-charcoal">{member}</li>
 					{/each}

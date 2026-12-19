@@ -77,6 +77,15 @@
     background: color-mix(in srgb, var(--fcr-snow) 68%, var(--fcr-aspen));
     color: var(--fcr-charcoal-soft);
     text-decoration: none;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+  /* Inset so neighbouring tabs cannot paint over the focus ring. */
+  .member-sections a:focus-visible {
+    z-index: 1;
+    outline-offset: -3px;
+    border-radius: 0;
   }
   .member-sections a::before {
     position: absolute;
@@ -120,6 +129,14 @@
   .member-view {
     padding-top: var(--space-5);
   }
+  /* Five across gets tight before the two-row layout takes over. */
+  @media (max-width: 68rem) {
+    .member-sections a {
+      gap: var(--space-2);
+      padding-inline: var(--space-3);
+    }
+    .member-sections strong { font-size: var(--text-md); }
+  }
   @media (max-width: 50rem) {
     .member-sections {
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -141,5 +158,17 @@
     }
     .member-sections small { display: none; }
     .member-sections strong { font-size: var(--text-sm); }
+  }
+  /* Narrow phones: give the two longest labels half the row each. */
+  @media (max-width: 23rem) {
+    .member-sections a:nth-last-child(-n + 2) {
+      grid-column: span 2;
+    }
+    .member-sections a:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .member-sections a { transition: none; }
   }
 </style>

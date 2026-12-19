@@ -29,3 +29,18 @@
     <MemberMap />
   </MemberSectionTabs>
 </div>
+
+<style>
+  .member-launchpad {
+    width: min(calc(100% - (var(--space-5) * 2)), var(--container));
+    margin: 0 auto;
+    padding: var(--space-6) 0 var(--space-8);
+  }
+
+  @media (max-width: 32rem) {
+    .member-launchpad {
+      width: min(calc(100% - (var(--space-4) * 2)), var(--container));
+      padding-top: var(--space-4);
+    }
+  }
+</style>

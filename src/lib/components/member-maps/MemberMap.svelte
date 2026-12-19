@@ -816,6 +816,12 @@
     outline-offset: 2px;
   }
 
+  @media (pointer: coarse) {
+    summary {
+      min-height: 2.75rem;
+    }
+  }
+
   .legend-body {
     display: grid;
     gap: var(--space-4);

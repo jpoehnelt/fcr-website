@@ -42,7 +42,7 @@
   <Card.Root class="shadow-sm">
     <Card.Header>
       <Card.Title class="font-display text-2xl font-semibold text-ponderosa">
-        Member Sign In
+        <h1 class="leading-snug text-balance">Member Sign In</h1>
       </Card.Title>
       <Card.Description class="text-charcoal-soft">
         Enter the email address on file in the resident directory and we will send
@@ -75,6 +75,7 @@
               required
               autocomplete="email"
               placeholder="you@example.com"
+              class="h-11 px-3"
               aria-describedby="email-error"
               aria-invalid={fieldError ? "true" : undefined}
             />
@@ -87,7 +88,7 @@
               {fieldError ?? ""}
             </p>
           </div>
-          <Button type="submit">Email me a sign-in link</Button>
+          <Button type="submit" class="h-11">Email me a sign-in link</Button>
         </form>
       {/if}
     </Card.Content>
