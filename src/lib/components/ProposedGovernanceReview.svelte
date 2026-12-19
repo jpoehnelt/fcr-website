@@ -1449,6 +1449,7 @@
   }
 
   .utility-right {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1491,6 +1492,7 @@
   }
 
   .details-popover ul {
+    list-style: disc;
     margin: 0;
     padding-left: 1.1rem;
   }
@@ -1506,12 +1508,17 @@
     align-items: start;
   }
 
+  /* Sits below the sticky site header and scrolls on short windows. */
   .policy-sidebar {
     position: sticky;
     top: calc(var(--site-header-offset, 0px) + 0.75rem);
     max-height: calc(100vh - var(--site-header-offset, 0px) - 1.5rem);
     overflow-y: auto;
     padding-right: 0.15rem;
+  }
+
+  .policy-nav-item:focus-visible {
+    outline-offset: -2px;
   }
 
   .sidebar-search {
@@ -1663,6 +1670,7 @@
 
   .detail-pane {
     min-width: 0;
+    scroll-margin-top: 5rem;
   }
 
   .detail-header {
@@ -1679,6 +1687,7 @@
     font-size: 1.55rem;
     line-height: 1.2;
     color: var(--fcr-ponderosa, #1e4234);
+    text-wrap: balance;
   }
 
   .detail-meta {
@@ -1721,6 +1730,11 @@
     font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
+  }
+
+  .notes-toggle-btn:hover,
+  .drawer-btn:hover {
+    border-color: var(--fcr-ponderosa, #1e4234);
   }
 
   .notes-toggle-btn.has-items {
@@ -1858,6 +1872,11 @@
     color: var(--fcr-charcoal-soft, #525855);
     padding: 0.2rem;
     cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-start;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
   }
 
   .review-item-action:hover {
@@ -1918,6 +1937,7 @@
   .send-board-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 0.4rem;
     padding: 0.42rem 0.85rem;
     border: 1px solid var(--fcr-ponderosa, #1e4234);
@@ -1927,6 +1947,11 @@
     font-size: 0.82rem;
     font-weight: 600;
     cursor: pointer;
+  }
+
+  .send-board-btn:hover:not(:disabled) {
+    background: var(--fcr-pine-deep, #163d39);
+    border-color: var(--fcr-pine-deep, #163d39);
   }
 
   .send-board-btn:disabled {
@@ -2169,6 +2194,11 @@
     cursor: pointer;
   }
 
+  .context-drawer summary:hover,
+  .markdown-preview-details summary:hover {
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
   .context-drawer-body {
     padding: 0 0.95rem 0.95rem;
     border-top: 1px solid var(--fcr-aspen-line, #e2ded3);
@@ -2184,6 +2214,7 @@
   }
 
   .review-flags-list {
+    list-style: disc;
     margin: 0.65rem 0 0;
     padding-left: 1.15rem;
     font-size: 0.86rem;
@@ -2330,6 +2361,39 @@
       background: #fff;
       font-size: 0.88rem;
       color: var(--fcr-charcoal, #1e2421);
+    }
+  }
+
+  @media (max-width: 780px) {
+    .send-board-btn {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Touch: comfortable targets, and 16px fields so iOS does not zoom on focus. */
+  @media (pointer: coarse) {
+    .notes-toggle-btn,
+    .drawer-btn,
+    .send-board-btn,
+    .mobile-select,
+    .copy-check-label,
+    .header-action-link,
+    .utility-link,
+    .search-input,
+    .reviewed-toggle-btn,
+    .pager-btn {
+      min-height: 2.75rem;
+    }
+
+    .review-item-action {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .search-input,
+    .mobile-select,
+    .feedback-cover-textarea {
+      font-size: 1rem;
     }
   }
 

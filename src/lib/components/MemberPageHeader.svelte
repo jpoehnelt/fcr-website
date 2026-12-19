@@ -105,6 +105,7 @@
     color: var(--fcr-snow);
     font-size: clamp(2.1rem, 1.65rem + 2vw, 3.35rem);
     line-height: 1;
+    text-wrap: balance;
   }
   .lede {
     max-width: 42rem;
@@ -146,6 +147,11 @@
     border-color: var(--fcr-meadow);
     background: var(--fcr-snow);
     color: var(--fcr-ponderosa);
+  }
+  /* The default creek ring disappears against the ponderosa masthead. */
+  :global(.member-signout:focus-visible) {
+    outline: 2px solid var(--fcr-snow);
+    outline-offset: 2px;
   }
   .member-masthead.is-compact {
     padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-6));
@@ -190,6 +196,10 @@
       padding: var(--space-3) var(--space-4);
     }
     .account > div { margin-bottom: 0; }
+    :global(.member-signout) {
+      min-height: 2.75rem;
+      padding-inline: var(--space-4);
+    }
   }
   @media (max-width: 23rem) {
     .account {

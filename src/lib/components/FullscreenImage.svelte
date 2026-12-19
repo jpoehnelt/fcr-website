@@ -117,6 +117,8 @@
     right: 0.75rem;
     z-index: 1;
   }
+  /* Nothing to enlarge while the slot holds a loading or unavailable message. */
+  .image-surface:not(:has(:global(img))) :global(.fullscreen-button) { display: none; }
   .fullscreen-image:fullscreen {
     width: 100vw;
     height: 100vh;

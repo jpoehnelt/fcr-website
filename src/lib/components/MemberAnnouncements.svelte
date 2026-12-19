@@ -21,9 +21,11 @@
       <p>Ranch dispatch</p>
       <h2 id="announcements-heading">Member announcements</h2>
     </div>
-    <span class="notice-count">
-      {announcements.length} {announcements.length === 1 ? "notice" : "notices"}
-    </span>
+    {#if !unavailable}
+      <span class="notice-count">
+        {announcements.length} {announcements.length === 1 ? "notice" : "notices"}
+      </span>
+    {/if}
   </header>
 
   {#if unavailable}
@@ -109,6 +111,7 @@
     border-radius: 999px;
     color: var(--fcr-charcoal-soft);
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
   ol {
@@ -157,6 +160,7 @@
     margin: var(--space-1) 0 0;
     color: var(--fcr-ponderosa);
     font-size: clamp(var(--text-xl), 1.15rem + 0.8vw, var(--text-2xl));
+    text-wrap: balance;
   }
   .body {
     max-width: var(--measure);
@@ -181,7 +185,8 @@
   }
   .status a {
     display: inline-block;
-    margin-top: var(--space-3);
+    margin-top: var(--space-1);
+    padding-block: var(--space-2);
     font-weight: 600;
   }
   @media (max-width: 42rem) {

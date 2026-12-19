@@ -1838,6 +1838,11 @@
     cursor: default;
   }
 
+  .primary-btn:hover {
+    background: var(--fcr-pine-deep, #163d39);
+    border-color: var(--fcr-pine-deep, #163d39);
+  }
+
   .primary-btn {
     display: inline-flex;
     align-items: center;
@@ -1855,10 +1860,12 @@
   .diff-counts {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
     color: var(--fcr-charcoal-soft, #525855);
   }
 
   .jump-index {
+    font-variant-numeric: tabular-nums;
     font-size: 0.78rem;
     color: var(--fcr-charcoal-soft, #525855);
     min-width: 2.3rem;
@@ -1887,6 +1894,7 @@
   }
 
   .doc-paragraph {
+    scroll-margin-top: 5rem;
     position: relative;
     padding: 0.45rem 0;
     border-left: 2px solid transparent;
@@ -2170,6 +2178,7 @@
     line-height: 1.4;
     color: var(--fcr-ponderosa, #1e4234);
     letter-spacing: 0.01em;
+    text-wrap: balance;
   }
 
   .clause-marker {
@@ -2192,6 +2201,7 @@
   }
 
   .para-bullet-list {
+    list-style: disc;
     margin: 0;
     padding-left: 1.25rem;
     flex: 1 1 auto;
@@ -2240,7 +2250,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    opacity: 0.55;
+    /* Quiet until hovered, but still AA-legible at rest. */
+    opacity: 0.85;
     transition: opacity 0.12s ease;
     padding-top: 0.2rem;
   }
@@ -2259,7 +2270,7 @@
     justify-content: flex-end;
     gap: 0.3rem;
     margin-top: 0.35rem;
-    opacity: 0.65;
+    opacity: 0.85;
     transition: opacity 0.12s ease;
   }
 
@@ -2278,8 +2289,9 @@
   }
 
   @media (hover: none) {
-    .para-actions {
-      opacity: 0.85;
+    .para-actions,
+    .compare-block-actions {
+      opacity: 1;
     }
   }
 
@@ -2406,6 +2418,16 @@
     color: #78350f;
     padding: 0.15rem;
     cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    align-self: flex-start;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    border-radius: 3px;
+  }
+
+  .icon-delete-btn:hover {
+    background: #fde68a;
   }
 
   .general-notes {
@@ -2422,6 +2444,7 @@
 
   .general-note-input {
     flex: 1 1 auto;
+    min-width: 0;
     padding: 0.38rem 0.6rem;
     border: 1px solid var(--fcr-aspen-line, #d6d1c4);
     border-radius: 4px;
@@ -2466,6 +2489,11 @@
   .diff-active {
     outline: 2px solid var(--fcr-creek, #26606d);
     outline-offset: 2px;
+  }
+
+  /* The side-by-side table clips its children, so draw the marker inside. */
+  .side-row-group.diff-active {
+    outline-offset: -2px;
   }
 
   .diff-para {
@@ -2711,6 +2739,30 @@
       display: none;
     }
 
+    /* Label and actions on one line, the comment text below at full width. */
+    .comment-item:not(.is-editing) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.15rem 0.5rem;
+    }
+
+    .comment-meta {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .comment-item-actions {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: center;
+    }
+
+    .comment-body {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
     .side-row {
       grid-template-columns: 1fr;
     }
@@ -2725,6 +2777,40 @@
     .signature-grid {
       grid-template-columns: 1fr;
       gap: 1rem;
+    }
+  }
+
+  /* Touch: comfortable targets, and 16px fields so iOS does not zoom on focus. */
+  @media (pointer: coarse) {
+    .mode-btn,
+    .quiet-btn,
+    .icon-btn,
+    .primary-btn,
+    .version-select,
+    .toggle-check,
+    .general-note-input {
+      min-height: 2.75rem;
+    }
+
+    .icon-btn {
+      min-width: 2.75rem;
+      justify-content: center;
+    }
+
+    .micro-btn {
+      min-height: 2.25rem;
+      padding-inline: 0.6rem;
+    }
+
+    .icon-delete-btn {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+
+    .version-select,
+    .inline-textarea,
+    .general-note-input {
+      font-size: 1rem;
     }
   }
 

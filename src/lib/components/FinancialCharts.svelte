@@ -245,12 +245,21 @@
 			const fmtK = (v: number) =>
 				v >= 1000 ? '$' + Math.round(v / 1000) + 'K' : '$' + Math.round(v);
 
+			const isNarrow = (chart: { width: number }) => chart.width < 420;
+
 			const datalabelsBase = ChartDataLabels
 				? {
 						color: textColor,
 						anchor: 'end' as const,
 						align: 'top' as const,
-						font: { size: 11, weight: 'bold' as const },
+						// Shrink on phone-width canvases so neighbouring totals do not collide.
+						font: (ctx: any) => ({
+							size: isNarrow(ctx.chart) ? 9 : 11,
+							weight: 'bold' as const
+						}),
+						// A snow halo keeps totals readable where they sit on a bar or line.
+						textStrokeColor: '#ffffff',
+						textStrokeWidth: 3,
 						formatter: (v: number) => fmtK(v)
 					}
 				: undefined;
@@ -263,7 +272,11 @@
 				scales: {
 					x: {
 						grid: { display: false },
-						ticks: { color: textColor, font: { size: 13 } },
+						ticks: {
+							color: textColor,
+							// Smaller on phones so five fiscal-year labels fit without rotating.
+							font: (ctx: any) => ({ size: isNarrow(ctx.chart) ? 11 : 13 })
+						},
 						border: { color: mutedColor }
 					},
 					y: { display: false, grid: { display: false }, beginAtZero: true }
@@ -340,6 +353,8 @@
 				indigo,
 				'#f97316'
 			];
+			// White fails contrast on the lighter slices; use charcoal there.
+			const lightSlices = new Set([amber, green, pink, teal, '#f97316']);
 			if (cPie && !destroyed && chartData.pie) {
 				const pieLabels = chartData.pie.map((d: any) => d.label);
 				const pieValues = chartData.pie.map((d: any) => d.value);
@@ -379,7 +394,8 @@
 								...(ChartDataLabels
 									? {
 											datalabels: {
-												color: '#fff',
+												color: (ctx: any) =>
+													lightSlices.has(pieColors[ctx.dataIndex]) ? textColor : '#fff',
 												font: { size: 11, weight: 'bold' as const },
 												formatter: (v: number) => {
 													const pct = (v / total) * 100;
@@ -775,7 +791,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="5-Year Operating Expenses: Budget vs Actual chart">
 				<canvas bind:this={c1}></canvas>
 			</div>
 		</Card.Content>
@@ -792,7 +808,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[280px] w-full max-sm:h-[250px]">
+			<div class="relative h-[280px] w-full max-sm:h-[250px]" role="img" aria-label="Where Does Your Assessment Go? (FY 24-25) chart">
 				<canvas bind:this={cPie}></canvas>
 			</div>
 		</Card.Content>
@@ -809,7 +825,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="How Committee Spending Has Shifted Over 5 Years chart">
 				<canvas bind:this={cComm}></canvas>
 			</div>
 		</Card.Content>
@@ -826,7 +842,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Land Management: Gross Spend vs Net After Grants chart">
 				<canvas bind:this={c2}></canvas>
 			</div>
 		</Card.Content>
@@ -843,7 +859,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Road Costs: Before and After Chip Seal chart">
 				<canvas bind:this={c3}></canvas>
 			</div>
 		</Card.Content>
@@ -879,7 +895,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Chip Seal Loan: $250K at 7% Over 7 Years chart">
 				<canvas bind:this={cLoan}></canvas>
 			</div>
 		</Card.Content>
@@ -895,7 +911,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Water System: Revenue vs Operating Cost chart">
 				<canvas bind:this={cWR}></canvas>
 			</div>
 		</Card.Content>
@@ -911,7 +927,7 @@
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Water System: Operating Cost Breakdown chart">
 				<canvas bind:this={c4}></canvas>
 			</div>
 		</Card.Content>
@@ -924,7 +940,7 @@
 			>
 		</Card.Header>
 		<Card.Content>
-			<div class="relative h-[300px] w-full max-sm:h-[250px]">
+			<div class="relative h-[300px] w-full max-sm:h-[250px]" role="img" aria-label="Equipment Fleet: Maintenance Cost by Vehicle chart">
 				<canvas bind:this={cFleet}></canvas>
 			</div>
 		</Card.Content>

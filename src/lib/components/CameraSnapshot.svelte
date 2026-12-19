@@ -86,9 +86,9 @@
   {#if imageUrl}
     <img src={imageUrl} {alt} class="w-full rounded-lg" />
   {:else if unavailable}
-    <p role="status">The {label.toLowerCase()} camera is temporarily unavailable.</p>
+    <p role="status" class="camera-status">The {label.toLowerCase()} camera is temporarily unavailable.</p>
   {:else}
-    <p role="status">Loading camera snapshot…</p>
+    <p role="status" class="camera-status">Loading camera snapshot…</p>
   {/if}
   <noscript>
     <img src={`/api/${camera}-snapshot`} {alt} loading="lazy" class="w-full rounded-lg" />
@@ -99,3 +99,20 @@
     {/if}
   {/snippet}
 </FullscreenImage>
+
+<style>
+  /* Reads as an empty image frame rather than a stray paragraph, so the
+     unavailable and loading states sit in the same box the snapshot fills. */
+  .camera-status {
+    margin: 0;
+    padding: 2.5rem 1.25rem;
+    border: 1px dashed var(--fcr-aspen-line);
+    border-radius: var(--radius-lg);
+    background: var(--fcr-snow);
+    color: var(--fcr-charcoal-soft);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: balance;
+  }
+</style>

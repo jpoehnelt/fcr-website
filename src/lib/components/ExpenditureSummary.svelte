@@ -138,17 +138,17 @@
 		href="/uploads/documents/financial/fcr_chart_of_accounts.csv"
 		download
 	>
-		📥 Download raw data (CSV)
+		<span aria-hidden="true">📥</span> Download raw data (CSV)
 	</a>
 </p>
 
-<Table.Root class="my-4 border border-aspen-line">
+<Table.Root class="my-4 border border-aspen-line tabular-nums">
 	<Table.Header class="bg-meadow-soft">
 		<Table.Row class="hover:bg-transparent">
 			<Table.Head>Account</Table.Head>
 			<Table.Head>Category</Table.Head>
 			{#each years as yr}
-				<Table.Head class="text-right">{yr}</Table.Head>
+				<Table.Head class="text-right text-nowrap!">{yr}</Table.Head>
 			{/each}
 		</Table.Row>
 	</Table.Header>
@@ -183,13 +183,13 @@
 
 <h3 class="font-display text-lg text-ponderosa">Capital Expenditures</h3>
 
-<Table.Root class="my-4 border border-aspen-line">
+<Table.Root class="my-4 border border-aspen-line tabular-nums">
 	<Table.Header class="bg-meadow-soft">
 		<Table.Row class="hover:bg-transparent">
 			<Table.Head>Account</Table.Head>
 			<Table.Head>Category</Table.Head>
 			{#each years as yr}
-				<Table.Head class="text-right">{yr}</Table.Head>
+				<Table.Head class="text-right text-nowrap!">{yr}</Table.Head>
 			{/each}
 		</Table.Row>
 	</Table.Header>
@@ -209,10 +209,10 @@
 {#each yearDetails as yd}
 	<details class="my-3">
 		<summary
-			class="cursor-pointer select-none py-1.5 font-semibold text-ponderosa hover:text-creek-deep"
+			class="cursor-pointer select-none py-2 font-semibold text-ponderosa hover:text-creek-deep"
 			>{yd.fullYear} Detail (Actual vs Budget)</summary
 		>
-		<Table.Root class="my-4 border border-aspen-line">
+		<Table.Root class="my-4 border border-aspen-line tabular-nums">
 			<Table.Header class="bg-meadow-soft">
 				<Table.Row class="hover:bg-transparent">
 					<Table.Head>Account</Table.Head>

@@ -113,7 +113,7 @@
 
   .announcements li {
     display: grid;
-    padding: var(--space-4) 0;
+    padding: var(--space-1) 0;
     grid-template-columns: minmax(7.5rem, 0.25fr) 1fr;
     align-items: center;
     gap: var(--space-4);
@@ -125,6 +125,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
+    padding: var(--space-3) 0;
     color: var(--fcr-snow);
     text-decoration: none;
   }
@@ -133,6 +134,7 @@
     margin: 0;
     color: inherit;
     font-size: var(--text-lg);
+    text-wrap: balance;
   }
 
   .arrow {
@@ -142,12 +144,27 @@
   }
 
   .announcements a:hover .arrow { transform: translateX(var(--space-1)); }
+  .announcements a:hover h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--fcr-meadow);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .dispatch :global(:focus-visible) { outline-color: var(--fcr-snow); }
   .announcements li:last-child { border-bottom: 0; }
   .status { align-self: center; margin: 0; color: var(--fcr-meadow-soft); }
 
+  @media (max-width: 900px) {
+    .dispatch::after {
+      inset: -4.5rem -3.5rem auto auto;
+      width: 9rem;
+      height: 9rem;
+      border-width: 1.5rem;
+    }
+  }
+
   @media (max-width: 760px) {
     .dispatch-inner {
-      padding: var(--space-6) var(--space-4);
       grid-template-columns: 1fr;
       gap: var(--space-4);
     }
@@ -156,7 +173,12 @@
     .announcements { grid-column: 1; }
   }
 
+  @media (max-width: 620px) {
+    .dispatch-inner { padding-inline: var(--space-4); }
+  }
+
   @media (max-width: 420px) {
-    .announcements li { grid-template-columns: 1fr; gap: var(--space-1); }
+    .announcements li { padding: var(--space-4) 0 var(--space-1); grid-template-columns: 1fr; gap: var(--space-1); }
+    .announcements a { padding: var(--space-1) 0 var(--space-3); }
   }
 </style>

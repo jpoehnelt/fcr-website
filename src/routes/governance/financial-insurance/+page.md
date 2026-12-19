@@ -84,7 +84,7 @@ Below are financial and insurance documents for Falls Creek Ranch.
 ## Archived Documents
 
 <details>
-<summary>View Archived Financial and Insurance Documents</summary>
+<summary class="cursor-pointer select-none py-2 font-semibold text-ponderosa hover:text-creek-deep">View Archived Financial and Insurance Documents</summary>
 
 ### Archived Insurance
 

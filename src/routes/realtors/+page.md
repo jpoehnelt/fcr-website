@@ -49,10 +49,12 @@ The following information is provided to assist with completing the **Common Int
 
 Complete and sign the [Property Transfer Information and HOA Compliance Confirmation](/uploads/documents/forms/property_transfer_information_and_hoa_compliance_confirmation_2023.pdf) and mail it with the fee to:
 
-Falls Creek Ranch Association, Inc.
-c/o Treasurer
-6350 Falls Creek Main
-Durango, CO 81301
+<address class="not-italic">
+  Falls Creek Ranch Association, Inc.<br />
+  c/o Treasurer<br />
+  6350 Falls Creek Main<br />
+  Durango, CO 81301
+</address>
 
 ### Are there any special assessments?
 
@@ -88,7 +90,7 @@ Water charges (base fee + usage fee) are separate from HOA dues and are billed m
 Here are the available internet service options in Falls Creek Ranch:
 
 <details>
-<summary><h4 style="display: inline;">Starlink</h4></summary>
+<summary class="cursor-pointer py-2"><h3 class="inline text-[1em]">Starlink</h3></summary>
 
 -   **Type:** Low Earth Orbit Satellite
 -   **Speed:** Up to 300Mbps download, 20-25Mbps upload (average)
@@ -100,7 +102,7 @@ Here are the available internet service options in Falls Creek Ranch:
 </details>
 
 <details>
-<summary><h4 style="display: inline;">Visionary Wireless</h4></summary>
+<summary class="cursor-pointer py-2"><h3 class="inline text-[1em]">Visionary Wireless</h3></summary>
 
 -   **Type:** Fixed Wireless (WISP)
 -   **Speed:** Up to 25Mbps
@@ -112,7 +114,7 @@ Here are the available internet service options in Falls Creek Ranch:
 </details>
 
 <details>
-<summary><h4 style="display: inline;">LTE/5G (Backup Option)</h4></summary>
+<summary class="cursor-pointer py-2"><h3 class="inline text-[1em]">LTE/5G (Backup Option)</h3></summary>
 
 -   **Type:** Cellular
 -   **Features:** DIY setup with cellular modems required, no direct carrier home 5G services available in FCR
@@ -121,7 +123,7 @@ Here are the available internet service options in Falls Creek Ranch:
 </details>
 
 <details>
-<summary><h4 style="display: inline;">HughesNet/Viasat (Not Recommended)</h4></summary>
+<summary class="cursor-pointer py-2"><h3 class="inline text-[1em]">HughesNet/Viasat (Not Recommended)</h3></summary>
 
 Geostationary satellite services (HughesNet, Viasat) are not recommended due to high latency, data caps, and limited performance.
 

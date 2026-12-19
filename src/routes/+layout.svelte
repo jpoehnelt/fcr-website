@@ -89,8 +89,11 @@
     return page.url.pathname.startsWith(section.root + "/") || page.url.pathname === section.root;
   }
 
+  // Nav hrefs end in "/" but SvelteKit serves these routes without it, so compare without it.
+  const withoutTrailingSlash = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
+
   function ariaCurrent(href: string): "page" | undefined {
-    return page.url.pathname === href ? "page" : undefined;
+    return withoutTrailingSlash(page.url.pathname) === withoutTrailingSlash(href) ? "page" : undefined;
   }
 
   const desktopTriggerClass = (current: boolean) =>
@@ -102,20 +105,20 @@
 
   const mobileLinkClass = (current: boolean) =>
     cn(
-      "block rounded-md px-3 py-2 text-sm text-charcoal-soft hover:bg-aspen hover:text-ponderosa",
+      "flex min-h-11 items-center rounded-md px-3 py-2 text-sm text-charcoal-soft hover:bg-aspen hover:text-ponderosa",
       current && "font-semibold text-creek-deep",
     );
 </script>
 
 <a
-  class="sr-only focus:not-sr-only fixed left-4 top-2 z-100 rounded-b-md bg-ponderosa px-4 py-2 font-semibold text-snow"
+  class="fixed left-4 top-0 z-100 -translate-y-full rounded-b-md bg-ponderosa px-4 py-2 font-semibold text-snow focus:translate-y-0"
   href="#main"
 >
   Skip to content
 </a>
 
 <header class="sticky top-0 z-50 border-b border-aspen-line bg-snow">
-  <div class="mx-auto flex max-w-[var(--container)] items-center gap-5 px-4 py-3 md:px-5">
+  <div class="mx-auto flex max-w-[var(--container)] items-center gap-3 px-4 py-3 md:px-5 xl:gap-5">
     <a class="block shrink-0" href="/">
       <img
         src="/brand/logo-wordmark-only.svg"
@@ -190,7 +193,7 @@
     <Sheet.Root bind:open={mobileOpen}>
       <Sheet.Trigger>
         {#snippet child({ props })}
-          <Button {...props} variant="outline" size="icon" class="ml-auto shrink-0 lg:hidden">
+          <Button {...props} variant="outline" size="icon" class="size-11 shrink-0 bg-transparent text-ponderosa hover:bg-aspen lg:hidden">
             <MenuIcon />
             <span class="sr-only">Open menu</span>
           </Button>
@@ -232,15 +235,23 @@
               {/if}
             </div>
           {/each}
-          <a href="/contact-us/" class="border-b border-aspen-line py-3 font-semibold text-ponderosa">
+          <a
+            href="/contact-us/"
+            aria-current={ariaCurrent("/contact-us/")}
+            class="border-b border-aspen-line py-3 font-semibold text-ponderosa aria-[current=page]:text-creek-deep"
+          >
             Contact
           </a>
-          <a href="/realtors/" class="border-b border-aspen-line py-3 font-semibold text-ponderosa">
+          <a
+            href="/realtors/"
+            aria-current={ariaCurrent("/realtors/")}
+            class="border-b border-aspen-line py-3 font-semibold text-ponderosa aria-[current=page]:text-creek-deep"
+          >
             Realtors
           </a>
           <Button
             href="/residents/logins/"
-            class="mt-4 bg-red-cliff text-snow hover:bg-cliff-deep"
+            class="mt-4 h-11 bg-red-cliff text-snow hover:bg-cliff-deep"
           >
             Resident logins
           </Button>
@@ -254,7 +265,7 @@
   {@render children()}
 </main>
 
-<footer class={page.url.pathname === "/" ? "" : "mt-16"}>
+<footer class={cn("[&_:focus-visible]:outline-snow", page.url.pathname !== "/" && "mt-16")}>
   <div class="bg-ponderosa text-aspen">
     <div class="mx-auto grid max-w-[var(--container)] gap-12 px-4 py-12 md:grid-cols-[1.4fr_1fr_1.2fr] md:px-5 md:py-14">
       <div>
@@ -271,9 +282,12 @@
         </p>
       </div>
 
-      <nav class="[&_a]:text-snow [&_a:hover]:underline [&_a:hover]:decoration-meadow" aria-label="Footer">
+      <nav
+        class="[&_a]:inline-block [&_a]:py-1 [&_a]:text-snow [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:hover]:decoration-meadow"
+        aria-label="Footer"
+      >
         <h2 class="mb-3 font-display text-base text-meadow">Around the Ranch</h2>
-        <ul class="grid gap-2 text-sm">
+        <ul class="grid text-sm">
           <li><a href="/residents/living-here/">Living Here</a></li>
           <li><a href="/residents/calendar/">Calendar</a></li>
           <li><a href="/governance/minutes/">Agenda &amp; Minutes</a></li>
@@ -283,14 +297,16 @@
         </ul>
       </nav>
 
-      <div class="[&_a]:text-snow [&_a:hover]:decoration-meadow">
+      <div
+        class="[&_a]:text-snow [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:hover]:decoration-meadow [&_li_a]:inline-block [&_li_a]:py-1 [&_p_a]:underline"
+      >
         <h2 class="mb-3 font-display text-base text-meadow">Get in touch</h2>
         <p class="mb-3 max-w-[36ch] text-sm leading-relaxed">
           Questions for the board or a committee?
           <a href="/contact-us/">Contact us</a> or write to
           <a href="mailto:board@fallscreekranch.org">board@fallscreekranch.org</a>.
         </p>
-        <ul class="grid gap-2 text-sm">
+        <ul class="grid text-sm">
           <li>
             <a class="font-semibold" href={WATER_BILLING_PORTAL_URL} target="_blank" rel="noopener">
               Water bills &nearr;

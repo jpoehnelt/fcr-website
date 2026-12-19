@@ -338,6 +338,7 @@
     color: rgba(255, 255, 255, 0.93);
     font-size: var(--text-lg);
     line-height: 1.55;
+    text-wrap: pretty;
   }
 
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
@@ -362,7 +363,7 @@
   .field-notes dl div { padding: 0.9rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
   .field-notes dl div:last-child { border-bottom: 0; }
   .field-notes dt { font-family: var(--font-display); font-size: 1.8rem; line-height: 1; }
-  .field-notes dd { margin: 0.3rem 0 0; color: rgba(255, 255, 255, 0.76); font-size: 0.78rem; line-height: 1.3; }
+  .field-notes dd { margin: 0.35rem 0 0; color: rgba(255, 255, 255, 0.92); font-size: var(--text-xs); line-height: 1.3; }
 
   .trailhead { background: var(--fcr-pine-deep); color: var(--fcr-snow); }
   .trailhead-inner { display: grid; max-width: var(--container); margin: 0 auto; padding: 0 var(--space-5); grid-template-columns: 17rem minmax(0, 1fr); }
@@ -373,6 +374,7 @@
   .trailhead li { min-width: 0; border-right: 1px solid color-mix(in srgb, var(--fcr-snow) 18%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--fcr-snow) 18%, transparent); }
   .trailhead a { display: grid; min-height: 8.5rem; padding: var(--space-5); grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); color: var(--fcr-snow); text-decoration: none; transition: background 150ms var(--ease-out); }
   .trailhead a:hover { background: color-mix(in srgb, var(--fcr-snow) 7%, transparent); }
+  .trailhead a:focus-visible { outline-offset: -3px; }
   .route-copy { min-width: 0; }
   .route-copy strong { display: block; font-family: var(--font-display); font-size: var(--text-md); line-height: 1.25; }
   .route-copy small { display: block; margin-top: var(--space-2); color: color-mix(in srgb, var(--fcr-snow) 65%, transparent); font-size: var(--text-xs); line-height: 1.35; }
@@ -386,12 +388,13 @@
   .about-index strong { display: block; margin-top: 1.8rem; font-family: var(--font-display); font-size: clamp(3.5rem, 6vw, 5.5rem); line-height: 0.8; }
   .about-index small { display: block; margin-top: 0.8rem; color: var(--fcr-charcoal-soft); }
   .about-copy .eyebrow { color: var(--fcr-red-cliff); }
-  .about-copy h2 { max-width: 11ch; margin: 0 0 1.5rem; font-size: clamp(2.6rem, 5vw, 4.75rem); line-height: 0.98; letter-spacing: -0.025em; }
-  .about-intro { max-width: 40ch; margin: 0 0 1.6rem; font-size: 1.3rem; line-height: 1.5; }
+  .about-copy h2 { max-width: 11ch; margin: 0 0 1.5rem; font-size: clamp(2.6rem, 5vw, 4.75rem); line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
+  .about-intro { max-width: 40ch; margin: 0 0 1.6rem; font-size: 1.3rem; line-height: 1.5; text-wrap: pretty; }
   .about-columns { display: grid; max-width: 46rem; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
   .about-columns p { margin: 0; color: var(--fcr-charcoal-soft); }
   .about-links { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; margin: 2rem 0 0; }
-  .about-links a { color: var(--fcr-creek-deep); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+  .about-links a { color: var(--fcr-creek-deep); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; transition: color 150ms var(--ease-out); }
+  .about-links a:hover { color: var(--fcr-ponderosa); }
   .about-links span { margin-left: 0.3rem; }
 
   .work-photo { margin: 0; align-self: start; }
@@ -451,7 +454,7 @@
     .hero-lede { font-size: 1.05rem; }
     .hero-actions { display: grid; grid-template-columns: 1fr 1fr; }
     .button { padding-inline: 0.75rem; }
-    .trailhead-heading { display: block; }
+    .trailhead-heading { display: block; padding-inline: var(--space-4); }
     .trailhead-heading p { display: block; margin-bottom: var(--space-2); }
     .trailhead ul { grid-template-columns: 1fr; }
     .trailhead a { min-height: 6.5rem; padding: var(--space-4); }

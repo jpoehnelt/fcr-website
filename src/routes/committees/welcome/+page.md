@@ -25,6 +25,6 @@ The Welcome Committee contacts and meets with new residents to help orient them 
 
 The committee provides a welcome packet with helpful information. Please note that some information may be outdated.
 
-<embed src="/uploads/documents/fcr_welcome_packet_20241023.pdf#navpanes=0" type="application/pdf" width="100%" height="1000px"/>
+<embed src="/uploads/documents/fcr_welcome_packet_20241023.pdf#navpanes=0" type="application/pdf" width="100%" height="1000px" class="block w-full rounded-lg border border-aspen-line bg-snow" style="height: min(1000px, 85vh);"/>
 
 <FileHistory file="src/routes/committees/welcome/+page.md" />

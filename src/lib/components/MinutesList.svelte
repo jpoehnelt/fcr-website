@@ -39,9 +39,9 @@
 						href={minute.url}
 						target="_blank"
 						rel="noopener"
-						class="flex items-center gap-3 px-4 py-2 text-creek-deep transition-colors hover:bg-aspen"
+						class="flex items-center gap-3 px-4 py-2 text-creek-deep transition-colors hover:bg-aspen focus-visible:-outline-offset-2"
 					>
-						<FileText class="size-4 shrink-0 text-charcoal-soft" />
+						<FileText class="size-4 shrink-0 text-charcoal-soft" aria-hidden="true" />
 						<span>{minute.label}</span>
 					</a>
 				{:else}

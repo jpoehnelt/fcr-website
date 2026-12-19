@@ -224,6 +224,7 @@
   }
 
   .privacy-note strong {
+    flex: none;
     color: var(--fcr-ponderosa);
     font-family: var(--font-display);
     font-size: var(--text-lg);
@@ -268,8 +269,9 @@
   }
 
   .search-field:focus-within {
-    border-color: var(--fcr-creek);
-    outline: 3px solid color-mix(in srgb, var(--fcr-creek) 20%, transparent);
+    border-color: var(--fcr-creek-deep);
+    outline: 2px solid var(--fcr-creek-deep);
+    outline-offset: 2px;
   }
 
   .search-field :global(svg) {
@@ -287,6 +289,12 @@
     background: transparent;
     color: var(--fcr-charcoal);
     font: inherit;
+    text-overflow: ellipsis;
+  }
+
+  .search-field input::placeholder {
+    color: var(--fcr-charcoal-soft);
+    opacity: 1;
   }
 
   .result-count {
@@ -294,6 +302,7 @@
     padding-bottom: 0.8rem;
     color: var(--fcr-charcoal-soft);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
@@ -393,9 +402,11 @@
   }
 
   .person h2 {
+    min-width: 0;
     margin: 0;
     color: var(--fcr-ponderosa);
     font-size: var(--text-xl);
+    overflow-wrap: anywhere;
   }
 
   .role {
@@ -448,6 +459,21 @@
 
   .contact-list a {
     overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Give mailto/tel links a comfortable tap height on touch screens. */
+  @media (pointer: coarse) {
+    .contact-list {
+      gap: 0;
+      margin-top: var(--space-2);
+    }
+
+    .contact-list a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+    }
   }
 
   .contact-list small {
@@ -502,6 +528,11 @@
     margin-top: var(--space-3);
   }
 
+  .directory-alert h2,
+  .empty-state h2 {
+    font-size: var(--text-xl);
+  }
+
   .empty-state button {
     margin-top: var(--space-4);
     padding: 0.7rem 1rem;
@@ -511,6 +542,19 @@
     font: inherit;
     font-weight: 700;
     cursor: pointer;
+    min-height: 2.75rem;
+    transition:
+      background-color 150ms var(--ease-out),
+      color 150ms var(--ease-out);
+  }
+
+  .empty-state button:hover {
+    background: var(--fcr-creek-deep);
+    color: var(--fcr-snow);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .empty-state button { transition: none; }
   }
 
   @media (max-width: 800px) {
@@ -533,7 +577,11 @@
     .directory-tools {
       grid-template-columns: 1fr;
       top: 4rem;
-      margin-inline: calc(var(--space-2) * -1);
+    }
+
+    .search-field {
+      gap: var(--space-2);
+      padding: 0 var(--space-3);
     }
 
     .directory-tools label {
