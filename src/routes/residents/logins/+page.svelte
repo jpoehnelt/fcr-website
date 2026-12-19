@@ -138,7 +138,9 @@
     max-width: 13ch;
     margin: 0;
     color: var(--fcr-ponderosa);
-    font-size: var(--text-4xl);
+    font-size: var(--text-display);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 
@@ -157,7 +159,7 @@
   article {
     --destination-accent: var(--fcr-meadow);
     display: grid;
-    grid-template-columns: minmax(10rem, 0.55fr) minmax(18rem, 1.2fr) minmax(12rem, auto);
+    grid-template-columns: minmax(10rem, 0.55fr) minmax(18rem, 1.2fr) 14rem;
     gap: var(--space-6);
     align-items: center;
     padding: var(--space-7) var(--space-5);
@@ -201,6 +203,7 @@
     margin: 0;
     color: var(--fcr-ponderosa);
     font-size: var(--text-2xl);
+    text-wrap: balance;
   }
 
   .destination-copy p {
@@ -275,7 +278,7 @@
     }
 
     .intro > p:last-child {
-      font-size: var(--text-base);
+      font-size: var(--text-md);
     }
 
     article {

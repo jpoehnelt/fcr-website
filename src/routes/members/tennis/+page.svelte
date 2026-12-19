@@ -113,15 +113,15 @@
     <div class="tennis-container">
       {#if form?.bannerError}
         <Alert.Root variant="destructive" class="mb-4">
-          <AlertCircleIcon class="size-4" />
+          <AlertCircleIcon class="size-4" aria-hidden="true" />
           <Alert.Title>Reservation Notice</Alert.Title>
           <Alert.Description>{form.bannerError}</Alert.Description>
         </Alert.Root>
       {/if}
 
       {#if form?.successMessage}
-        <Alert.Root class="mb-4 border-green-700 bg-green-50 text-green-900">
-          <CheckCircle2Icon class="size-4 text-green-700" />
+        <Alert.Root role="status" class="mb-4 border-meadow bg-meadow-soft/40 text-ponderosa">
+          <CheckCircle2Icon class="size-4 text-ponderosa" aria-hidden="true" />
           <Alert.Title>Success</Alert.Title>
           <Alert.Description>{form.successMessage}</Alert.Description>
         </Alert.Root>
@@ -129,10 +129,10 @@
 
       {#if !isConfigured}
         <!-- Unconfigured or Service Error state -->
-        <Card.Root class="border-dashed border-charcoal-line/70 bg-snow">
+        <Card.Root class="border border-dashed border-aspen-line bg-snow">
           <Card.Header>
             <Card.Title class="flex items-center gap-2 font-display text-xl text-ponderosa">
-              <CalendarCheckIcon class="size-5 text-creek-deep" />
+              <CalendarCheckIcon class="size-5 shrink-0 text-creek-deep" aria-hidden="true" />
               Court Reservations System Status
             </Card.Title>
             <Card.Description>
@@ -145,14 +145,14 @@
           </Card.Header>
           <Card.Content class="space-y-4 text-sm text-charcoal-soft">
             {#if !data.dashboard.configured && data.dashboard.serviceError}
-              <div class="rounded-md border border-red-300 bg-red-50 p-4 text-xs font-mono text-red-900 break-words">
+              <div class="rounded-md border border-destructive/40 bg-destructive/5 p-4 font-mono text-xs text-cliff-deep [overflow-wrap:anywhere]">
                 <strong>Error detail:</strong> {data.dashboard.serviceError}
               </div>
             {/if}
             <p>
               Please verify the following configuration items:
             </p>
-            <ol class="list-decimal space-y-2 pl-5">
+            <ol class="list-decimal space-y-2 pl-5 [overflow-wrap:anywhere]">
               <li>
                 <strong>Calendar Sharing:</strong> In Google Calendar Settings &rarr; <em>Share with specific people or groups</em>, ensure the calendar is shared with the website service account <code>{(!data.dashboard.configured && data.dashboard.serviceAccount) || "GOOGLE_SERVICE_ACCOUNT_EMAIL"}</code> with permission <strong>"Make changes to events"</strong>.
               </li>
@@ -163,7 +163,7 @@
                 <strong>Calendar ID:</strong> Confirm the calendar ID is <code>{(!data.dashboard.configured && data.dashboard.calendarId) || "GOOGLE_TENNIS_CALENDAR_ID"}</code>.
               </li>
             </ol>
-            <p class="text-xs text-charcoal-muted">
+            <p class="text-xs text-charcoal-soft">
               For assistance, contact <a href="mailto:website@fallscreekranch.org" class="underline">website@fallscreekranch.org</a>.
             </p>
           </Card.Content>
@@ -173,7 +173,7 @@
         <aside class="court-rules-strip" aria-label="Court guidelines">
           <div class="rules-summary">
             <div class="rules-badge">
-              <InfoIcon class="size-4 text-creek-deep" />
+              <InfoIcon class="size-4 text-creek-deep" aria-hidden="true" />
               <span>Court Rules</span>
             </div>
             <p>
@@ -195,7 +195,7 @@
         {#if cfg.userReservations.length > 0}
           <section class="user-reservations-section" aria-labelledby="my-reservations-heading">
             <h2 id="my-reservations-heading" class="section-title">
-              <CalendarCheckIcon class="size-5 text-ponderosa" />
+              <CalendarCheckIcon class="size-5 text-ponderosa" aria-hidden="true" />
               My Upcoming Reservations
             </h2>
             <div class="user-reservations-grid">
@@ -226,14 +226,14 @@
                     <Button
                       type="submit"
                       variant="outline"
-                      size="sm"
-                      class="border-red-300 text-red-700 hover:bg-red-50 hover:text-red-800"
+                      class="cancel-button"
                       disabled={cancellingId === res.id}
+                      aria-busy={cancellingId === res.id}
                     >
                       {#if cancellingId === res.id}
-                        <Loader2Icon class="mr-1 size-3 animate-spin" />
+                        <Loader2Icon class="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                       {:else}
-                        <Trash2Icon class="mr-1 size-3" />
+                        <Trash2Icon class="size-3.5" aria-hidden="true" />
                       {/if}
                       Cancel
                     </Button>
@@ -254,13 +254,14 @@
               onclick={() => shiftDay(-1)}
               aria-label="Previous day"
             >
-              <ChevronLeftIcon class="size-4" />
+              <ChevronLeftIcon class="size-4" aria-hidden="true" />
               <span>Previous</span>
             </button>
             <button
               type="button"
               class="day-nav-btn day-today-btn"
               class:active={cfg.selectedDate === cfg.todayDate}
+              aria-current={cfg.selectedDate === cfg.todayDate ? "date" : undefined}
               onclick={() => handleDateChange(cfg.todayDate)}
             >
               Today
@@ -273,12 +274,12 @@
               aria-label="Next day"
             >
               <span>Next</span>
-              <ChevronRightIcon class="size-4" />
+              <ChevronRightIcon class="size-4" aria-hidden="true" />
             </button>
           </div>
 
           <div class="date-picker-wrapper">
-            <CalendarIcon class="pointer-events-none absolute left-3 size-4 text-creek-deep" />
+            <CalendarIcon class="pointer-events-none absolute left-3 size-4 text-creek-deep" aria-hidden="true" />
             <input
               type="date"
               class="date-picker-input"
@@ -295,7 +296,7 @@
           <!-- Daily Timeline -->
           <div class="timeline-column">
             <div class="timeline-header">
-              <h3>{formatDateLongDisplay(cfg.selectedDate)}</h3>
+              <h2>{formatDateLongDisplay(cfg.selectedDate)}</h2>
               <span class="slot-count">
                 {cfg.dayReservations.length} {cfg.dayReservations.length === 1 ? 'reservation' : 'reservations'}
               </span>
@@ -304,6 +305,7 @@
             <div class="timeline-list" role="list">
               {#each cfg.timeline as slot (slot.timeStr)}
                 <div
+                  role="listitem"
                   class="timeline-slot"
                   class:reserved={slot.reserved}
                   class:is-past={slot.isPast}
@@ -330,6 +332,7 @@
                         <button
                           type="button"
                           class="quick-book-btn"
+                          aria-label={`Book this time: ${slot.timeFormatted}`}
                           onclick={() => pickSlot(slot.timeStr)}
                         >
                           Book this time
@@ -344,10 +347,10 @@
 
           <!-- Booking Form Card -->
           <div class="booking-column">
-            <Card.Root id="booking-card" class="booking-card sticky top-4 shadow-sm">
+            <Card.Root id="booking-card" class="booking-card sticky top-20 scroll-mt-20 shadow-sm">
               <Card.Header>
                 <Card.Title class="flex items-center gap-2 font-display text-xl text-ponderosa">
-                  <CalendarCheckIcon class="size-5 text-creek-deep" />
+                  <CalendarCheckIcon class="size-5 shrink-0 text-creek-deep" aria-hidden="true" />
                   Reserve Court Time
                 </Card.Title>
                 <Card.Description>
@@ -357,9 +360,9 @@
 
               <Card.Content>
                 {#if availableTimes.length === 0}
-                  <div class="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                    <p class="font-medium">No available slots</p>
-                    <p class="mt-1 text-xs text-amber-800">
+                  <div class="rounded-md border border-meadow bg-meadow-soft/40 p-4 text-sm text-charcoal">
+                    <p class="font-semibold text-ponderosa">No available slots</p>
+                    <p class="mt-1 text-xs text-charcoal-soft">
                       There are no remaining {selectedDuration}-minute slots available on this date. Try selecting a shorter duration or a different date.
                     </p>
                   </div>
@@ -380,8 +383,8 @@
 
                     <!-- Name Field -->
                     <div class="space-y-1.5">
-                      <Label for="booking-name" class="flex items-center gap-1.5 text-xs font-semibold text-charcoal">
-                        <UserIcon class="size-3.5 text-creek-deep" />
+                      <Label for="booking-name" class="flex items-center gap-1.5 text-sm font-semibold text-charcoal">
+                        <UserIcon class="size-3.5 text-creek-deep" aria-hidden="true" />
                         Resident Name
                       </Label>
                       <Input
@@ -391,17 +394,17 @@
                         bind:value={residentName}
                         required
                         placeholder="e.g. Jane Doe"
-                        class="bg-snow text-sm"
+                        class="h-11 bg-snow text-base md:h-10 md:text-sm"
                       />
-                      <p class="text-[11px] text-charcoal-muted">
+                      <p class="text-xs text-charcoal-soft">
                         Shown to neighbors on the daily schedule.
                       </p>
                     </div>
 
                     <!-- Duration Radio Buttons -->
                     <div class="space-y-1.5">
-                      <Label class="flex items-center gap-1.5 text-xs font-semibold text-charcoal">
-                        <ClockIcon class="size-3.5 text-creek-deep" />
+                      <Label class="flex items-center gap-1.5 text-sm font-semibold text-charcoal">
+                        <ClockIcon class="size-3.5 text-creek-deep" aria-hidden="true" />
                         Duration
                       </Label>
                       <div class="duration-selector" role="radiogroup" aria-label="Duration">
@@ -440,8 +443,8 @@
 
                     <!-- Start Time Dropdown -->
                     <div class="space-y-1.5">
-                      <Label for="booking-time" class="flex items-center gap-1.5 text-xs font-semibold text-charcoal">
-                        <ClockIcon class="size-3.5 text-creek-deep" />
+                      <Label for="booking-time" class="flex items-center gap-1.5 text-sm font-semibold text-charcoal">
+                        <ClockIcon class="size-3.5 text-creek-deep" aria-hidden="true" />
                         Start Time
                       </Label>
                       <select
@@ -474,11 +477,11 @@
 
                     <Button
                       type="submit"
-                      class="w-full bg-ponderosa text-white hover:bg-ponderosa/90"
+                      class="h-11 w-full bg-ponderosa text-white hover:bg-pine-deep md:h-10"
                       disabled={isSubmitting || !residentName.trim() || !selectedStartTime}
                     >
                       {#if isSubmitting}
-                        <Loader2Icon class="mr-2 size-4 animate-spin" />
+                        <Loader2Icon class="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                         Confirming...
                       {:else}
                         Reserve Court Time
@@ -496,6 +499,13 @@
 </div>
 
 <style>
+  /* Same page container as the other member views. */
+  .member-launchpad {
+    width: min(calc(100% - (var(--space-5) * 2)), var(--container));
+    margin: 0 auto;
+    padding: var(--space-6) 0 var(--space-8);
+  }
+
   .tennis-container {
     display: flex;
     flex-direction: column;
@@ -507,7 +517,7 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-3);
+    gap: var(--space-2) var(--space-4);
     padding: var(--space-3) var(--space-4);
     background: color-mix(in srgb, var(--fcr-aspen) 40%, var(--fcr-snow));
     border: 1px solid var(--fcr-aspen-line);
@@ -516,35 +526,52 @@
 
   .rules-summary {
     display: flex;
-    align-items: center;
+    flex: 1 1 30rem;
+    min-width: 0;
+    align-items: baseline;
     gap: var(--space-3);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
+    line-height: 1.5;
     color: var(--fcr-charcoal);
+  }
+
+  .rules-summary p {
+    margin: 0;
+    max-width: 62rem;
   }
 
   .rules-badge {
     display: inline-flex;
     align-items: center;
+    align-self: flex-start;
     gap: var(--space-1);
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.08em;
     font-size: var(--text-xs);
+    line-height: 1.75;
     color: var(--fcr-ponderosa);
     flex-shrink: 0;
   }
 
   .rules-link {
-    font-size: var(--text-xs);
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--fcr-ponderosa);
     text-decoration: underline;
     text-underline-offset: 2px;
   }
 
+  .rules-link:hover {
+    color: var(--fcr-creek-deep);
+  }
+
   /* User Upcoming Reservations */
   .user-reservations-section {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4);
     background: var(--fcr-snow);
     border: 1px solid var(--fcr-aspen-line);
     border-radius: var(--radius-md);
@@ -555,15 +582,15 @@
     align-items: center;
     gap: var(--space-2);
     font-family: var(--font-display);
-    font-size: var(--text-base);
-    font-weight: 700;
+    font-size: var(--text-lg);
+    font-weight: 600;
     color: var(--fcr-ponderosa);
-    margin-bottom: var(--space-3);
+    margin: 0 0 var(--space-3);
   }
 
   .user-reservations-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
     gap: var(--space-3);
   }
 
@@ -571,8 +598,9 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
     padding: var(--space-3);
-    background: white;
+    background: var(--fcr-snow);
     border: 1px solid var(--fcr-aspen-line);
     border-left: 4px solid var(--fcr-creek-deep);
     border-radius: var(--radius-sm);
@@ -582,6 +610,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
+    min-width: 0;
   }
 
   .res-date {
@@ -593,12 +622,27 @@
   .res-time {
     font-size: var(--text-sm);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--fcr-charcoal);
   }
 
   .res-name {
     font-size: var(--text-xs);
+    overflow-wrap: anywhere;
     color: var(--fcr-charcoal-soft);
+  }
+
+  /* Destructive outline, matching the gate page's "Revoke access". */
+  :global(.cancel-button) {
+    flex: none;
+    border-color: var(--fcr-red-cliff);
+    color: var(--fcr-red-cliff);
+  }
+
+  :global(.cancel-button:hover) {
+    border-color: var(--fcr-cliff-deep);
+    background: color-mix(in srgb, var(--fcr-red-cliff) 10%, var(--fcr-snow));
+    color: var(--fcr-cliff-deep);
   }
 
   /* Date selector */
@@ -616,25 +660,29 @@
 
   .day-nav-group {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: 1px;
     background: var(--fcr-aspen-line);
     border: 1px solid var(--fcr-aspen-line);
     border-radius: var(--radius-sm);
-    overflow: hidden;
   }
 
   .day-nav-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: var(--space-1);
+    min-height: 2.5rem;
     padding: var(--space-2) var(--space-3);
-    background: white;
-    font-size: var(--text-xs);
+    background: var(--fcr-snow);
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--fcr-charcoal);
     cursor: pointer;
     border: none;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
 
   .day-nav-btn:hover:not(:disabled) {
@@ -642,14 +690,34 @@
     color: var(--fcr-ponderosa);
   }
 
+  /* The group no longer clips its children, so round the outer corners. */
+  .day-nav-btn:first-child {
+    border-radius: calc(var(--radius-sm) - 1px) 0 0 calc(var(--radius-sm) - 1px);
+  }
+
+  .day-nav-btn:last-child {
+    border-radius: 0 calc(var(--radius-sm) - 1px) calc(var(--radius-sm) - 1px) 0;
+  }
+
+  .day-nav-btn:focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
   .day-nav-btn:disabled {
-    opacity: 0.4;
+    background: var(--fcr-aspen);
+    color: var(--fcr-charcoal-soft);
     cursor: not-allowed;
   }
 
-  .day-today-btn.active {
+  .day-nav-btn:disabled :global(svg) {
+    opacity: 0.5;
+  }
+
+  .day-today-btn.active,
+  .day-today-btn.active:hover {
     background: var(--fcr-ponderosa);
-    color: white;
+    color: var(--fcr-snow);
   }
 
   .date-picker-wrapper {
@@ -659,13 +727,15 @@
   }
 
   .date-picker-input {
+    min-height: 2.5rem;
     padding: var(--space-2) var(--space-3) var(--space-2) 2.25rem;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
     color: var(--fcr-charcoal);
     border: 1px solid var(--fcr-aspen-line);
     border-radius: var(--radius-sm);
-    background: white;
+    background: var(--fcr-snow);
   }
 
   /* Schedule layout */
@@ -674,12 +744,6 @@
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: var(--space-5);
     align-items: start;
-  }
-
-  @media (max-width: 50rem) {
-    .schedule-layout {
-      grid-template-columns: 1fr;
-    }
   }
 
   /* Timeline */
@@ -692,23 +756,26 @@
 
   .timeline-header {
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
+    gap: var(--space-1) var(--space-3);
     padding: var(--space-3) var(--space-4);
     background: color-mix(in srgb, var(--fcr-aspen) 30%, var(--fcr-snow));
     border-bottom: 1px solid var(--fcr-aspen-line);
   }
 
-  .timeline-header h3 {
+  .timeline-header h2 {
     font-family: var(--font-display);
-    font-size: var(--text-base);
-    font-weight: 700;
+    font-size: var(--text-lg);
+    font-weight: 600;
     color: var(--fcr-ponderosa);
     margin: 0;
   }
 
   .slot-count {
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     color: var(--fcr-charcoal-soft);
   }
 
@@ -720,28 +787,35 @@
   .timeline-slot {
     display: flex;
     align-items: center;
+    min-height: 3.5rem;
     padding: var(--space-2) var(--space-4);
     gap: var(--space-4);
     border-bottom: 1px solid var(--fcr-aspen-line);
-    transition: background 0.1s ease;
+    border-left: 3px solid transparent;
   }
 
   .timeline-slot:last-child {
     border-bottom: none;
   }
 
+  /* Past slots recede through colour rather than opacity so the text
+     stays above AA contrast. */
   .timeline-slot.is-past {
-    background: rgba(0, 0, 0, 0.02);
-    opacity: 0.6;
+    background: color-mix(in srgb, var(--fcr-aspen) 45%, var(--fcr-snow));
+  }
+
+  .timeline-slot.is-past .start-time {
+    font-weight: 600;
+    color: var(--fcr-charcoal-soft);
   }
 
   .timeline-slot.reserved {
-    background: color-mix(in srgb, var(--fcr-red-cliff) 8%, white);
+    background: color-mix(in srgb, var(--fcr-red-cliff) 8%, var(--fcr-snow));
   }
 
   .timeline-slot.is-mine {
-    background: color-mix(in srgb, var(--fcr-creek) 14%, white);
-    border-left: 3px solid var(--fcr-creek-deep);
+    background: color-mix(in srgb, var(--fcr-creek) 14%, var(--fcr-snow));
+    border-left-color: var(--fcr-creek-deep);
   }
 
   .slot-time {
@@ -749,6 +823,7 @@
     flex-direction: column;
     min-width: 5.5rem;
     flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
   }
 
   .start-time {
@@ -759,11 +834,12 @@
 
   .end-time {
     font-size: var(--text-xs);
-    color: var(--fcr-charcoal-muted);
+    color: var(--fcr-charcoal-soft);
   }
 
   .slot-body {
     flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -771,25 +847,30 @@
 
   .reserved-badge {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1) var(--space-2);
+    min-width: 0;
     font-size: var(--text-sm);
+    overflow-wrap: anywhere;
   }
 
   .owner-pill {
     display: inline-block;
-    padding: 1px 6px;
-    font-size: 10px;
+    padding: 2px var(--space-2);
+    font-size: 0.6875rem;
     font-weight: 700;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
+    white-space: nowrap;
     background: var(--fcr-creek-deep);
-    color: white;
+    color: var(--fcr-snow);
     border-radius: 9999px;
   }
 
   .past-label {
     font-size: var(--text-xs);
-    color: var(--fcr-charcoal-muted);
+    color: var(--fcr-charcoal-soft);
     font-style: italic;
   }
 
@@ -797,28 +878,34 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: var(--space-3);
     width: 100%;
   }
 
   .available-text {
     font-size: var(--text-xs);
     font-weight: 600;
-    color: #15803d; /* green-700 */
+    color: var(--fcr-ponderosa);
   }
 
   .quick-book-btn {
+    min-height: 2.25rem;
     font-size: var(--text-xs);
     font-weight: 600;
     color: var(--fcr-ponderosa);
-    background: none;
+    background: var(--fcr-snow);
     border: 1px solid var(--fcr-aspen-line);
     border-radius: var(--radius-sm);
-    padding: 2px 8px;
+    padding: var(--space-1) var(--space-3);
     cursor: pointer;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
   }
 
   .quick-book-btn:hover {
-    background: var(--fcr-snow);
+    background: var(--fcr-aspen);
     border-color: var(--fcr-ponderosa);
   }
 
@@ -826,25 +913,35 @@
   .duration-selector {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: 2px;
     background: var(--fcr-aspen-line);
     padding: 2px;
     border-radius: var(--radius-sm);
   }
 
   .duration-option {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
+    min-height: 2.5rem;
     padding: var(--space-2) 4px;
     font-size: var(--text-xs);
     font-weight: 600;
+    line-height: 1.2;
     color: var(--fcr-charcoal);
-    background: white;
+    background: var(--fcr-snow);
     border-radius: calc(var(--radius-sm) - 2px);
     cursor: pointer;
     text-align: center;
-    transition: all 0.1s ease;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .duration-option:hover:not(.active) {
+    background: var(--fcr-aspen);
+    color: var(--fcr-ponderosa);
   }
 
   .duration-option input {
@@ -853,15 +950,24 @@
     pointer-events: none;
   }
 
+  /* The radio itself is visually hidden, so show keyboard focus on its label. */
+  .duration-option:has(input:focus-visible) {
+    z-index: 1;
+    outline: 2px solid var(--fcr-creek-deep);
+    outline-offset: 2px;
+  }
+
   .duration-option.active {
     background: var(--fcr-ponderosa);
-    color: white;
+    color: var(--fcr-snow);
   }
 
   .time-select-input {
     width: 100%;
+    min-height: 2.5rem;
     padding: var(--space-2) var(--space-3);
     font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
     background: var(--fcr-snow);
     border: 1px solid var(--fcr-aspen-line);
     border-radius: var(--radius-sm);
@@ -876,11 +982,11 @@
   }
 
   .summary-label {
-    font-size: 10px;
+    font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--fcr-charcoal-muted);
+    letter-spacing: 0.08em;
+    color: var(--fcr-charcoal-soft);
     margin: 0 0 2px 0;
   }
 
@@ -893,7 +999,60 @@
 
   .summary-sub {
     font-size: var(--text-xs);
+    font-variant-numeric: tabular-nums;
     color: var(--fcr-charcoal);
     margin: 2px 0 0 0;
+  }
+
+  @media (max-width: 50rem) {
+    .schedule-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Touch targets */
+    .day-nav-btn,
+    .date-picker-input,
+    .quick-book-btn,
+    .duration-option,
+    .time-select-input,
+    :global(.cancel-button) {
+      min-height: 2.75rem;
+    }
+
+    .time-select-input {
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .rules-summary {
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .date-bar {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .day-nav-btn {
+      flex: 1;
+    }
+
+    .date-picker-wrapper,
+    .date-picker-input {
+      width: 100%;
+    }
+
+    .timeline-slot {
+      gap: var(--space-3);
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .member-launchpad {
+      width: min(calc(100% - (var(--space-4) * 2)), var(--container));
+      padding-top: var(--space-4);
+    }
   }
 </style>

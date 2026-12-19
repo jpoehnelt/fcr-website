@@ -71,7 +71,8 @@
       <div class="title-block">
         <p class="eyebrow">{eyebrow}</p>
         {#if title}
-          <h1>{title}</h1>
+          <!-- A slash is a natural break point for long compound titles on narrow screens. -->
+          <h1>{#each title.split("/") as part, i (i)}{#if i}/<wbr />{/if}{part}{/each}</h1>
         {/if}
         {#if description}
           <p class="description">{description}</p>
@@ -173,6 +174,7 @@
     line-height: 0.95;
     letter-spacing: -0.03em;
     text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   .description {
@@ -183,7 +185,9 @@
     line-height: 1.5;
   }
 
+  /* The header's gutter is on .page-header; here it is inside the grid, so widen by it to keep one left edge. */
   .body-grid {
+    max-width: 49rem;
     padding: 3rem 1.5rem 0;
   }
 
@@ -204,6 +208,19 @@
     content: none;
   }
 
+  /* Header cells are tinted, so the edge columns need inset text; figures align in columns. */
+  .body-grid :global(.prose :is(th, td):first-child) {
+    padding-inline-start: 0.75rem;
+  }
+
+  .body-grid :global(.prose :is(th, td):last-child) {
+    padding-inline-end: 0.75rem;
+  }
+
+  .body-grid :global(.prose table) {
+    font-variant-numeric: tabular-nums;
+  }
+
   @media (max-width: 760px) {
     .page-header { padding: 2.3rem 1rem 2.8rem; }
     .page-header::after { opacity: 0.6; }
@@ -212,6 +229,7 @@
     .breadcrumb-row,
     .title-block { grid-column: 1; }
     .breadcrumb-row { margin-bottom: 2rem; }
+    .body-grid { padding-inline: 1rem; }
     h1 { font-size: clamp(2.65rem, 13vw, 4rem); }
     .description { font-size: 1.08rem; }
   }

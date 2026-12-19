@@ -18,7 +18,7 @@
     >.
   </div>
 {:else}
-  <div class="mb-6 rounded-lg border border-aspen-line bg-snow px-4 py-3 text-ponderosa">
+  <div class="not-prose mb-6 rounded-lg border border-aspen-line bg-snow px-4 py-3 text-ponderosa">
     <strong>Gate access help:</strong> If you have any issues accessing or entering through the
     gate, contact
     <a class="font-semibold text-inherit underline underline-offset-2" href="mailto:gate@fallscreekranch.org"

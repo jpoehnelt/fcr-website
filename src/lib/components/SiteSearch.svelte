@@ -61,12 +61,18 @@
     background: transparent;
     color: var(--fcr-ponderosa);
     cursor: pointer;
+    transition: background-color 150ms var(--ease-out);
   }
 
   .search-button:hover { background: var(--fcr-aspen); }
   .search-button:focus-visible { outline: 3px solid var(--fcr-creek); outline-offset: 2px; }
   .search-button :global(svg) { width: 1.15rem; height: 1.15rem; }
   .docsearch-mount { display: none; }
+
+  /* Below the desktop nav the trigger sits beside the menu button: match its 44px touch target. */
+  @media (max-width: 1023.98px) {
+    .search-button { width: 2.75rem; height: 2.75rem; }
+  }
 
   :global(:root) {
     --docsearch-font-family: var(--font-body);
