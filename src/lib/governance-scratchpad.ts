@@ -5,6 +5,7 @@ import type {
 import { splitLeadingHeading, splitParagraphs } from "./governance-diff.ts";
 
 export const DEFAULT_SCRATCHPAD_STORAGE_KEY = "fcr_governance_scratchpad_v1";
+export const DEFAULT_REVIEWED_STORAGE_KEY = "fcr_governance_reviewed_v1";
 
 export interface ClauseComment {
   id: string;
@@ -272,6 +273,57 @@ export function saveScratchpadToStorage(
       return;
     }
     window.localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    // Ignore quota or private-browsing storage errors gracefully.
+  }
+}
+
+/**
+ * Loads the list of policy IDs the reviewer marked as reviewed in this browser.
+ */
+export function loadReviewedPolicies(
+  storageKey: string = DEFAULT_REVIEWED_STORAGE_KEY,
+): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(storageKey);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set<string>();
+    const ids: string[] = [];
+    for (const item of parsed) {
+      if (typeof item === "string") {
+        const trimmed = item.trim();
+        if (trimmed && !seen.has(trimmed)) {
+          seen.add(trimmed);
+          ids.push(trimmed);
+        }
+      }
+    }
+    return ids;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Persists reviewed policy IDs safely to browser localStorage.
+ */
+export function saveReviewedPolicies(
+  ids: readonly string[],
+  storageKey: string = DEFAULT_REVIEWED_STORAGE_KEY,
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const unique = Array.from(
+      new Set(ids.map((id) => id.trim()).filter((id) => id.length > 0)),
+    );
+    if (unique.length === 0) {
+      window.localStorage.removeItem(storageKey);
+      return;
+    }
+    window.localStorage.setItem(storageKey, JSON.stringify(unique));
   } catch {
     // Ignore quota or private-browsing storage errors gracefully.
   }

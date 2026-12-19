@@ -261,7 +261,7 @@
   </div>
 </header>
 
-<main id="main" class="flex-1">
+<main id="main" class="flex-1" style="--site-header-offset: 4rem;">
   {@render children()}
 </main>
 

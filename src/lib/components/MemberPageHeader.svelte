@@ -7,13 +7,14 @@
     email: string;
     title: string;
     lede: string;
+    compact?: boolean;
   }
 
-  const { email, title, lede }: Props = $props();
+  const { email, title, lede, compact = false }: Props = $props();
   let signingOut = $state(false);
 </script>
 
-<header class="member-masthead">
+<header class="member-masthead" class:is-compact={compact}>
   <div class="masthead-copy">
     <p class="eyebrow"><ShieldCheckIcon aria-hidden="true" /> Private member area</p>
     <h1>{title}</h1>
@@ -152,6 +153,34 @@
     outline: 2px solid var(--fcr-snow);
     outline-offset: 2px;
   }
+  .member-masthead.is-compact {
+    padding: var(--space-3) clamp(var(--space-4), 3vw, var(--space-6));
+    align-items: center;
+    gap: var(--space-4);
+    border-bottom-width: 3px;
+  }
+  .member-masthead.is-compact .eyebrow {
+    margin-bottom: var(--space-1);
+    font-size: 0.72rem;
+  }
+  .member-masthead.is-compact h1 {
+    max-width: none;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.85rem);
+  }
+  .member-masthead.is-compact .lede {
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+  }
+  .member-masthead.is-compact .account {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+  }
+  .member-masthead.is-compact .account > div {
+    margin-bottom: 0;
+  }
   @media (max-width: 48rem) {
     .member-masthead {
       grid-template-columns: minmax(0, 1fr);
@@ -177,6 +206,14 @@
       align-items: stretch;
       flex-direction: column;
     }
+    .member-masthead.is-compact .account {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-3);
+    }
     :global(.member-signout) { width: 100%; }
+    .member-masthead.is-compact :global(.member-signout) { width: auto; }
   }
 </style>

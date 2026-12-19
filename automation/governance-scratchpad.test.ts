@@ -6,8 +6,10 @@ import {
   countScratchpadItems,
   EMPTY_SCRATCHPAD,
   formatScratchpadMarkdown,
+  loadReviewedPolicies,
   loadScratchpadFromStorage,
   normalizeParagraphEditText,
+  saveReviewedPolicies,
   saveScratchpadToStorage,
   type ScratchpadState,
 } from "../src/lib/governance-scratchpad.ts";
@@ -197,4 +199,30 @@ test("normalizeParagraphEditText and applyWorkingEdits collapse blank lines to k
     "First line updated.\nSecond line in same paragraph.\nThird line.",
     "Para two.",
   ]);
+});
+
+test("saveReviewedPolicies and loadReviewedPolicies round-trip and deduplicate policy IDs", () => {
+  const store = new Map<string, string>();
+  const prevWindow = (globalThis as { window?: unknown }).window;
+  (globalThis as { window?: unknown }).window = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        store.set(k, v);
+      },
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+    },
+  };
+
+  try {
+    saveReviewedPolicies(["collection", "adr", "collection", "  "], "reviewed_test");
+    assert.deepEqual(loadReviewedPolicies("reviewed_test"), ["collection", "adr"]);
+
+    saveReviewedPolicies([], "reviewed_test");
+    assert.deepEqual(loadReviewedPolicies("reviewed_test"), []);
+  } finally {
+    (globalThis as { window?: unknown }).window = prevWindow;
+  }
 });
