@@ -178,16 +178,19 @@ export async function sendGovernanceFeedbackEmail(
       ? [safeReviewer]
       : undefined;
 
+  const trimmedFeedback = input.feedbackMarkdown.trim();
   const textParts = [
-    `Governance policy review notes submitted by ${safeReviewer}.`,
+    `Governance policy review feedback submitted by ${safeReviewer}.`,
   ];
   if (safeSummary) {
     textParts.push(`Summary: ${safeSummary}`);
   }
   if (trimmedCover) {
-    textParts.push("", "Cover note:", trimmedCover);
+    textParts.push("", trimmedFeedback ? "Cover message:" : "Message:", trimmedCover);
   }
-  textParts.push("", "---", "", input.feedbackMarkdown.trim());
+  if (trimmedFeedback) {
+    textParts.push("", "---", "", trimmedFeedback);
+  }
 
   const htmlParts = [
     `<p><strong>Submitted by:</strong> ${escapeHtml(safeReviewer)}</p>`,
@@ -197,12 +200,14 @@ export async function sendGovernanceFeedbackEmail(
   }
   if (trimmedCover) {
     htmlParts.push(
-      `<p><strong>Cover note:</strong></p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #2f6f4f;background:#f6f4ef;white-space:pre-wrap;">${escapeHtml(trimmedCover)}</blockquote>`,
+      `<p><strong>${trimmedFeedback ? "Cover message:" : "Message:"}</strong></p><blockquote style="margin:0 0 16px;padding:10px 14px;border-left:3px solid #2f6f4f;background:#f6f4ef;white-space:pre-wrap;">${escapeHtml(trimmedCover)}</blockquote>`,
     );
   }
-  htmlParts.push(
-    `<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;background:#f8faf9;border:1px solid #d6d1c4;border-radius:6px;padding:14px;">${escapeHtml(input.feedbackMarkdown.trim())}</pre>`,
-  );
+  if (trimmedFeedback) {
+    htmlParts.push(
+      `<pre style="white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.5;background:#f8faf9;border:1px solid #d6d1c4;border-radius:6px;padding:14px;">${escapeHtml(trimmedFeedback)}</pre>`,
+    );
+  }
 
   await sendResendRequest(env, "/emails", {
     from: env.EMAIL_FROM,

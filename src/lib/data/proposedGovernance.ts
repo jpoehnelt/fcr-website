@@ -79,10 +79,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     summary:
       "Establishes procedures for Board drafting, agenda listing, owner comment, notice of adoption, and publishing adopted policies on fallscreekranch.org.",
     reviewFlags: [
-      "Does not include the July 15, 2015 Member Resolution or May 25, 2023 requirement to distribute draft text with the meeting notice, label agenda items as action items, notify Designated Contacts, or wait 30 days after website posting before taking effect.",
-      "Omits the Bylaws Section 5.2 requirement to notify all Owners before amending the Schedule of Fines.",
-      "Includes a broad Board deviation clause (Section 8) and uses \"Declaration\" / \"Unit\" terminology instead of \"Protective Covenants\" / \"Lot\".",
-      "Pending counsel question: CCIOA does not require a 30-day post-adoption wait once drafts have been circulated for Member comment, and the Recordkeeper suggested making policies effective the day after the Board vote; confirm with legal counsel whether the Board may change that rule or must ask Members to amend Section 3 of the July 15, 2015 Member Resolution.",
+      "Confirm with legal counsel whether replacing the 30-day post-adoption wait (making policies effective the day after the Board vote once drafts are circulated for Member comment) requires a Member vote to amend Section 3 of the July 15, 2015 Member Resolution.",
     ],
     versions: makeVersions(
       { label: "Current Policy (May 2023)", date: "May 25, 2023" },
@@ -131,12 +128,9 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Mar 2015)",
     currentPolicyHref: "/uploads/2012/05/FCRCollectionPolicy1.pdf",
     summary:
-      "Updates assessment and water-bill collection procedures to 8% annual interest, 18-month repayment plans, payment-first allocation, multi-channel 60-day delinquency notices, and Board-approved collection/foreclosure referrals.",
+      "Sets 8% annual interest, 30-day delinquency windows, 18-month repayment plans, payment-first allocation, 60-day multi-channel delinquency notices, owner contact registration, and Board-approved collection and foreclosure referrals.",
     reviewFlags: [
-      "Lists a stale Effective Date of October 1, 2025, and Paragraph 5 states \"15 days\" where Paragraphs 1, 3, 12, and Covenant #28 specify 30 days.",
-      "References \"monthly installment\" dues in Paragraph 3 (FCR annual dues are due Aug 1 / Feb 1; water bill due dates vary monthly on the billing statement) and omits Special Assessments (Covenant #29) and Common Property repair charges (Covenant #19).",
-      "References a \"managing agent\" for payment handling, which conflicts with Bylaws Section 2.3 prohibiting delegation of fund collection or disbursement.",
-      "Counsel should confirm alignment with HB24-1337 and HB25-1043 foreclosure/compliance requirements, as well as Paragraph 11 acceleration and Paragraph 16 receivership language.",
+      "Confirm with legal counsel that the foreclosure, attorney-fee cap, and delinquency notice terms satisfy current HB24-1337 and HB25-1043 requirements.",
     ],
     versions: makeVersions(
       { label: "Current Policy (Mar 2015)", date: "March 31, 2015" },
@@ -193,10 +187,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jul 2012)",
     currentPolicyHref: "/uploads/2012/05/FCRA-Board-Member-Conflict-of-Interest-1.pdf",
     summary:
-      "Defines conflicting interest transactions, bans Association loans to Directors or officers, requires open-session verbal disclosure and voting abstention, and sets a Board Code of Ethics.",
-    reviewFlags: [
-      "Omits the Bylaws Section 2.13 rule allowing the remaining Board members, by majority vote, to determine whether a conflict exists if a Director does not self-disclose.",
-    ],
+      "Incorporates Colorado statutory conflict-of-interest rules and Bylaws disclosure, abstention, and Board conflict-determination rules, requires annual Board review, and sets a 9-point Director Code of Ethics.",
+    reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (Jul 2012)", date: "July 2012" },
       { label: "Altitude Draft (Jul 2026)", shortLabel: "Altitude", date: "July 7, 2026" },
@@ -236,12 +228,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (May 2023)",
     currentPolicyHref: "/uploads/documents/bylaws/notice_and_conduct_of_board_meetings_updated_2023.pdf",
     summary:
-      "Sets notice, floor conduct, speaker time limits, secret ballot, proxy verification, Board action-without-meeting, and executive-session rules for Owner and Board meetings.",
-    reviewFlags: [
-      "Action without a meeting (Section 2(c)) allows majority-level written consent under C.R.S. 7-128-202, conflicting with Bylaws Section 2.11's unanimous written consent requirement.",
-      "Executive session rules (Section 2(d)) omit the May 25, 2023 Bylaws Section 3.14(a)(v) right of an Owner facing a disciplinary hearing or delinquency referral to request and receive the vote results.",
-      "Omits quorum cross-references (30% Members in Bylaws Section 3.10; 50% Board in Section 2.10), 1-week advance Board agenda posting/email practice, and electronic attendance (Section 2.12); fixed speaking sign-in sheet removed to match FCR meeting practice.",
-    ],
+      "Sets website and mailbox notice practices, in-person/online/hybrid meeting participation, floor order, balanced speaker opportunity, and recording rules while deferring quorums, written consent, and executive-session vote disclosure to the Bylaws.",
+    reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (May 2023)", date: "May 25, 2023" },
       { label: "Altitude Draft (Jul 2026)", shortLabel: "Altitude", date: "July 7, 2026" },
@@ -289,11 +277,9 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jun 2012)",
     currentPolicyHref: "/uploads/2012/05/Covenant-Enforcement-Dispute-Resolution-and-Fine-Policy-June-2012.pdf",
     summary:
-      "Implements two-track violation procedures: 72-hour cure with $50 every-other-day fines for public safety/health threats, and optional 10-day warning plus two 30-day cure periods capped at $500 for other violations.",
+      "Implements two-track violation procedures: 72-hour cure with $50 every-other-day fines (and a $500 Board review checkpoint) for public safety/health threats, and an optional 10-day warning plus two 30-day cure periods capped at $500 for other violations.",
     reviewFlags: [
-      "Omits Covenant #31's individual Owner enforcement notice and reciprocal prevailing-party attorney fee recovery, and omits Bylaws Section 5.2 Owner notice before amending the Schedule of Fines.",
-      "Uncapped $50 every-other-day public safety/health fines should be checked against Bylaws Section 5.2's compliance-limit standard, and hearing rules should restore Bylaws Section 3.14(a)(v) vote-result disclosure.",
-      "Drops 2012 Policy #1 provisions on Business Judgment and Owner responsibility for tenants, guests, and contractors (relevant to July 2024 Covenant #11 lease rules).",
+      "Confirm with legal counsel that the $50 every-other-day public safety/health fine and $500 Board review checkpoint align with Bylaws fine limits and C.R.S. 38-33.3-209.5.",
     ],
     versions: makeVersions(
       { label: "Current Policy (Jun 2012)", date: "June 19, 2012" },
@@ -342,10 +328,9 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Dec 2011)",
     currentPolicyHref: "/uploads/2012/05/Inspection-and-Copying-of-Association-Records.pdf",
     summary:
-      "Lists Association records subject to retention and owner inspection under C.R.S. 38-33.3-317, sets a 10-day request window, bars proper-purpose conditions, and protects directory and personal records.",
+      "Governs Association record retention, Board-approved disposal, 10-day written inspection requests without a proper-purpose condition under C.R.S. 38-33.3-317, directory opt-in consent, and actual-cost copying charges.",
     reviewFlags: [
-      "Replaces Bylaws Section 7.2's 5-business-day notice and proper-purpose requirement per C.R.S. 38-33.3-317 (which overrides conflicting bylaws); Bylaws Section 7.2 should be updated to match.",
-      "Contains a duplicate \"(o)\" item at the end of Section (1), encoding artifacts, and generic \"unit owner\" / time-share statutory wording.",
+      "Bylaws Section 7.2 still states a 5-business-day notice and proper-purpose requirement; C.R.S. 38-33.3-317 controls today, and the Board may update Bylaws Section 7.2 later to match.",
     ],
     versions: makeVersions(
       { label: "Current Policy (Dec 2011)", date: "Dec 17, 2011" },
@@ -386,10 +371,9 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jun 2012)",
     currentPolicyHref: "/uploads/2012/05/Dispute-Resolution-Policy.pdf",
     summary:
-      "Encourages voluntary mediation or arbitration between the Association and an Owner, sets mediator selection tie-breakers and 50/50 cost splitting, and exempts enforcement, collection, and foreclosure.",
+      "Establishes mandatory mediation as a precondition to litigation under the Bylaws (after any required notice and hearing), sets neutral selection tie-breakers and 50/50 cost splitting, and preserves urgent safety, limitations, and statutory collection carveouts.",
     reviewFlags: [
-      "Directly conflicts with Bylaws Section 10.1, which makes mediation a mandatory precondition to filing a complaint after Notice and Hearing procedures are exhausted.",
-      "Board must choose whether to align the ADR Policy with Bylaws Section 10.1 or amend Bylaws Section 10.1 under Section 12.1 (and verify alignment with HB24-1337 pre-foreclosure mediation notice).",
+      "Confirm with legal counsel that the mandatory mediation precondition and collection carveouts align with Bylaws Section 10.1 and HB24-1337 pre-foreclosure notices.",
     ],
     versions: makeVersions(
       { label: "Current Policy (Jun 2012)", date: "June 19, 2012" },
@@ -430,10 +414,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Investment-Policy-January-30-2023.pdf",
     summary:
-      "Updates the 2023 investment policy to preserve principal and liquidity by limiting reserve investments to FDIC-insured accounts/CDs/money markets and U.S. Treasury obligations, with up to 50% of each reserve fund in term investments.",
-    reviewFlags: [
-      "Has leftover \"1/30/2023 TBD\" dates to finalize and should clarify whether the \"50% or $150,000\" investment cap applies combined or separately to the General and Water reserve accounts.",
-    ],
+      "Preserves principal and liquidity across separate General Capital and Water System Capital reserve accounts, limiting investments to FDIC-insured accounts/CDs/money markets and U.S. government obligations with up to 50% of each fund in term investments.",
+    reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (Jan 2023)", date: "Jan 30, 2023" },
       { label: "2026 Draft (May 2026)", shortLabel: "2026 Draft", date: "May 6, 2026" },
@@ -465,12 +447,8 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Policy-January-30-2023.pdf",
     summary:
-      "Splits General Capital and Water System Capital reserve accounts, sets target minimums and annual transfers through the annual budget and Reserve Funding Plan (including 100% of monthly water base fees), and tracks annual component lists.",
-    reviewFlags: [
-      "To satisfy CCIOA 38-33.3-209.5(1)(b)(IX), needs explicit statements on when a reserve study is prepared, whether a funding plan and projected sources exist for recommended work, and whether it relies on physical and financial analysis.",
-      "Contains unmerged text edits (\"ATwo\", \"Thisese\", \"asset listinventory\", \"$60,600121,200\") and an open question on setting maximum caps for each reserve fund.",
-      "Section 5's 75%-vote exception to cover operating overages (carried over from 2023) is in tension with Bylaws Sections 4.7 and 11.6 unless Bylaws Section 4.7 is amended.",
-    ],
+      "Maintains separate General Capital and Water System Capital reserve accounts funded through the annual budget and 100% of monthly water base fees, sets component qualification criteria, and documents CCIOA reserve study disclosures.",
+    reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (Jan 2023)", date: "Jan 30, 2023" },
       { label: "2026 Draft (May 2026)", shortLabel: "2026 Draft", date: "May 6, 2026" },
@@ -517,10 +495,9 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Accounting-Budgeting-and-Financial-Reporting-Policies-January-30-2023.pdf",
     summary:
-      "Updates FCR's internal accounting, accrual, capitalization ($5,000), four-fund structure (Operating, General Capital Reserve, Water Capital Reserve, Grant Reserve), budget timeline, and CPA reporting policies.",
+      "Operational financial policy covering external accounting support, accrual accounting, $5,000 capitalization, four-fund tracking (Operating, General Capital Reserve, Water Capital Reserve, Grant Reserve), annual budgeting, and semi-annual website reporting.",
     reviewFlags: [
-      "Internal financial policy rather than a CCIOA 38-33.3-209.5 required policy.",
-      "Contains unmerged text edits (\"$50100/mo/lot\", \"$60,600121,200\", \"FY 22-2324-25\"), still refers to \"three funds\" in Financial Reporting after splitting Reserve funds into four classes, and has three open Board questions (Grant $30k seed, equipment sharing, quarterly website posting).",
+      "Operational Board policy rather than a CCIOA 38-33.3-209.5 required policy; updates and replaces the January 2023 published PDF.",
     ],
     versions: makeVersions(
       { label: "Current Policy (Jan 2023)", date: "Jan 30, 2023" },

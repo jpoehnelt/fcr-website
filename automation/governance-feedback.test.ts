@@ -61,7 +61,7 @@ test("submitGovernanceFeedback returns 503 when email configuration is missing",
   assert.equal(result.ok, false);
   if (!result.ok) {
     assert.equal(result.status, 503);
-    assert.match(result.error, /Copy Markdown/);
+    assert.match(result.error, /Copy text/);
   }
 });
 
@@ -227,6 +227,37 @@ test("sendGovernanceFeedbackEmail escapes HTML and omits cc when sendCopy is fal
     assert.ok(String(requests[0].html).includes("&lt;script&gt;alert(1)&lt;/script&gt; &amp; Board"));
 
     assert.equal(requests[1].cc, undefined);
+  } finally {
+    globalThis.fetch = prevFetch;
+  }
+});
+
+test("submitGovernanceFeedback accepts a general message without clause items and omits empty pre block", async () => {
+  const requests: Array<Record<string, unknown>> = [];
+  const prevFetch = globalThis.fetch;
+  globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+    requests.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+    return new Response(JSON.stringify({ id: "email_456" }), { status: 200 });
+  }) as typeof fetch;
+
+  try {
+    const result = await submitGovernanceFeedback({
+      reviewerEmail: "member@fallscreekranch.org",
+      platformEnv: configuredEnv,
+      payload: {
+        feedbackMarkdown: "",
+        coverMessage: "Looks good overall, one question on timing.",
+        summary: "General feedback",
+        sendCopy: false,
+      },
+      throttleMap: new Map(),
+    });
+
+    assert.equal(result.ok, true);
+    assert.equal(requests.length, 1);
+    assert.ok(!String(requests[0].html).includes("<pre"));
+    assert.ok(!String(requests[0].text).includes("---"));
+    assert.ok(String(requests[0].html).includes("Looks good overall, one question on timing."));
   } finally {
     globalThis.fetch = prevFetch;
   }

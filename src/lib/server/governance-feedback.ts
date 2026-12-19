@@ -12,29 +12,40 @@ const MAX_TRACKED_SUBMITTERS = 1_000;
 
 const recentSubmissions = new Map<string, number>();
 
-export const governanceFeedbackSchema = z.object({
-  feedbackMarkdown: z
-    .string()
-    .trim()
-    .min(10, "Add at least one note or suggested edit before sending.")
-    .max(50_000, "Compiled notes exceed the 50,000-character limit."),
-  coverMessage: z
-    .string()
-    .trim()
-    .max(4_000, "Cover message must be 4,000 characters or fewer.")
-    .optional()
-    .default(""),
-  summary: z
-    .string()
-    .trim()
-    .max(300, "Summary must be 300 characters or fewer.")
-    .optional()
-    .default(""),
-  sendCopy: z
-    .union([z.boolean(), z.enum(["on", "true", "false", ""])])
-    .optional()
-    .transform((value) => value === true || value === "on" || value === "true"),
-});
+export const governanceFeedbackSchema = z
+  .object({
+    feedbackMarkdown: z
+      .string()
+      .trim()
+      .max(50_000, "Compiled notes exceed the 50,000-character limit.")
+      .optional()
+      .default(""),
+    coverMessage: z
+      .string()
+      .trim()
+      .max(4_000, "Cover message must be 4,000 characters or fewer.")
+      .optional()
+      .default(""),
+    summary: z
+      .string()
+      .trim()
+      .max(300, "Summary must be 300 characters or fewer.")
+      .optional()
+      .default(""),
+    sendCopy: z
+      .union([z.boolean(), z.enum(["on", "true", "false", ""])])
+      .optional()
+      .transform((value) => value === true || value === "on" || value === "true"),
+  })
+  .superRefine((data, ctx) => {
+    if (data.feedbackMarkdown.length < 10 && data.coverMessage.length < 5) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Add a message or at least one comment or suggested edit before sending.",
+      });
+    }
+  });
 
 export type GovernanceFeedbackResult =
   | {
@@ -102,7 +113,7 @@ export async function submitGovernanceFeedback(
         ok: false,
         status: 503,
         error:
-          "Email sending isn't configured on this deployment yet. Use Copy Markdown or Download .md to share your notes.",
+          "Email sending isn't configured on this deployment yet. Use Copy text or Download text to share your feedback.",
       };
     }
     throw error;
@@ -154,7 +165,7 @@ export async function submitGovernanceFeedback(
       ok: false,
       status: 502,
       error:
-        "The email service failed to deliver your notes. Your edits and comments are still saved in this browser — please try again or use Copy Markdown / Download .md.",
+        "The email service failed to deliver your feedback. Your edits and comments are still saved in this browser — please try again or use Copy text / Download text.",
     };
   }
 

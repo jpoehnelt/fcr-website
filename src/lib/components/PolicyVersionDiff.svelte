@@ -25,18 +25,19 @@
     type PolicyWorkingEdit,
   } from "$lib/governance-scratchpad.js";
   import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
-  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
   import ArrowLeftRightIcon from "@lucide/svelte/icons/arrow-left-right";
   import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
   import BookOpenIcon from "@lucide/svelte/icons/book-open";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
+  import MailIcon from "@lucide/svelte/icons/mail";
   import MessageSquarePlusIcon from "@lucide/svelte/icons/message-square-plus";
   import PencilIcon from "@lucide/svelte/icons/pencil";
   import PrinterIcon from "@lucide/svelte/icons/printer";
   import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
+  import { tick } from "svelte";
 
   export type ReviewMode = "read" | "compare";
   export type CompareLayout = "inline" | "side-by-side";
@@ -61,6 +62,12 @@
     copiedLink: boolean;
     workingEdit: PolicyWorkingEdit | null;
     comments: ClauseComment[];
+    totalFeedbackCount?: number;
+    jumpTarget?: {
+      policyId: string;
+      paragraphIndex: number | null;
+      nonce: number;
+    } | null;
     onChangeMode: (mode: ReviewMode) => void;
     onChangeCompareLayout: (layout: CompareLayout) => void;
     onChangeReadVersion: (version: ComparableVersionKey) => void;
@@ -68,6 +75,7 @@
     onToggleHideUnchanged: (next: boolean) => void;
     onCopyLink: () => void;
     onPrintPolicy: () => void;
+    onOpenFeedback?: () => void;
     onSaveParagraphEdit: (
       baseVersion: VersionSlotKey,
       paragraphIndex: number,
@@ -80,6 +88,7 @@
       clauseLabel: string,
       text: string,
     ) => void;
+    onUpdateComment: (commentId: string, text: string) => void;
     onDeleteComment: (commentId: string) => void;
   }
 
@@ -96,6 +105,8 @@
     copiedLink,
     workingEdit,
     comments,
+    totalFeedbackCount = 0,
+    jumpTarget = null,
     onChangeMode,
     onChangeCompareLayout,
     onChangeReadVersion,
@@ -103,9 +114,11 @@
     onToggleHideUnchanged,
     onCopyLink,
     onPrintPolicy,
+    onOpenFeedback,
     onSaveParagraphEdit,
     onRevertParagraphEdit,
     onAddComment,
+    onUpdateComment,
     onDeleteComment,
   }: Props = $props();
 
@@ -117,13 +130,19 @@
   let activeChangeIndex = $state(0);
   let diffContainerEl: HTMLDivElement | undefined = $state();
   let showVersionSwitcher = $state(false);
+  let showCustomPair = $state(false);
   let showReferenceNotes = $state(true);
 
   let activeEditTarget = $state<EditTarget | null>(null);
   let editingDraftText = $state("");
   let activeCommentTarget = $state<EditTarget | null>(null);
   let commentDraftText = $state("");
+  let editingCommentId = $state<string | null>(null);
+  let editingCommentText = $state("");
   let generalCommentText = $state("");
+  let highlightedParaIndex = $state<number | null>(null);
+  let highlightedGeneral = $state(false);
+  let highlightTimer: ReturnType<typeof setTimeout> | null = null;
 
   $effect(() => {
     void policyId;
@@ -131,8 +150,44 @@
     editingDraftText = "";
     activeCommentTarget = null;
     commentDraftText = "";
+    editingCommentId = null;
+    editingCommentText = "";
     generalCommentText = "";
     activeChangeIndex = 0;
+  });
+
+  $effect(() => {
+    const target = jumpTarget;
+    if (!target || target.policyId !== policyId) return;
+    let cancelled = false;
+    void (async () => {
+      await tick();
+      if (cancelled) return;
+      const el =
+        target.paragraphIndex !== null
+          ? diffContainerEl?.querySelector(
+              `[data-para-index="${target.paragraphIndex}"]`,
+            )
+          : diffContainerEl?.querySelector(".general-notes");
+      if (el instanceof HTMLElement) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (highlightTimer) clearTimeout(highlightTimer);
+      if (target.paragraphIndex !== null) {
+        highlightedParaIndex = target.paragraphIndex;
+        highlightedGeneral = false;
+      } else {
+        highlightedParaIndex = null;
+        highlightedGeneral = true;
+      }
+      highlightTimer = setTimeout(() => {
+        highlightedParaIndex = null;
+        highlightedGeneral = false;
+      }, 2200);
+    })();
+    return () => {
+      cancelled = true;
+    };
   });
 
   const hasWorkingDraft = $derived(
@@ -217,6 +272,35 @@
   const readMeta = $derived(resolveMeta(effectiveReadKey, fallbackLast));
   const fromMeta = $derived(resolveMeta(effectiveFromKey, fallbackFirst));
   const toMeta = $derived(resolveMeta(effectiveToKey, fallbackLast));
+
+  const originalMeta = $derived(
+    versions.find((version) => version.key === "original") ?? null,
+  );
+  const proposedMeta = $derived(
+    versions.find((version) => version.key === "proposed") ?? null,
+  );
+  const presetTargetKey = $derived<ComparableVersionKey>(
+    hasWorkingDraft && (workingEdit?.baseVersion ?? "final") === "final"
+      ? "working"
+      : "final",
+  );
+  const isCurrentPresetActive = $derived(
+    Boolean(
+      originalMeta &&
+        effectiveFromKey === "original" &&
+        effectiveToKey === presetTargetKey,
+    ),
+  );
+  const isProposedPresetActive = $derived(
+    Boolean(
+      proposedMeta &&
+        effectiveFromKey === "proposed" &&
+        effectiveToKey === presetTargetKey,
+    ),
+  );
+  const isCustomPairVisible = $derived(
+    showCustomPair || (!isCurrentPresetActive && !isProposedPresetActive),
+  );
 
   const isVersionPickerVisible = $derived(
     showVersionSwitcher || effectiveReadKey !== "final",
@@ -523,8 +607,27 @@
     if (!trimmed) return;
     const targetVersion =
       mode === "compare" ? toBaseVersion : readBaseVersion;
-    onAddComment(targetVersion, null, "General note", trimmed);
+    onAddComment(targetVersion, null, "General comment", trimmed);
     generalCommentText = "";
+  }
+
+  function startEditComment(comment: ClauseComment) {
+    editingCommentId = comment.id;
+    editingCommentText = comment.text;
+  }
+
+  function saveEditComment(commentId: string) {
+    const trimmed = editingCommentText.trim();
+    if (!trimmed) return;
+    onUpdateComment(commentId, trimmed);
+    editingCommentId = null;
+    editingCommentText = "";
+  }
+
+  function applyComparePreset(fromPreset: VersionSlotKey) {
+    activeChangeIndex = 0;
+    showCustomPair = false;
+    onChangePair(fromPreset, presetTargetKey);
   }
 
   function handleTextareaKeydown(
@@ -567,6 +670,27 @@
 <div class="doc-viewer">
   <div class="toolbar">
     <div class="toolbar-primary">
+      <div class="mode-toggle" role="group" aria-label="View mode">
+        <button
+          type="button"
+          class="mode-btn"
+          class:is-active={mode === "read"}
+          aria-pressed={mode === "read"}
+          onclick={() => onChangeMode("read")}
+        >
+          Read
+        </button>
+        <button
+          type="button"
+          class="mode-btn"
+          class:is-active={mode === "compare"}
+          aria-pressed={mode === "compare"}
+          onclick={() => onChangeMode("compare")}
+        >
+          Compare
+        </button>
+      </div>
+
       {#if mode === "read"}
         <div class="version-picker">
           {#if isVersionPickerVisible}
@@ -589,7 +713,7 @@
                   onChangeReadVersion("final");
                 }}
               >
-                Reset to Working Draft
+                Reset
               </button>
             {:else}
               <button
@@ -604,7 +728,7 @@
             {/if}
           {:else}
             <span class="reading-status">
-              Reading: <strong>{readMeta.label}</strong>
+              <strong>{readMeta.label}</strong>
             </span>
             <button
               type="button"
@@ -618,52 +742,83 @@
           {/if}
           {#if hasWorkingDraft}
             <span class="draft-note">
-              {workingEditCount} {workingEditCount === 1 ? "edit" : "edits"} in this browser
+              {workingEditCount} {workingEditCount === 1 ? "edit" : "edits"}
             </span>
           {/if}
         </div>
       {:else}
         <div class="compare-controls">
-          <button
-            type="button"
-            class="quiet-btn"
-            onclick={() => onChangeMode("read")}
-          >
-            <ArrowLeftIcon size={13} />
-            Back to reader
-          </button>
+          <div class="preset-group" role="group" aria-label="Comparison presets">
+            {#if originalMeta}
+              <button
+                type="button"
+                class="quiet-btn"
+                class:is-active={isCurrentPresetActive}
+                aria-pressed={isCurrentPresetActive}
+                onclick={() => applyComparePreset("original")}
+              >
+                vs. Current
+              </button>
+            {/if}
+            {#if proposedMeta}
+              <button
+                type="button"
+                class="quiet-btn"
+                class:is-active={isProposedPresetActive}
+                aria-pressed={isProposedPresetActive}
+                onclick={() => applyComparePreset("proposed")}
+              >
+                vs. {proposedMeta.shortLabel}
+              </button>
+            {/if}
+            <button
+              type="button"
+              class="quiet-btn"
+              class:is-active={isCustomPairVisible}
+              aria-pressed={isCustomPairVisible}
+              onclick={() => {
+                showCustomPair = !isCustomPairVisible;
+              }}
+            >
+              Custom
+            </button>
+          </div>
 
-          <select
-            class="version-select"
-            aria-label="Base version"
-            value={effectiveFromKey}
-            onchange={handleFromSelect}
-          >
-            {#each comparableVersions as version (version.key)}
-              <option value={version.key}>{version.shortLabel}</option>
-            {/each}
-          </select>
+          {#if isCustomPairVisible}
+            <div class="custom-pair">
+              <select
+                class="version-select"
+                aria-label="Base version"
+                value={effectiveFromKey}
+                onchange={handleFromSelect}
+              >
+                {#each comparableVersions as version (version.key)}
+                  <option value={version.key}>{version.shortLabel}</option>
+                {/each}
+              </select>
 
-          <button
-            type="button"
-            class="icon-btn"
-            onclick={handleSwapVersions}
-            aria-label="Swap comparison versions"
-            title="Swap base and compare versions"
-          >
-            <ArrowLeftRightIcon size={14} />
-          </button>
+              <button
+                type="button"
+                class="icon-btn"
+                onclick={handleSwapVersions}
+                aria-label="Swap comparison versions"
+                title="Swap base and compare versions"
+              >
+                <ArrowLeftRightIcon size={14} />
+              </button>
 
-          <select
-            class="version-select"
-            aria-label="Compare version"
-            value={effectiveToKey}
-            onchange={handleToSelect}
-          >
-            {#each comparableVersions as version (version.key)}
-              <option value={version.key}>{version.shortLabel}</option>
-            {/each}
-          </select>
+              <select
+                class="version-select"
+                aria-label="Compare version"
+                value={effectiveToKey}
+                onchange={handleToSelect}
+              >
+                {#each comparableVersions as version (version.key)}
+                  <option value={version.key}>{version.shortLabel}</option>
+                {/each}
+              </select>
+            </div>
+          {/if}
 
           <label class="toggle-check">
             <input
@@ -695,32 +850,7 @@
     </div>
 
     <div class="toolbar-actions">
-      {#if referenceNoteCount > 0}
-        <button
-          type="button"
-          class="quiet-btn"
-          class:is-active={showReferenceNotes}
-          aria-pressed={showReferenceNotes}
-          onclick={() => {
-            showReferenceNotes = !showReferenceNotes;
-          }}
-          title="Show or hide legal and governing-document reference notes alongside clauses"
-        >
-          <BookOpenIcon size={13} />
-          References ({referenceNoteCount})
-        </button>
-      {/if}
-
-      {#if mode === "read"}
-        <button
-          type="button"
-          class="quiet-btn"
-          onclick={() => onChangeMode("compare")}
-        >
-          <ArrowLeftRightIcon size={13} />
-          Compare versions
-        </button>
-      {:else if !diff.identical && diff.changedBlocks > 0}
+      {#if mode === "compare" && !diff.identical && diff.changedBlocks > 0}
         <div class="diff-nav">
           <span class="diff-counts" aria-label="Word changes">
             +{diff.addedWords} / -{diff.removedWords}
@@ -749,6 +879,22 @@
         </div>
       {/if}
 
+      {#if referenceNoteCount > 0}
+        <button
+          type="button"
+          class="quiet-btn"
+          class:is-active={showReferenceNotes}
+          aria-pressed={showReferenceNotes}
+          onclick={() => {
+            showReferenceNotes = !showReferenceNotes;
+          }}
+          title="Show or hide statutory and governing-document citations alongside clauses"
+        >
+          <BookOpenIcon size={13} />
+          Citations ({referenceNoteCount})
+        </button>
+      {/if}
+
       <button type="button" class="quiet-btn" onclick={onCopyLink}>
         {#if copiedLink}
           <CheckIcon size={13} />
@@ -763,6 +909,17 @@
         <PrinterIcon size={13} />
         Print
       </button>
+
+      {#if totalFeedbackCount > 0 && onOpenFeedback}
+        <button
+          type="button"
+          class="primary-btn"
+          onclick={onOpenFeedback}
+        >
+          <MailIcon size={13} />
+          Review &amp; send ({totalFeedbackCount})
+        </button>
+      {/if}
     </div>
   </div>
 
@@ -861,7 +1018,7 @@
             class="primary-btn"
             onclick={() => submitParagraphComment(versionKey, idx, clauseText)}
           >
-            Save note
+            Save comment
           </button>
           <button
             type="button"
@@ -881,22 +1038,72 @@
       {#if list.length > 0}
         <ul class="comment-list">
           {#each list as comment (comment.id)}
-            <li class="comment-item">
-              <span class="comment-meta">
-                {comment.paragraphIndex !== null
-                  ? `Paragraph ${comment.paragraphIndex + 1} · `
-                  : ""}{comment.clauseLabel}
-              </span>
-              <span class="comment-body">{comment.text}</span>
-              <button
-                type="button"
-                class="icon-delete-btn"
-                onclick={() => onDeleteComment(comment.id)}
-                aria-label="Delete note"
-                title="Delete note"
-              >
-                <Trash2Icon size={12} />
-              </button>
+            <li class="comment-item" class:is-editing={editingCommentId === comment.id}>
+              {#if editingCommentId === comment.id}
+                <div class="comment-edit-box">
+                  <textarea
+                    class="inline-textarea"
+                    rows="2"
+                    bind:value={editingCommentText}
+                    aria-label="Edit comment"
+                    onkeydown={(e) =>
+                      handleTextareaKeydown(
+                        e,
+                        () => saveEditComment(comment.id),
+                        () => {
+                          editingCommentId = null;
+                          editingCommentText = "";
+                        },
+                      )}
+                  ></textarea>
+                  <div class="editor-actions">
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      onclick={() => saveEditComment(comment.id)}
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      class="quiet-btn"
+                      onclick={() => {
+                        editingCommentId = null;
+                        editingCommentText = "";
+                      }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              {:else}
+                <span class="comment-meta">
+                  {comment.paragraphIndex !== null
+                    ? `Paragraph ${comment.paragraphIndex + 1} · `
+                    : ""}{comment.clauseLabel}
+                </span>
+                <span class="comment-body">{comment.text}</span>
+                <div class="comment-item-actions">
+                  <button
+                    type="button"
+                    class="icon-delete-btn"
+                    onclick={() => startEditComment(comment)}
+                    aria-label="Edit comment"
+                    title="Edit comment"
+                  >
+                    <PencilIcon size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-delete-btn"
+                    onclick={() => onDeleteComment(comment.id)}
+                    aria-label="Delete comment"
+                    title="Delete comment"
+                  >
+                    <Trash2Icon size={12} />
+                  </button>
+                </div>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -947,11 +1154,11 @@
           class="micro-btn"
           onclick={() => openParagraphComment(noteVersion, noteIndex)}
           title={block.type === "remove"
-            ? `Add note on removed ${fromMeta.shortLabel} paragraph`
-            : `Add note on ${toMeta.shortLabel} paragraph`}
+            ? `Add comment on removed ${fromMeta.shortLabel} paragraph`
+            : `Add comment on ${toMeta.shortLabel} paragraph`}
         >
           <MessageSquarePlusIcon size={12} />
-          Note
+          Comment
         </button>
         {#if hasOverride && editIndex !== null}
           <button
@@ -967,22 +1174,72 @@
     {/snippet}
 
     {#snippet generalNotesSection()}
-      <div class="general-notes">
+      <div class="general-notes" class:is-jump-highlight={highlightedGeneral}>
         {#if generalComments.length > 0}
           <ul class="comment-list">
             {#each generalComments as comment (comment.id)}
-              <li class="comment-item">
-                <span class="comment-meta">General note</span>
-                <span class="comment-body">{comment.text}</span>
-                <button
-                  type="button"
-                  class="icon-delete-btn"
-                  onclick={() => onDeleteComment(comment.id)}
-                  aria-label="Delete general note"
-                  title="Delete note"
-                >
-                  <Trash2Icon size={12} />
-                </button>
+              <li class="comment-item" class:is-editing={editingCommentId === comment.id}>
+                {#if editingCommentId === comment.id}
+                  <div class="comment-edit-box">
+                    <textarea
+                      class="inline-textarea"
+                      rows="2"
+                      bind:value={editingCommentText}
+                      aria-label="Edit general comment"
+                      onkeydown={(e) =>
+                        handleTextareaKeydown(
+                          e,
+                          () => saveEditComment(comment.id),
+                          () => {
+                            editingCommentId = null;
+                            editingCommentText = "";
+                          },
+                        )}
+                    ></textarea>
+                    <div class="editor-actions">
+                      <button
+                        type="button"
+                        class="primary-btn"
+                        onclick={() => saveEditComment(comment.id)}
+                      >
+                        Save
+                      </button>
+                      <button
+                        type="button"
+                        class="quiet-btn"
+                        onclick={() => {
+                          editingCommentId = null;
+                          editingCommentText = "";
+                        }}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                {:else}
+                  <span class="comment-meta">General comment</span>
+                  <span class="comment-body">{comment.text}</span>
+                  <div class="comment-item-actions">
+                    <button
+                      type="button"
+                      class="icon-delete-btn"
+                      onclick={() => startEditComment(comment)}
+                      aria-label="Edit general comment"
+                      title="Edit comment"
+                    >
+                      <PencilIcon size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-delete-btn"
+                      onclick={() => onDeleteComment(comment.id)}
+                      aria-label="Delete general comment"
+                      title="Delete comment"
+                    >
+                      <Trash2Icon size={12} />
+                    </button>
+                  </div>
+                {/if}
               </li>
             {/each}
           </ul>
@@ -992,16 +1249,16 @@
           <input
             type="text"
             class="general-note-input"
-            placeholder="Add general note on this policy..."
+            placeholder="Add a general comment on this policy..."
             bind:value={generalCommentText}
-            aria-label="General note on this policy"
+            aria-label="General comment on this policy"
           />
           <button
             type="submit"
             class="quiet-btn"
             disabled={!generalCommentText.trim()}
           >
-            Add note
+            Add comment
           </button>
         </form>
       </div>
@@ -1048,9 +1305,9 @@
     {#snippet inlineReferenceDisclosure(notes: PolicyClauseNote[])}
       <details class="clause-ref-disclosure">
         <summary class="ref-disclosure-summary">
-          <span class="ref-disclosure-kicker">Note:</span>
+          <span class="ref-disclosure-kicker">Citation:</span>
           <span class="ref-disclosure-titles">
-            {notes.map((n) => n.title ?? "Legal & governing-document note").join(" · ")}
+            {notes.map((n) => n.title ?? "Statutory & governing-document citation").join(" · ")}
           </span>
         </summary>
         <div class="ref-disclosure-body">
@@ -1065,7 +1322,7 @@
           <div class="ref-rail-header">
             <div class="ref-rail-paper-cap" aria-hidden="true"></div>
             <div class="ref-rail-title-cell">
-              Reference notes · not part of policy
+              Citations · not part of policy
             </div>
           </div>
         {/if}
@@ -1082,6 +1339,7 @@
 
             <div
               id={row.clauseId}
+              data-para-index={idx}
               class="doc-paragraph depth-{Math.min(row.depth, 3)}"
               class:is-title={row.kind === "title"}
               class:is-meta={row.kind === "meta"}
@@ -1089,6 +1347,7 @@
               class:is-signature={row.kind === "signature"}
               class:is-edited={hasOverride}
               class:is-commented={paraComments.length > 0}
+              class:is-jump-highlight={highlightedParaIndex === idx}
             >
               <div class="para-main">
                 {#if row.kind === "signature"}
@@ -1191,10 +1450,10 @@
                         type="button"
                         class="micro-btn"
                         onclick={() => openParagraphComment(readBaseVersion, idx)}
-                        title="Add note to this paragraph"
+                        title="Add comment to this paragraph"
                       >
                         <MessageSquarePlusIcon size={12} />
-                        Note
+                        Comment
                       </button>
                       {#if hasOverride}
                         <button
@@ -1275,6 +1534,8 @@
           <div
             class="diff-block diff-{block.type}"
             class:diff-active={isActive}
+            class:is-jump-highlight={highlightedParaIndex === targetIndex}
+            data-para-index={targetIndex}
             data-change-index={entry.changeIndex >= 0
               ? entry.changeIndex
               : undefined}
@@ -1356,6 +1617,8 @@
           <div
             class="side-row-group"
             class:diff-active={isActive}
+            class:is-jump-highlight={highlightedParaIndex === targetIndex}
+            data-para-index={targetIndex}
             data-change-index={entry.changeIndex >= 0
               ? entry.changeIndex
               : undefined}
@@ -1445,14 +1708,57 @@
   }
 
   .toolbar {
+    position: sticky;
+    top: var(--site-header-offset, 0px);
+    z-index: 15;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.6rem 1rem;
-    padding: 0.65rem 1rem;
+    gap: 0.5rem 0.9rem;
+    padding: 0.55rem 0.9rem;
     border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
+    border-radius: 6px 6px 0 0;
     background: var(--fcr-aspen, #f6f4ef);
+    box-shadow: 0 2px 6px rgba(38, 51, 48, 0.05);
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 4px;
+    background: #fff;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mode-btn {
+    padding: 0.22rem 0.6rem;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--fcr-charcoal-soft, #525855);
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .mode-btn:hover {
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .mode-btn.is-active {
+    background: var(--fcr-ponderosa, #1e4234);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .preset-group,
+  .custom-pair {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
   }
 
   .toolbar-primary,
@@ -2061,6 +2367,28 @@
     color: #451a03;
   }
 
+  .comment-item.is-editing {
+    display: block;
+  }
+
+  .comment-edit-box {
+    width: 100%;
+  }
+
+  .comment-item-actions {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .is-jump-highlight {
+    outline: 2px solid var(--fcr-creek, #3a7d8c);
+    outline-offset: 2px;
+    background: color-mix(in srgb, var(--fcr-meadow-soft, #e9dfc6) 45%, transparent);
+    border-radius: 4px;
+  }
+
   .comment-meta {
     flex: 0 0 auto;
     font-weight: 600;
@@ -2340,6 +2668,11 @@
   }
 
   @media (max-width: 780px) {
+    .toolbar {
+      position: static;
+      box-shadow: none;
+    }
+
     .doc-surface,
     .doc-surface.has-reference-rail {
       padding: 1rem;

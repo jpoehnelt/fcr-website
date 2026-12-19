@@ -5,6 +5,7 @@
     type CompareLayout,
     type ReviewMode,
   } from "$lib/components/PolicyVersionDiff.svelte";
+  import * as Sheet from "$lib/components/ui/sheet/index.js";
   import { getPolicyVersionText } from "$lib/data/governanceVersionTexts.js";
   import {
     ADOPTION_TIMELINE_NOTES,
@@ -18,21 +19,27 @@
     countScratchpadItems,
     EMPTY_SCRATCHPAD,
     formatScratchpadMarkdown,
+    loadReviewedPolicies,
     loadScratchpadFromStorage,
     normalizeParagraphEditText,
+    saveReviewedPolicies,
     saveScratchpadToStorage,
     type ScratchpadState,
   } from "$lib/governance-scratchpad.js";
   import { countTodoMarkers, splitLeadingHeading, splitParagraphs } from "$lib/governance-diff.js";
   import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
+  import ArrowRightIcon from "@lucide/svelte/icons/arrow-right";
   import CheckIcon from "@lucide/svelte/icons/check";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import DownloadIcon from "@lucide/svelte/icons/download";
   import ExternalLinkIcon from "@lucide/svelte/icons/external-link";
   import MailIcon from "@lucide/svelte/icons/mail";
+  import PencilIcon from "@lucide/svelte/icons/pencil";
   import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
+  import SearchIcon from "@lucide/svelte/icons/search";
   import SendIcon from "@lucide/svelte/icons/send";
   import Trash2Icon from "@lucide/svelte/icons/trash-2";
+  import XIcon from "@lucide/svelte/icons/x";
   import { onMount, tick } from "svelte";
 
   export interface GovernanceFeedbackFormResult {
@@ -70,14 +77,12 @@
     enhanceFeedbackForm,
   }: Props = $props();
 
-  type FilterOption = "all" | "required" | "other";
-
-  let filter = $state<FilterOption>("all");
+  let searchQuery = $state<string>("");
   let selectedPolicyId = $state<string>(PROPOSED_GOVERNANCE_DRAFTS[0].id);
   let mode = $state<ReviewMode>("read");
   let compareLayout = $state<CompareLayout>("inline");
   let readVersion = $state<ComparableVersionKey>("final");
-  let pairFrom = $state<ComparableVersionKey>("proposed");
+  let pairFrom = $state<ComparableVersionKey>("original");
   let pairTo = $state<ComparableVersionKey>("final");
   let hideUnchanged = $state<boolean>(false);
 
@@ -93,8 +98,18 @@
   let feedbackState = $state<GovernanceFeedbackFormResult | null>(null);
 
   let scratchpad = $state<ScratchpadState>(EMPTY_SCRATCHPAD);
+  let reviewedPolicyIds = $state<string[]>([]);
+  let jumpTarget = $state<{
+    policyId: string;
+    paragraphIndex: number | null;
+    nonce: number;
+  } | null>(null);
+  let jumpNonce = 0;
+
+  let editingSheetCommentId = $state<string | null>(null);
+  let editingSheetCommentText = $state<string>("");
+
   let detailPaneEl: HTMLElement | undefined = $state();
-  let notesDrawerEl: HTMLElement | undefined = $state();
 
   $effect(() => {
     if (feedbackResult) {
@@ -103,10 +118,35 @@
     }
   });
 
-  const ccioaCount = PROPOSED_GOVERNANCE_DRAFTS.filter(
-    (draft) => draft.category === "ccioa-required",
-  ).length;
-  const otherCount = PROPOSED_GOVERNANCE_DRAFTS.length - ccioaCount;
+  interface SearchIndexEntry {
+    id: string;
+    titleLower: string;
+    summaryLower: string;
+    paragraphs: Array<{ index: number; label: string; snippet: string; lower: string }>;
+  }
+
+  const searchIndex: SearchIndexEntry[] = PROPOSED_GOVERNANCE_DRAFTS.map((draft) => {
+    const rawText = getPolicyVersionText(draft.id, "final") ?? "";
+    const paragraphs = splitParagraphs(rawText).map((text, index) => {
+      const heading = splitLeadingHeading(text).heading?.replace(/[.:]$/, "");
+      const compact = text.replace(/\s+/g, " ").trim();
+      const snippet = compact.length > 90 ? `${compact.slice(0, 87)}…` : compact;
+      return {
+        index,
+        label: heading ?? `Paragraph ${index + 1}`,
+        snippet,
+        lower: compact.toLowerCase(),
+      };
+    });
+    return {
+      id: draft.id,
+      titleLower: draft.title.toLowerCase(),
+      summaryLower: draft.summary.toLowerCase(),
+      paragraphs,
+    };
+  });
+
+  const searchIndexById = new Map(searchIndex.map((entry) => [entry.id, entry]));
 
   const todoCounts = $derived.by(() => {
     const map: Record<string, number> = {};
@@ -117,37 +157,101 @@
     return map;
   });
 
-  const visibleDrafts = $derived.by(() => {
-    if (filter === "required") {
-      return PROPOSED_GOVERNANCE_DRAFTS.filter(
-        (draft) => draft.category === "ccioa-required",
-      );
+  const trimmedSearch = $derived(searchQuery.trim().toLowerCase());
+
+  const searchMatchesByPolicy = $derived.by(() => {
+    const map = new Map<
+      string,
+      { matched: boolean; paragraphMatches: Array<{ index: number; label: string; snippet: string }> }
+    >();
+    if (!trimmedSearch) {
+      for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
+        map.set(draft.id, { matched: true, paragraphMatches: [] });
+      }
+      return map;
     }
-    if (filter === "other") {
-      return PROPOSED_GOVERNANCE_DRAFTS.filter(
-        (draft) => draft.category !== "ccioa-required",
-      );
+
+    for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
+      const entry = searchIndexById.get(draft.id);
+      if (!entry) {
+        map.set(draft.id, { matched: false, paragraphMatches: [] });
+        continue;
+      }
+      const paragraphMatches = entry.paragraphs
+        .filter((para) => para.lower.includes(trimmedSearch))
+        .map(({ index, label, snippet }) => ({ index, label, snippet }));
+      const matched =
+        entry.titleLower.includes(trimmedSearch) ||
+        entry.summaryLower.includes(trimmedSearch) ||
+        paragraphMatches.length > 0;
+      map.set(draft.id, { matched, paragraphMatches });
     }
-    return PROPOSED_GOVERNANCE_DRAFTS;
+    return map;
   });
+
+  const filteredDrafts = $derived(
+    PROPOSED_GOVERNANCE_DRAFTS.filter(
+      (draft) => searchMatchesByPolicy.get(draft.id)?.matched ?? false,
+    ),
+  );
+
+  const groupedDrafts = $derived.by(() => {
+    const required = filteredDrafts.filter(
+      (draft) => draft.category === "ccioa-required",
+    );
+    const operational = filteredDrafts.filter(
+      (draft) => draft.category !== "ccioa-required",
+    );
+    return [
+      { id: "required", label: "CCIOA Required", drafts: required },
+      { id: "operational", label: "Operational", drafts: operational },
+    ].filter((group) => group.drafts.length > 0);
+  });
+
+  const reviewedSet = $derived(new Set(reviewedPolicyIds));
 
   const selectedDraft = $derived.by((): ProposedGovernanceDraft => {
     return (
       PROPOSED_GOVERNANCE_DRAFTS.find(
         (draft) => draft.id === selectedPolicyId,
-      ) ??
-      visibleDrafts[0] ??
-      PROPOSED_GOVERNANCE_DRAFTS[0]
+      ) ?? PROPOSED_GOVERNANCE_DRAFTS[0]
     );
   });
+
+  const selectedPolicyIndex = $derived(
+    PROPOSED_GOVERNANCE_DRAFTS.findIndex((draft) => draft.id === selectedDraft.id),
+  );
+  const previousDraft = $derived(
+    selectedPolicyIndex > 0
+      ? PROPOSED_GOVERNANCE_DRAFTS[selectedPolicyIndex - 1]
+      : null,
+  );
+  const nextDraft = $derived(
+    selectedPolicyIndex >= 0 &&
+      selectedPolicyIndex < PROPOSED_GOVERNANCE_DRAFTS.length - 1
+      ? PROPOSED_GOVERNANCE_DRAFTS[selectedPolicyIndex + 1]
+      : null,
+  );
+  const isSelectedReviewed = $derived(reviewedSet.has(selectedDraft.id));
+
+  const selectedSearchMatches = $derived(
+    trimmedSearch.length >= 2
+      ? (searchMatchesByPolicy.get(selectedDraft.id)?.paragraphMatches ?? [])
+      : [],
+  );
 
   const scratchpadSummary = $derived(countScratchpadItems(scratchpad));
   const totalScratchpadItems = $derived(
     scratchpadSummary.totalEdits + scratchpadSummary.totalComments,
   );
+  const hasAnyFeedback = $derived(
+    totalScratchpadItems > 0 || feedbackCoverMessage.trim().length > 0,
+  );
 
   const feedbackSummaryText = $derived(
-    `${scratchpadSummary.totalEdits} suggested edit(s), ${scratchpadSummary.totalComments} note(s) across ${scratchpadSummary.policyIds.length} document(s)`,
+    totalScratchpadItems > 0
+      ? `${scratchpadSummary.totalEdits} suggested edit(s), ${scratchpadSummary.totalComments} comment(s) across ${scratchpadSummary.policyIds.length} document(s)`
+      : `General feedback (${selectedDraft.title})`,
   );
 
   const structuredReviewGroups = $derived.by(() => {
@@ -202,16 +306,24 @@
     ),
   );
 
-  function categoryShortLabel(draft: ProposedGovernanceDraft): string {
-    if (draft.category === "ccioa-required") return "Required";
-    if (draft.category === "companion") return "Companion";
-    return "Operational";
-  }
+  const previewFeedbackText = $derived.by(() => {
+    const parts: string[] = [];
+    const cover = feedbackCoverMessage.trim();
+    if (cover) {
+      parts.push(
+        totalScratchpadItems > 0 ? `Message to the Board:\n${cover}` : cover,
+      );
+    }
+    if (totalScratchpadItems > 0) {
+      parts.push(exportedMarkdown.trim());
+    }
+    return parts.join("\n\n---\n\n");
+  });
 
   function categoryFullLabel(draft: ProposedGovernanceDraft): string {
     if (draft.category === "ccioa-required") return "CCIOA Required";
     if (draft.category === "companion") return "Companion Policy";
-    return "Operational Document";
+    return "Operational Policy";
   }
 
   function getPolicyNoteCount(policyId: string): number {
@@ -237,23 +349,47 @@
     return null;
   }
 
-  function updateFilter(nextFilter: FilterOption) {
-    filter = nextFilter;
-    const nextList =
-      nextFilter === "required"
-        ? PROPOSED_GOVERNANCE_DRAFTS.filter((d) => d.category === "ccioa-required")
-        : nextFilter === "other"
-          ? PROPOSED_GOVERNANCE_DRAFTS.filter((d) => d.category !== "ccioa-required")
-          : PROPOSED_GOVERNANCE_DRAFTS;
-    if (!nextList.some((d) => d.id === selectedPolicyId) && nextList.length > 0) {
-      selectedPolicyId = nextList[0].id;
+  function toggleReviewedPolicy(policyId: string) {
+    const next = reviewedSet.has(policyId)
+      ? reviewedPolicyIds.filter((id) => id !== policyId)
+      : [...reviewedPolicyIds, policyId];
+    reviewedPolicyIds = next;
+    saveReviewedPolicies(next);
+  }
+
+  function selectPolicy(
+    policyId: string,
+    options?: { scrollToTop?: boolean },
+  ) {
+    selectedPolicyId = policyId;
+    copiedPolicyLink = false;
+    if (options?.scrollToTop !== false && typeof window !== "undefined") {
+      void tick().then(() => {
+        if (!detailPaneEl) return;
+        const rawOffset = getComputedStyle(detailPaneEl)
+          .getPropertyValue("--site-header-offset")
+          .trim();
+        const headerPx = rawOffset.endsWith("rem")
+          ? parseFloat(rawOffset) *
+            parseFloat(getComputedStyle(document.documentElement).fontSize || "16")
+          : parseFloat(rawOffset) || 0;
+        const top =
+          detailPaneEl.getBoundingClientRect().top + window.scrollY - headerPx - 12;
+        window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
+      });
     }
   }
 
-  function selectPolicy(policyId: string) {
-    selectedPolicyId = policyId;
-    copiedPolicyLink = false;
-    detailPaneEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function jumpToParagraph(policyId: string, paragraphIndex: number | null) {
+    showNotesPanel = false;
+    editingSheetCommentId = null;
+    editingSheetCommentText = "";
+    selectPolicy(policyId, { scrollToTop: false });
+    if (mode !== "read") {
+      mode = "read";
+    }
+    jumpNonce += 1;
+    jumpTarget = { policyId, paragraphIndex, nonce: jumpNonce };
   }
 
   function handleMobilePolicyChange(event: Event) {
@@ -288,11 +424,38 @@
     saveScratchpadToStorage(next);
   }
 
-  async function openNotesDrawer() {
-    showNotesPanel = true;
-    confirmingClear = false;
-    await tick();
-    notesDrawerEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function handleUpdateComment(
+    policyId: string,
+    commentId: string,
+    nextText: string,
+  ) {
+    const trimmed = nextText.trim();
+    if (!trimmed) return;
+    const prevComments = scratchpad.comments[policyId] ?? [];
+    if (!prevComments.some((c) => c.id === commentId)) return;
+    feedbackState = null;
+    persistScratchpad({
+      ...scratchpad,
+      comments: {
+        ...scratchpad.comments,
+        [policyId]: prevComments.map((c) =>
+          c.id === commentId ? { ...c, text: trimmed } : c,
+        ),
+      },
+    });
+  }
+
+  function startSheetCommentEdit(commentId: string, currentText: string) {
+    editingSheetCommentId = commentId;
+    editingSheetCommentText = currentText;
+  }
+
+  function saveSheetCommentEdit(policyId: string, commentId: string) {
+    const trimmed = editingSheetCommentText.trim();
+    if (!trimmed) return;
+    handleUpdateComment(policyId, commentId, trimmed);
+    editingSheetCommentId = null;
+    editingSheetCommentText = "";
   }
 
   function handleSaveParagraphEdit(
@@ -404,10 +567,10 @@
     });
   }
 
-  async function copyNotesMarkdown() {
-    if (typeof window === "undefined") return;
+  async function copyFeedbackText() {
+    if (typeof window === "undefined" || !previewFeedbackText) return;
     try {
-      await navigator.clipboard.writeText(exportedMarkdown);
+      await navigator.clipboard.writeText(previewFeedbackText);
       copiedExport = true;
       setTimeout(() => {
         copiedExport = false;
@@ -417,15 +580,15 @@
     }
   }
 
-  function downloadNotesMarkdown() {
-    if (typeof window === "undefined") return;
-    const blob = new Blob([exportedMarkdown], {
-      type: "text/markdown;charset=utf-8",
+  function downloadFeedbackText() {
+    if (typeof window === "undefined" || !previewFeedbackText) return;
+    const blob = new Blob([previewFeedbackText + "\n"], {
+      type: "text/plain;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `fcr-governance-notes-${new Date().toISOString().slice(0, 10)}.md`;
+    link.download = `fcr-governance-feedback-${new Date().toISOString().slice(0, 10)}.txt`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -481,6 +644,7 @@
 
   onMount(() => {
     scratchpad = loadScratchpadFromStorage();
+    reviewedPolicyIds = loadReviewedPolicies();
 
     const params = new URLSearchParams(window.location.search);
     const policyParam = params.get("policy");
@@ -558,20 +722,20 @@
 </script>
 
 <MemberPageHeader
+  compact
   {email}
   title="Proposed 2026 Governance Policies"
   lede="Working drafts under Board review. Not yet reviewed by legal counsel or adopted."
 />
 
-<main class="review-shell">
+<div class="review-shell">
   <div class="utility-bar">
     <a class="utility-link" href="/members/">
       <ArrowLeftIcon size={14} />
       Member dashboard
     </a>
 
-    <div class="utility-center">
-      <span>Working drafts only, not yet in effect. Current policies remain binding.</span>
+    <div class="utility-right">
       <details class="inline-details">
         <summary>Adoption rules</summary>
         <div class="details-popover">
@@ -582,88 +746,152 @@
           </ul>
         </div>
       </details>
-    </div>
 
-    <a class="utility-link" href="/governance/">
-      Current policies
-      <ExternalLinkIcon size={13} />
-    </a>
+      <a class="utility-link" href="/governance/">
+        Current policies
+        <ExternalLinkIcon size={13} />
+      </a>
+    </div>
   </div>
 
   <div class="master-detail">
     <aside class="policy-sidebar" aria-label="Governance documents">
-      <div class="filter-tabs" role="tablist" aria-label="Filter policies">
-        <button
-          type="button"
-          class="filter-tab"
-          class:is-active={filter === "all"}
-          role="tab"
-          aria-selected={filter === "all"}
-          onclick={() => updateFilter("all")}
-        >
-          All ({PROPOSED_GOVERNANCE_DRAFTS.length})
-        </button>
-        <button
-          type="button"
-          class="filter-tab"
-          class:is-active={filter === "required"}
-          role="tab"
-          aria-selected={filter === "required"}
-          onclick={() => updateFilter("required")}
-        >
-          Required ({ccioaCount})
-        </button>
-        <button
-          type="button"
-          class="filter-tab"
-          class:is-active={filter === "other"}
-          role="tab"
-          aria-selected={filter === "other"}
-          onclick={() => updateFilter("other")}
-        >
-          Other ({otherCount})
-        </button>
-      </div>
-
-      <ul class="policy-nav-list">
-        {#each visibleDrafts as draft (draft.id)}
-          {@const openCount = todoCounts[draft.id] ?? 0}
-          {@const noteCount = getPolicyNoteCount(draft.id)}
-          {@const isSelected = draft.id === selectedDraft.id}
-          <li>
+      <div class="sidebar-search">
+        <div class="search-input-wrap">
+          <SearchIcon size={14} class="search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Search all 10 policies..."
+            aria-label="Search all 10 policies"
+            bind:value={searchQuery}
+          />
+          {#if searchQuery}
             <button
               type="button"
-              class="policy-nav-item"
-              class:is-selected={isSelected}
-              aria-current={isSelected ? "true" : undefined}
-              onclick={() => selectPolicy(draft.id)}
+              class="search-clear-btn"
+              onclick={() => {
+                searchQuery = "";
+              }}
+              aria-label="Clear search"
             >
-              <span class="policy-nav-title">{draft.title}</span>
-              <span class="policy-nav-sub">
-                {categoryShortLabel(draft)}{openCount > 0
-                  ? ` · ${openCount} open`
-                  : ""}{noteCount > 0 ? ` · ${noteCount} saved` : ""}
-              </span>
+              <XIcon size={13} />
             </button>
-          </li>
+          {/if}
+        </div>
+        <div class="review-progress">
+          Reviewed {reviewedPolicyIds.length} of {PROPOSED_GOVERNANCE_DRAFTS.length}
+        </div>
+      </div>
+
+      {#if groupedDrafts.length === 0}
+        <div class="sidebar-empty">
+          <p>No policies match "{searchQuery.trim()}"</p>
+          <button
+            type="button"
+            class="drawer-btn"
+            onclick={() => {
+              searchQuery = "";
+            }}
+          >
+            Clear search
+          </button>
+        </div>
+      {:else}
+        {#each groupedDrafts as group (group.id)}
+          <div class="policy-nav-group">
+            <h3 class="policy-group-label">
+              {group.label} ({group.drafts.length})
+            </h3>
+            <ul class="policy-nav-list">
+              {#each group.drafts as draft (draft.id)}
+                {@const noteCount = getPolicyNoteCount(draft.id)}
+                {@const matchCount =
+                  trimmedSearch.length >= 2
+                    ? (searchMatchesByPolicy.get(draft.id)?.paragraphMatches.length ?? 0)
+                    : 0}
+                {@const isSelected = draft.id === selectedDraft.id}
+                {@const isReviewed = reviewedSet.has(draft.id)}
+                <li>
+                  <button
+                    type="button"
+                    class="policy-nav-item"
+                    class:is-selected={isSelected}
+                    aria-current={isSelected ? "true" : undefined}
+                    onclick={() => selectPolicy(draft.id)}
+                  >
+                    <span class="policy-nav-title-row">
+                      <span class="policy-nav-title">{draft.title}</span>
+                      {#if isReviewed}
+                        <span class="reviewed-check" aria-label="Reviewed" title="Reviewed">
+                          <CheckIcon size={13} />
+                        </span>
+                      {/if}
+                    </span>
+                    {#if noteCount > 0 || matchCount > 0}
+                      <span class="policy-nav-sub">
+                        {matchCount > 0
+                          ? `${matchCount} ${matchCount === 1 ? "match" : "matches"}`
+                          : ""}{matchCount > 0 && noteCount > 0
+                          ? " · "
+                          : ""}{noteCount > 0 ? `${noteCount} saved` : ""}
+                      </span>
+                    {/if}
+                  </button>
+                </li>
+              {/each}
+            </ul>
+          </div>
         {/each}
-      </ul>
+      {/if}
     </aside>
 
     <div class="mobile-policy-bar">
-      <label class="mobile-label" for="mobile-policy-select">Policy</label>
-      <select
-        id="mobile-policy-select"
-        class="mobile-select"
-        value={selectedDraft.id}
-        onchange={handleMobilePolicyChange}
-      >
-        {#each visibleDrafts as draft (draft.id)}
-          <option value={draft.id}>
-            {draft.title} ({categoryShortLabel(draft)})
-          </option>
-        {/each}
-      </select>
+      <div class="search-input-wrap mobile-search-wrap">
+        <SearchIcon size={14} class="search-icon" aria-hidden="true" />
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Search all 10 policies..."
+          aria-label="Search policies"
+          bind:value={searchQuery}
+        />
+        {#if searchQuery}
+          <button
+            type="button"
+            class="search-clear-btn"
+            onclick={() => {
+              searchQuery = "";
+            }}
+            aria-label="Clear search"
+          >
+            <XIcon size={13} />
+          </button>
+        {/if}
+      </div>
+      <div class="mobile-select-row">
+        <label class="mobile-label" for="mobile-policy-select">Policy</label>
+        <select
+          id="mobile-policy-select"
+          class="mobile-select"
+          value={selectedDraft.id}
+          onchange={handleMobilePolicyChange}
+        >
+          {#if groupedDrafts.length === 0}
+            <option value={selectedDraft.id}>No matches for "{searchQuery.trim()}"</option>
+          {:else}
+            {#each groupedDrafts as group (group.id)}
+              <optgroup label={group.label}>
+                {#each group.drafts as draft (draft.id)}
+                  <option value={draft.id}>
+                    {reviewedSet.has(draft.id) ? "✓ " : ""}{draft.title}
+                  </option>
+                {/each}
+              </optgroup>
+            {/each}
+          {/if}
+        </select>
+      </div>
     </div>
 
     <section class="detail-pane" bind:this={detailPaneEl}>
@@ -696,7 +924,7 @@
             class:has-items={totalScratchpadItems > 0}
             aria-expanded={showNotesPanel}
             onclick={() => {
-              showNotesPanel = !showNotesPanel;
+              showNotesPanel = true;
               confirmingClear = false;
             }}
           >
@@ -708,214 +936,11 @@
         </div>
       </header>
 
-      {#if showNotesPanel}
-        <div class="notes-export-drawer" bind:this={notesDrawerEl}>
-          {#if totalScratchpadItems === 0}
-            <div class="notes-empty-guide">
-              <div class="notes-export-head">
-                <strong>No saved edits or notes yet</strong>
-                <button
-                  type="button"
-                  class="drawer-btn"
-                  onclick={() => {
-                    showNotesPanel = false;
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-              <p class="empty-guide-copy">
-                Use <strong>Edit</strong> or <strong>Note</strong> on any clause in Read or Compare view to draft wording changes or leave comments. Saved notes stay in this browser and can be emailed directly to <strong>{feedbackRecipient}</strong> or downloaded as Markdown from here.
-              </p>
-            </div>
-          {:else}
-            <div class="notes-export-head">
-              <span>
-                <strong>{scratchpadSummary.totalEdits}</strong> {scratchpadSummary.totalEdits === 1 ? "edit" : "edits"}, <strong>{scratchpadSummary.totalComments}</strong> {scratchpadSummary.totalComments === 1 ? "note" : "notes"} across {scratchpadSummary.policyIds.length} {scratchpadSummary.policyIds.length === 1 ? "policy" : "policies"} (saved in this browser).
-              </span>
-              <div class="notes-export-actions">
-                <button
-                  type="button"
-                  class="drawer-btn"
-                  onclick={copyNotesMarkdown}
-                >
-                  {#if copiedExport}
-                    <CheckIcon size={13} />
-                    Copied
-                  {:else}
-                    <CopyIcon size={13} />
-                    Copy Markdown
-                  {/if}
-                </button>
-                <button
-                  type="button"
-                  class="drawer-btn"
-                  onclick={downloadNotesMarkdown}
-                >
-                  <DownloadIcon size={13} />
-                  Download .md
-                </button>
-                <button
-                  type="button"
-                  class="drawer-btn danger-btn"
-                  onclick={clearAllScratchpadNotes}
-                >
-                  <Trash2Icon size={13} />
-                  {confirmingClear ? "Confirm clear all" : "Clear all"}
-                </button>
-                <button
-                  type="button"
-                  class="drawer-btn"
-                  onclick={() => {
-                    showNotesPanel = false;
-                    confirmingClear = false;
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-
-            <div class="review-groups">
-              {#each structuredReviewGroups as group (group.policyId)}
-                <div class="review-group">
-                  <button
-                    type="button"
-                    class="review-group-title"
-                    onclick={() => selectPolicy(group.policyId)}
-                  >
-                    {group.title}
-                  </button>
-                  <ul class="review-group-list">
-                    {#each group.comments as comment (comment.id)}
-                      <li class="review-group-item">
-                        <span class="review-item-tag">
-                          Note · {comment.paragraphIndex !== null
-                            ? `Paragraph ${comment.paragraphIndex + 1} (${comment.clauseLabel})`
-                            : "General"}
-                        </span>
-                        <span class="review-item-text">{comment.text}</span>
-                        <button
-                          type="button"
-                          class="review-item-action"
-                          onclick={() => handleDeleteComment(group.policyId, comment.id)}
-                          title="Delete note"
-                          aria-label="Delete note"
-                        >
-                          <Trash2Icon size={12} />
-                        </button>
-                      </li>
-                    {/each}
-                    {#each group.edits as editItem (`${group.policyId}:${editItem.paragraphIndex}`)}
-                      <li class="review-group-item">
-                        <span class="review-item-tag is-edit">
-                          Edit · {editItem.heading} (Paragraph {editItem.paragraphIndex + 1})
-                        </span>
-                        <span class="review-item-text">{editItem.updatedText}</span>
-                        <button
-                          type="button"
-                          class="review-item-action"
-                          onclick={() =>
-                            handleRevertParagraphEdit(
-                              group.policyId,
-                              editItem.paragraphIndex,
-                            )}
-                          title="Revert paragraph edit"
-                        >
-                          <RotateCcwIcon size={12} />
-                        </button>
-                      </li>
-                    {/each}
-                  </ul>
-                </div>
-              {/each}
-            </div>
-
-            <form
-              method="POST"
-              action={feedbackAction}
-              use:attachFeedbackForm
-              class="feedback-send-form"
-            >
-              <input type="hidden" name="feedbackMarkdown" value={exportedMarkdown} />
-              <input type="hidden" name="summary" value={feedbackSummaryText} />
-
-              <label class="feedback-field-label" for="feedback-cover-message">
-                Cover note to the Board (optional)
-              </label>
-              <textarea
-                id="feedback-cover-message"
-                name="coverMessage"
-                rows="2"
-                class="feedback-cover-textarea"
-                placeholder="Optional message to the Board (overall thoughts, priorities, or questions)..."
-                bind:value={feedbackCoverMessage}
-              ></textarea>
-
-              <div class="feedback-submit-row">
-                <label class="copy-check-label">
-                  <input
-                    type="checkbox"
-                    name="sendCopy"
-                    bind:checked={feedbackSendCopy}
-                  />
-                  <span>Send a copy to {email}</span>
-                </label>
-
-                <button
-                  type="submit"
-                  class="send-board-btn"
-                  disabled={!emailEnabled || feedbackSending}
-                >
-                  <SendIcon size={14} />
-                  {feedbackSending
-                    ? "Sending..."
-                    : `Send to Board (${feedbackRecipient})`}
-                </button>
-              </div>
-
-              {#if !emailEnabled}
-                <p class="feedback-config-note">
-                  Direct email isn't configured in this environment yet — use Copy Markdown or Download .md above.
-                </p>
-              {/if}
-
-              {#if feedbackState?.feedbackError}
-                <div class="feedback-alert is-error" role="alert">
-                  {feedbackState.feedbackError}
-                </div>
-              {:else if feedbackState?.feedbackSent}
-                <div class="feedback-alert is-success" role="status">
-                  <span>
-                    {#if feedbackState.previewOnly}
-                      Preview ready: {totalScratchpadItems} item(s) compiled for {feedbackState.recipient ?? feedbackRecipient}. On the live members site, this sends directly via email.
-                    {:else}
-                      Notes emailed to <strong>{feedbackState.recipient ?? feedbackRecipient}</strong>{feedbackState.sentCopy ? ` (copy sent to ${email})` : ""}. Your notes stay saved in this browser until you clear them.
-                    {/if}
-                  </span>
-                  <button
-                    type="button"
-                    class="drawer-btn danger-btn"
-                    onclick={clearAllScratchpadNotes}
-                  >
-                    <Trash2Icon size={12} />
-                    {confirmingClear ? "Confirm clear saved notes" : "Clear saved notes"}
-                  </button>
-                </div>
-              {/if}
-            </form>
-
-            <details class="markdown-preview-details">
-              <summary>Preview compiled Markdown</summary>
-              <pre class="notes-preview">{exportedMarkdown}</pre>
-            </details>
-          {/if}
-        </div>
-      {/if}
-
       <details class="context-drawer">
         <summary>
-          Board review notes &amp; version summary ({selectedDraft.reviewFlags.length} notes)
+          {selectedDraft.reviewFlags.length > 0
+            ? `What changed & open questions (${selectedDraft.reviewFlags.length} open)`
+            : "What changed from current policy"}
         </summary>
         <div class="context-drawer-body">
           <p class="draft-summary">
@@ -923,6 +948,7 @@
           </p>
 
           {#if selectedDraft.reviewFlags.length > 0}
+            <h3 class="drawer-subheading">Open Board / legal counsel questions</h3>
             <ul class="review-flags-list">
               {#each selectedDraft.reviewFlags as flag (flag)}
                 <li>
@@ -933,6 +959,7 @@
           {/if}
 
           {#if selectedDraft.keyTerms.length > 0}
+            <h3 class="drawer-subheading">Version summary</h3>
             <div class="table-scroll">
               <table class="terms-table">
                 <thead>
@@ -966,6 +993,26 @@
         </div>
       </details>
 
+      {#if selectedSearchMatches.length > 0}
+        <div class="search-matches-bar" role="region" aria-label="Search matches in this policy">
+          <span class="search-matches-label">
+            {selectedSearchMatches.length} {selectedSearchMatches.length === 1 ? "match" : "matches"} in this policy for "{searchQuery.trim()}":
+          </span>
+          <div class="search-matches-list">
+            {#each selectedSearchMatches as match (match.index)}
+              <button
+                type="button"
+                class="search-match-chip"
+                onclick={() => jumpToParagraph(selectedDraft.id, match.index)}
+                title={match.snippet}
+              >
+                {match.label}
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/if}
+
       <PolicyVersionDiff
         policyId={selectedDraft.id}
         title={selectedDraft.title}
@@ -979,6 +1026,12 @@
         copiedLink={copiedPolicyLink}
         workingEdit={scratchpad.edits[selectedDraft.id] ?? null}
         comments={scratchpad.comments[selectedDraft.id] ?? []}
+        totalFeedbackCount={totalScratchpadItems}
+        {jumpTarget}
+        onOpenFeedback={() => {
+          showNotesPanel = true;
+          confirmingClear = false;
+        }}
         onChangeMode={(nextMode) => {
           mode = nextMode;
         }}
@@ -1014,9 +1067,58 @@
             clauseLabel,
             text,
           )}
+        onUpdateComment={(commentId, nextText) =>
+          handleUpdateComment(selectedDraft.id, commentId, nextText)}
         onDeleteComment={(commentId) =>
           handleDeleteComment(selectedDraft.id, commentId)}
       />
+
+      <nav class="policy-pager" aria-label="Policy navigation">
+        <div class="pager-slot pager-prev">
+          {#if previousDraft}
+            <button
+              type="button"
+              class="pager-btn"
+              onclick={() => selectPolicy(previousDraft.id)}
+            >
+              <ArrowLeftIcon size={14} />
+              <span class="pager-btn-text">
+                <span class="pager-dir">Previous</span>
+                <span class="pager-title">{previousDraft.title}</span>
+              </span>
+            </button>
+          {/if}
+        </div>
+
+        <div class="pager-center">
+          <button
+            type="button"
+            class="reviewed-toggle-btn"
+            class:is-reviewed={isSelectedReviewed}
+            aria-pressed={isSelectedReviewed}
+            onclick={() => toggleReviewedPolicy(selectedDraft.id)}
+          >
+            <CheckIcon size={14} />
+            {isSelectedReviewed ? "Reviewed" : "Mark as reviewed"}
+          </button>
+        </div>
+
+        <div class="pager-slot pager-next">
+          {#if nextDraft}
+            <button
+              type="button"
+              class="pager-btn is-next"
+              onclick={() => selectPolicy(nextDraft.id)}
+            >
+              <span class="pager-btn-text">
+                <span class="pager-dir">Next</span>
+                <span class="pager-title">{nextDraft.title}</span>
+              </span>
+              <ArrowRightIcon size={14} />
+            </button>
+          {/if}
+        </div>
+      </nav>
 
       <details class="context-drawer bottom-drawer">
         <summary>
@@ -1049,24 +1151,269 @@
           </ul>
         </div>
       </details>
-      {#if totalScratchpadItems > 0 && !showNotesPanel}
-        <div class="sticky-feedback-bar">
-          <span class="sticky-feedback-count">
-            <strong>{scratchpadSummary.totalEdits}</strong> {scratchpadSummary.totalEdits === 1 ? "edit" : "edits"}, <strong>{scratchpadSummary.totalComments}</strong> {scratchpadSummary.totalComments === 1 ? "note" : "notes"} saved in this browser
-          </span>
-          <button
-            type="button"
-            class="sticky-send-btn"
-            onclick={openNotesDrawer}
-          >
-            <MailIcon size={14} />
-            Review &amp; send to Board
-          </button>
-        </div>
-      {/if}
     </section>
   </div>
-</main>
+</div>
+
+<Sheet.Root bind:open={showNotesPanel}>
+  <Sheet.Content side="right" class="w-full sm:max-w-lg z-[60] flex flex-col gap-0 p-0 bg-card text-card-foreground">
+    <Sheet.Header class="border-b border-border px-5 py-4 pr-12 bg-aspen/60">
+      <Sheet.Title class="font-display text-lg text-ponderosa">
+        Review &amp; send feedback
+      </Sheet.Title>
+      <Sheet.Description class="text-sm text-muted-foreground">
+        Email comments or wording edits to <strong>{feedbackRecipient}</strong>.
+      </Sheet.Description>
+    </Sheet.Header>
+
+    <div class="sheet-body">
+      {#if totalScratchpadItems > 0}
+        <p class="sheet-summary-line">
+          <strong>{scratchpadSummary.totalEdits}</strong> {scratchpadSummary.totalEdits === 1 ? "edit" : "edits"}, <strong>{scratchpadSummary.totalComments}</strong> {scratchpadSummary.totalComments === 1 ? "comment" : "comments"} across {scratchpadSummary.policyIds.length} {scratchpadSummary.policyIds.length === 1 ? "policy" : "policies"} (saved in this browser). Click any item to jump to it.
+        </p>
+
+        <div class="review-groups">
+          {#each structuredReviewGroups as group (group.policyId)}
+            <div class="review-group">
+              <button
+                type="button"
+                class="review-group-title"
+                onclick={() => {
+                  showNotesPanel = false;
+                  selectPolicy(group.policyId);
+                }}
+              >
+                {group.title}
+              </button>
+              <ul class="review-group-list">
+                {#each group.comments as comment (comment.id)}
+                  <li class="review-group-item" class:is-editing={editingSheetCommentId === comment.id}>
+                    {#if editingSheetCommentId === comment.id}
+                      <div class="sheet-comment-editor">
+                        <textarea
+                          rows="2"
+                          class="feedback-cover-textarea"
+                          bind:value={editingSheetCommentText}
+                          aria-label="Edit saved comment"
+                        ></textarea>
+                        <div class="sheet-comment-editor-actions">
+                          <button
+                            type="button"
+                            class="drawer-btn is-primary-sm"
+                            onclick={() => saveSheetCommentEdit(group.policyId, comment.id)}
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            class="drawer-btn"
+                            onclick={() => {
+                              editingSheetCommentId = null;
+                              editingSheetCommentText = "";
+                            }}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    {:else}
+                      <button
+                        type="button"
+                        class="review-item-jump"
+                        onclick={() => jumpToParagraph(group.policyId, comment.paragraphIndex)}
+                      >
+                        <span class="review-item-tag">
+                          Comment · {comment.paragraphIndex !== null
+                            ? `Paragraph ${comment.paragraphIndex + 1} (${comment.clauseLabel})`
+                            : "General"}
+                        </span>
+                        <span class="review-item-text">{comment.text}</span>
+                      </button>
+                      <div class="review-item-actions">
+                        <button
+                          type="button"
+                          class="review-item-action"
+                          onclick={() => startSheetCommentEdit(comment.id, comment.text)}
+                          title="Edit comment"
+                          aria-label="Edit comment"
+                        >
+                          <PencilIcon size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          class="review-item-action"
+                          onclick={() => handleDeleteComment(group.policyId, comment.id)}
+                          title="Delete comment"
+                          aria-label="Delete comment"
+                        >
+                          <Trash2Icon size={12} />
+                        </button>
+                      </div>
+                    {/if}
+                  </li>
+                {/each}
+                {#each group.edits as editItem (`${group.policyId}:${editItem.paragraphIndex}`)}
+                  <li class="review-group-item">
+                    <button
+                      type="button"
+                      class="review-item-jump"
+                      onclick={() => jumpToParagraph(group.policyId, editItem.paragraphIndex)}
+                    >
+                      <span class="review-item-tag is-edit">
+                        Edit · {editItem.heading} (Paragraph {editItem.paragraphIndex + 1})
+                      </span>
+                      <span class="review-item-text">{editItem.updatedText}</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="review-item-action"
+                      onclick={() =>
+                        handleRevertParagraphEdit(
+                          group.policyId,
+                          editItem.paragraphIndex,
+                        )}
+                      title="Revert paragraph edit"
+                      aria-label="Revert paragraph edit"
+                    >
+                      <RotateCcwIcon size={12} />
+                    </button>
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/each}
+        </div>
+      {/if}
+
+      <form
+        method="POST"
+        action={feedbackAction}
+        use:attachFeedbackForm
+        class="feedback-send-form"
+      >
+        <input
+          type="hidden"
+          name="feedbackMarkdown"
+          value={totalScratchpadItems > 0 ? exportedMarkdown : ""}
+        />
+        <input type="hidden" name="summary" value={feedbackSummaryText} />
+
+        <label class="feedback-field-label" for="feedback-cover-message">
+          {totalScratchpadItems > 0
+            ? "Cover message (optional)"
+            : "Message to the Board"}
+        </label>
+        <textarea
+          id="feedback-cover-message"
+          name="coverMessage"
+          rows={totalScratchpadItems > 0 ? 3 : 5}
+          class="feedback-cover-textarea"
+          placeholder={totalScratchpadItems > 0
+            ? "Optional overall thoughts, priorities, or questions..."
+            : "Share your overall thoughts, questions, or suggested changes..."}
+          bind:value={feedbackCoverMessage}
+        ></textarea>
+
+        <div class="feedback-submit-row">
+          <label class="copy-check-label">
+            <input
+              type="checkbox"
+              name="sendCopy"
+              bind:checked={feedbackSendCopy}
+            />
+            <span>Send a copy to {email}</span>
+          </label>
+
+          <button
+            type="submit"
+            class="send-board-btn"
+            disabled={!emailEnabled ||
+              feedbackSending ||
+              (totalScratchpadItems === 0 && feedbackCoverMessage.trim().length < 5)}
+          >
+            <SendIcon size={14} />
+            {feedbackSending
+              ? "Sending..."
+              : `Email to Board (${feedbackRecipient})`}
+          </button>
+        </div>
+
+        {#if !emailEnabled}
+          <p class="feedback-config-note">
+            Direct email isn't configured in this environment yet — use Copy text or Download text below.
+          </p>
+        {/if}
+
+        {#if feedbackState?.feedbackError}
+          <div class="feedback-alert is-error" role="alert">
+            {feedbackState.feedbackError}
+          </div>
+        {:else if feedbackState?.feedbackSent}
+          <div class="feedback-alert is-success" role="status">
+            <span>
+              {#if feedbackState.previewOnly}
+                Preview ready: compiled for {feedbackState.recipient ?? feedbackRecipient}. On the live members site, this sends directly via email.
+              {:else}
+                Feedback emailed to <strong>{feedbackState.recipient ?? feedbackRecipient}</strong>{feedbackState.sentCopy ? ` (copy sent to ${email})` : ""}. Saved items remain in this browser until you clear them.
+              {/if}
+            </span>
+            {#if totalScratchpadItems > 0}
+              <button
+                type="button"
+                class="drawer-btn danger-btn"
+                onclick={clearAllScratchpadNotes}
+              >
+                <Trash2Icon size={12} />
+                {confirmingClear ? "Confirm clear saved items" : "Clear saved items"}
+              </button>
+            {/if}
+          </div>
+        {/if}
+      </form>
+
+      {#if hasAnyFeedback}
+        <div class="sheet-secondary-actions">
+          <button
+            type="button"
+            class="drawer-btn"
+            onclick={copyFeedbackText}
+          >
+            {#if copiedExport}
+              <CheckIcon size={13} />
+              Copied
+            {:else}
+              <CopyIcon size={13} />
+              Copy text
+            {/if}
+          </button>
+          <button
+            type="button"
+            class="drawer-btn"
+            onclick={downloadFeedbackText}
+          >
+            <DownloadIcon size={13} />
+            Download text
+          </button>
+          {#if totalScratchpadItems > 0}
+            <button
+              type="button"
+              class="drawer-btn danger-btn"
+              onclick={clearAllScratchpadNotes}
+            >
+              <Trash2Icon size={13} />
+              {confirmingClear ? "Confirm clear" : "Clear saved items"}
+            </button>
+          {/if}
+        </div>
+
+        <details class="markdown-preview-details">
+          <summary>Preview email text</summary>
+          <pre class="notes-preview">{previewFeedbackText}</pre>
+        </details>
+      {/if}
+    </div>
+  </Sheet.Content>
+</Sheet.Root>
 
 <style>
   .review-shell {
@@ -1080,11 +1427,11 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.65rem 1.25rem;
-    padding: 0.7rem 0;
-    margin-bottom: 1.15rem;
+    gap: 0.45rem 1rem;
+    padding: 0.5rem 0;
+    margin-bottom: 0.85rem;
     border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     color: var(--fcr-charcoal-soft, #525855);
   }
 
@@ -1101,11 +1448,11 @@
     text-decoration: underline;
   }
 
-  .utility-center {
+  .utility-right {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.9rem;
   }
 
   .inline-details {
@@ -1128,9 +1475,10 @@
 
   .details-popover {
     position: absolute;
-    left: 0;
+    right: 0;
+    left: auto;
     top: calc(100% + 0.4rem);
-    z-index: 20;
+    z-index: 30;
     width: min(26rem, 85vw);
     padding: 0.85rem 1rem;
     border: 1px solid var(--fcr-aspen-line, #d6d1c4);
@@ -1160,39 +1508,89 @@
 
   .policy-sidebar {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--site-header-offset, 0px) + 0.75rem);
+    max-height: calc(100vh - var(--site-header-offset, 0px) - 1.5rem);
+    overflow-y: auto;
+    padding-right: 0.15rem;
   }
 
-  .filter-tabs {
+  .sidebar-search {
+    margin-bottom: 0.7rem;
+  }
+
+  .search-input-wrap {
+    position: relative;
     display: flex;
-    gap: 0.25rem;
-    margin-bottom: 0.65rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--fcr-aspen-line, #e2ded3);
+    align-items: center;
   }
 
-  .filter-tab {
-    flex: 1 1 auto;
-    padding: 0.3rem 0.35rem;
-    border: 0;
+  .search-input-wrap :global(.search-icon) {
+    position: absolute;
+    left: 0.55rem;
+    color: var(--fcr-charcoal-soft, #525855);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 0.36rem 1.75rem 0.36rem 1.85rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
     border-radius: 4px;
+    background: #fff;
+    color: var(--fcr-charcoal, #1e2421);
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 0.35rem;
+    border: 0;
     background: transparent;
     color: var(--fcr-charcoal-soft, #525855);
-    font-size: 0.77rem;
-    font-weight: 500;
+    padding: 0.15rem;
     cursor: pointer;
-    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
   }
 
-  .filter-tab:hover {
+  .search-clear-btn:hover {
     color: var(--fcr-charcoal, #1e2421);
-    background: var(--fcr-aspen, #f6f4ef);
   }
 
-  .filter-tab.is-active {
-    background: var(--fcr-aspen, #f6f4ef);
-    color: var(--fcr-ponderosa, #1e4234);
-    font-weight: 600;
+  .review-progress {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .sidebar-empty {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.8rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .sidebar-empty p {
+    margin: 0 0 0.5rem;
+  }
+
+  .policy-nav-group + .policy-nav-group {
+    margin-top: 0.85rem;
+  }
+
+  .policy-group-label {
+    margin: 0 0 0.3rem;
+    padding: 0 0.5rem;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--fcr-charcoal-soft, #525855);
   }
 
   .policy-nav-list {
@@ -1201,13 +1599,13 @@
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.12rem;
+    gap: 0.08rem;
   }
 
   .policy-nav-item {
     width: 100%;
     text-align: left;
-    padding: 0.48rem 0.65rem;
+    padding: 0.38rem 0.55rem;
     border: 0;
     border-left: 2px solid transparent;
     border-radius: 0 4px 4px 0;
@@ -1215,7 +1613,7 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    gap: 0.1rem;
+    gap: 0.08rem;
   }
 
   .policy-nav-item:hover {
@@ -1227,11 +1625,26 @@
     background: var(--fcr-aspen, #f6f4ef);
   }
 
+  .policy-nav-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.35rem;
+  }
+
   .policy-nav-title {
-    font-size: 0.855rem;
+    font-size: 0.83rem;
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.28;
     color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .reviewed-check {
+    flex: 0 0 auto;
+    color: #15803d;
+    display: inline-flex;
+    align-items: center;
+    padding-top: 0.1rem;
   }
 
   .policy-nav-item.is-selected .policy-nav-title {
@@ -1240,7 +1653,7 @@
   }
 
   .policy-nav-sub {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     color: var(--fcr-charcoal-soft, #525855);
   }
 
@@ -1316,33 +1729,33 @@
     font-weight: 600;
   }
 
-  .notes-export-drawer {
-    margin-bottom: 1rem;
-    padding: 0.9rem 1rem;
-    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
-    border-radius: 6px;
-    background: var(--fcr-aspen, #f6f4ef);
+  .sheet-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 1rem 1.25rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
   }
 
-  .empty-guide-copy {
+  .sheet-summary-line {
     margin: 0;
-    font-size: 0.85rem;
-    line-height: 1.5;
-    color: var(--fcr-charcoal, #1e2421);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--fcr-charcoal-soft, #525855);
   }
 
   .review-groups {
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
-    margin-bottom: 0.85rem;
   }
 
   .review-group {
     padding: 0.6rem 0.75rem;
     border: 1px solid var(--fcr-aspen-line, #e2ded3);
     border-radius: 5px;
-    background: #fff;
+    background: var(--fcr-aspen, #f6f4ef);
   }
 
   .review-group-title {
@@ -1362,24 +1775,62 @@
 
   .review-group-list {
     list-style: none;
-    margin: 0.4rem 0 0;
+    margin: 0.45rem 0 0;
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.4rem;
   }
 
   .review-group-item {
     display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--fcr-aspen-line, #e2ded3);
+    border-radius: 4px;
+    background: #fff;
     font-size: 0.82rem;
     line-height: 1.45;
     color: var(--fcr-charcoal, #1e2421);
   }
 
+  .review-group-item.is-editing {
+    display: block;
+  }
+
+  .sheet-comment-editor-actions {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+  }
+
+  .drawer-btn.is-primary-sm {
+    background: var(--fcr-ponderosa, #1e4234);
+    border-color: var(--fcr-ponderosa, #1e4234);
+    color: #fff;
+  }
+
+  .review-item-jump {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: inherit;
+  }
+
+  .review-item-jump:hover .review-item-text {
+    text-decoration: underline;
+  }
+
   .review-item-tag {
-    flex: 0 0 auto;
+    font-size: 0.74rem;
     font-weight: 600;
     color: #92400e;
   }
@@ -1389,8 +1840,15 @@
   }
 
   .review-item-text {
-    flex: 1 1 auto;
     min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .review-item-actions {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
   }
 
   .review-item-action {
@@ -1398,12 +1856,18 @@
     border: 0;
     background: transparent;
     color: var(--fcr-charcoal-soft, #525855);
-    padding: 0.1rem;
+    padding: 0.2rem;
     cursor: pointer;
   }
 
   .review-item-action:hover {
     color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .sheet-secondary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
   }
 
   .feedback-send-form {
@@ -1451,8 +1915,7 @@
     cursor: pointer;
   }
 
-  .send-board-btn,
-  .sticky-send-btn {
+  .send-board-btn {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -1502,7 +1965,7 @@
   }
 
   .markdown-preview-details {
-    margin-top: 0.65rem;
+    margin-top: 0;
   }
 
   .markdown-preview-details summary {
@@ -1513,43 +1976,146 @@
     margin-bottom: 0.4rem;
   }
 
-  .sticky-feedback-bar {
-    position: sticky;
-    bottom: 0.75rem;
-    z-index: 15;
-    margin-top: 1rem;
-    padding: 0.65rem 0.9rem;
-    border: 1px solid var(--fcr-ponderosa, #1e4234);
-    border-radius: 6px;
+  .search-matches-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.6rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 5px;
+    background: var(--fcr-aspen, #f6f4ef);
+    font-size: 0.8rem;
+  }
+
+  .search-matches-label {
+    font-weight: 600;
+    color: var(--fcr-charcoal, #1e2421);
+  }
+
+  .search-matches-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .search-match-chip {
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 4px;
     background: #fff;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.65rem;
+    color: var(--fcr-creek-deep, #1c4c57);
+    font-size: 0.76rem;
+    font-weight: 500;
+    padding: 0.18rem 0.48rem;
+    cursor: pointer;
   }
 
-  .sticky-feedback-count {
-    font-size: 0.84rem;
+  .search-match-chip:hover {
+    border-color: var(--fcr-creek, #3a7d8c);
+    color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .drawer-subheading {
+    margin: 0.9rem 0 0.35rem;
+    font-family: var(--font-body, system-ui, sans-serif);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .policy-pager {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 0.85rem 0;
+    border-top: 1px solid var(--fcr-aspen-line, #e2ded3);
+  }
+
+  .pager-slot {
+    min-width: 0;
+  }
+
+  .pager-next {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .pager-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  .pager-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: 100%;
+    padding: 0.45rem 0.75rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 5px;
+    background: #fff;
     color: var(--fcr-charcoal, #1e2421);
+    text-align: left;
+    cursor: pointer;
   }
 
-  .notes-export-head {
+  .pager-btn.is-next {
+    text-align: right;
+  }
+
+  .pager-btn:hover {
+    border-color: var(--fcr-ponderosa, #1e4234);
+  }
+
+  .pager-btn-text {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.65rem;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .pager-dir {
+    font-size: 0.72rem;
+    color: var(--fcr-charcoal-soft, #525855);
+  }
+
+  .pager-title {
     font-size: 0.83rem;
-    color: var(--fcr-charcoal, #1e2421);
+    font-weight: 600;
+    color: var(--fcr-ponderosa, #1e4234);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .notes-export-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
+  .reviewed-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.8rem;
+    border: 1px solid var(--fcr-aspen-line, #d6d1c4);
+    border-radius: 5px;
+    background: #fff;
+    color: var(--fcr-charcoal, #1e2421);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .reviewed-toggle-btn:hover {
+    border-color: #15803d;
+  }
+
+  .reviewed-toggle-btn.is-reviewed {
+    border-color: #15803d;
+    background: #f0fdf4;
+    color: #166534;
+    font-weight: 600;
   }
 
   .drawer-btn {
@@ -1709,9 +2275,42 @@
 
     .mobile-policy-bar {
       display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .mobile-search-wrap {
+      width: 100%;
+    }
+
+    .mobile-select-row {
+      display: flex;
       align-items: center;
       gap: 0.6rem;
       min-width: 0;
+    }
+
+    .details-popover {
+      left: 0;
+      right: auto;
+    }
+
+    .policy-pager {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .pager-center {
+      grid-column: 1 / -1;
+      order: -1;
+    }
+
+    .pager-btn {
+      width: 100%;
+    }
+
+    .pager-btn.is-next {
+      justify-content: flex-end;
     }
 
     .mobile-label {
@@ -1739,8 +2338,8 @@
     .policy-sidebar,
     .mobile-policy-bar,
     .detail-header-actions,
-    .notes-export-drawer,
-    .sticky-feedback-bar,
+    .search-matches-bar,
+    .policy-pager,
     .context-drawer {
       display: none !important;
     }
