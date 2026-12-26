@@ -50,7 +50,7 @@
     content="Falls Creek Ranch is a community of 940 acres of forest and meadows in a hidden valley northwest of Durango, Colorado, almost completely surrounded by the San Juan National Forest."
   />
   <meta property="og:title" content="Falls Creek Ranch — Durango, Colorado" />
-  <meta property="og:image" content="/social-share-1200x630.jpg" />
+  <meta property="og:image" content="https://fallscreekranch.org/social-share-1200x630.jpg" />
   {#if data.preview}
     <meta name="robots" content="noindex, nofollow" />
   {/if}

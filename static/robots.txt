@@ -1,5 +1,14 @@
 User-agent: *
 Allow: /
+Disallow: /members/
+Disallow: /api/
+
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: Google-CloudVertexBot
+Allow: /
+Disallow: /members/
+Disallow: /api/
 
 User-agent: ClaudeBot
 Disallow: /
@@ -10,4 +19,4 @@ Disallow: /
 User-agent: Claude-User
 Disallow: /
 
-Sitemap: https://fallscreekranch.org/sitemap-index.xml
+Sitemap: https://fallscreekranch.org/sitemap.xml
