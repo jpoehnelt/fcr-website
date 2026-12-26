@@ -36,6 +36,7 @@
     name="description"
     content="Sign in to the Falls Creek Ranch members area with an email link."
   />
+  <meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 
 <div class="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center px-6 py-12">

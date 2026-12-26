@@ -30,6 +30,7 @@ test("real site paths are never treated as probes", () => {
     "/members/gate",
     "/api/auth/verify",
     "/robots.txt",
+    "/sitemap.xml",
     "/sitemap-index.xml",
     "/uploads/2026-board-minutes.pdf",
     "/uploads/water-report.xlsx",

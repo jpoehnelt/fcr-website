@@ -9,8 +9,15 @@
   import { cn } from "$lib/utils.js";
   import MenuIcon from "@lucide/svelte/icons/menu";
   import { ASSOCIATION_PORTAL_URL, WATER_BILLING_PORTAL_URL } from "$lib/data/links.js";
+  import { canonicalUrlFor } from "$lib/sitemap.js";
 
   let { children } = $props();
+
+  let canonicalUrl = $derived(
+    page.error || page.url.searchParams.get("preview") === "editorial"
+      ? null
+      : canonicalUrlFor(page.url.pathname),
+  );
 
   type NavLink = { label: string; href: string };
   type NavSection = { label: string; id: string; root: string; children: NavLink[] };
@@ -109,6 +116,12 @@
       current && "font-semibold text-creek-deep",
     );
 </script>
+
+<svelte:head>
+  {#if canonicalUrl}
+    <link rel="canonical" href={canonicalUrl} />
+  {/if}
+</svelte:head>
 
 <a
   class="fixed left-4 top-0 z-100 -translate-y-full rounded-b-md bg-ponderosa px-4 py-2 font-semibold text-snow focus:translate-y-0"
