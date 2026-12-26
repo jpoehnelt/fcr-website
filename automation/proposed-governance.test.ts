@@ -15,10 +15,10 @@ import {
 const staticRoot = path.resolve("static");
 const versionsRoot = path.resolve("src/lib/data/governance-versions");
 
-test("proposed governance catalog covers all 10 policies with unique ids and readiness/keyTerms", () => {
-  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 10);
+test("proposed governance catalog covers all 12 policies and resolutions with unique ids and readiness/keyTerms", () => {
+  assert.equal(PROPOSED_GOVERNANCE_DRAFTS.length, 12);
   const ids = new Set(PROPOSED_GOVERNANCE_DRAFTS.map((draft) => draft.id));
-  assert.equal(ids.size, 10);
+  assert.equal(ids.size, 12);
 
   const ccioaRequired = PROPOSED_GOVERNANCE_DRAFTS.filter(
     (draft) => draft.category === "ccioa-required",
@@ -72,8 +72,8 @@ test("every policy has a single structured final.json working draft with clean t
 
   for (const draft of PROPOSED_GOVERNANCE_DRAFTS) {
     assert.ok(
-      draft.versions.length >= 2 && draft.versions.length <= 3,
-      `${draft.id} should have 2 or 3 version slots`,
+      draft.versions.length >= 1 && draft.versions.length <= 3,
+      `${draft.id} should have 1 to 3 version slots`,
     );
     const originalVersion = draft.versions.find((v) => v.key === "original");
     const finalVersion = draft.versions.find((v) => v.key === "final");

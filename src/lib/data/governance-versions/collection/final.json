@@ -44,7 +44,19 @@
         },
         {
           "id": "water-bills",
-          "text": "Water bills are due monthly on the due date stated on the water bill."
+          "text": "Water bills are due monthly on the due date stated on the water bill. Lot Owners (not tenants) remain responsible to the Association for payment of all water utility bills.",
+          "notes": [
+            {
+              "title": "Owner Responsibility for Water Bills",
+              "body": "Codifies the October 14, 2014 Board resolution confirming that Lot Owners, rather than tenants, remain responsible to the Association for water utility bill payments.",
+              "links": [
+                {
+                  "label": "Oct 14, 2014 Board Minutes (PDF)",
+                  "href": "/uploads/documents/minutes/archive/October-14-2014-Board-Meeting.pdf"
+                }
+              ]
+            }
+          ]
         },
         {
           "id": "special-and-repair-charges",

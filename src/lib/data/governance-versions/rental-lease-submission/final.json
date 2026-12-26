@@ -1,0 +1,47 @@
+{
+  "id": "rental-lease-submission",
+  "title": "FALLS CREEK RANCH ASSOCIATION, INC. RESIDENTIAL LEASE SUBMISSION RULE",
+  "effectiveDate": "____________________",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "governing-leasing-standards",
+      "heading": "Governing Leasing Standards.",
+      "text": "Residential leasing is governed by the Protective Covenants, including the 30-consecutive-day minimum rental period, prohibition on short-term or vacation rentals (such as AirBnB or VRBO), owner absence during rental periods, limit of one lease agreement per Lot at a time, prohibition on subleasing or assignment without prior Board approval, and Owner retention of Association voting rights. This Rule supersedes and replaces the April 17, 2017 Property Rental Rules.",
+      "notes": [
+        {
+          "title": "Third Amendment to Protective Covenants (Recorded Aug 13, 2024)",
+          "body": "Deleted Covenant #9 (single-family occupancy) and replaced Covenant #11 with the 30-day minimum stay, STR prohibition, rent-redacted lease delivery requirement, and removal of the former 10-day HOA lease-termination clause.",
+          "citations": [
+            "Covenant #11"
+          ],
+          "links": [
+            {
+              "label": "Covenants 3rd Amendment (PDF)",
+              "href": "/uploads/documents/covenants/third_amendment_july_2024.pdf"
+            },
+            {
+              "label": "2017 Rental Rules (Superseded PDF)",
+              "href": "/uploads/2012/05/FCR-HOA-Rental-Rules-1.pdf"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lease-submission",
+      "heading": "Lease Submission to the Secretary.",
+      "text": "At least seven (7) days prior to the commencement of any lease, the Lot Owner shall deliver to the Association Secretary one (1) executed copy of the written lease agreement with the rental amount redacted. Neither notarization nor duplicate copies are required."
+    },
+    {
+      "id": "required-lease-terms",
+      "heading": "Required Lease Terms and Privilege Assignment.",
+      "text": "Consistent with the Protective Covenants, the lease must clearly stipulate the tenant's privileges and obligations, confirm the tenant's knowledge of and agreement to abide by the Association's Protective Covenants and Rules, and specify in writing whether Owner common-property privileges are assigned to the tenant during the lease term (in which event the Owner may not exercise those privileges while leased)."
+    },
+    {
+      "id": "owner-responsibility",
+      "heading": "Owner Responsibility and Enforcement.",
+      "text": "Lot Owners remain responsible for tenant and occupant compliance and for all assessments, water bills, and fines assessed under the Enforcement Policy and Collection Policy."
+    }
+  ]
+}

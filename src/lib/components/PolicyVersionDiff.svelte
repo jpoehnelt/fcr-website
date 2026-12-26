@@ -216,6 +216,15 @@
     return base;
   });
 
+  const canCompare = $derived(comparableVersions.length > 1);
+  const effectiveMode = $derived<ReviewMode>(canCompare ? mode : "read");
+
+  $effect(() => {
+    if (!canCompare && mode === "compare") {
+      onChangeMode("read");
+    }
+  });
+
   function resolveVersionText(key: ComparableVersionKey): string {
     if (key === "working") {
       const baseVersion = workingEdit?.baseVersion ?? "final";
@@ -458,7 +467,7 @@
   }
 
   const referenceNoteCount = $derived(
-    mode === "read"
+    effectiveMode === "read"
       ? readRenderRows.reduce((total, row) => total + row.notes.length, 0)
       : renderedBlocks.reduce(
           (total, entry) => total + getDiffBlockNotes(entry.block).length,
@@ -466,7 +475,7 @@
         ),
   );
   const showReferenceRail = $derived(
-    mode === "read" && showReferenceNotes && referenceNoteCount > 0,
+    effectiveMode === "read" && showReferenceNotes && referenceNoteCount > 0,
   );
 
   const commentsByParagraph = $derived.by(() => {
@@ -606,7 +615,7 @@
     const trimmed = generalCommentText.trim();
     if (!trimmed) return;
     const targetVersion =
-      mode === "compare" ? toBaseVersion : readBaseVersion;
+      effectiveMode === "compare" ? toBaseVersion : readBaseVersion;
     onAddComment(targetVersion, null, "General comment", trimmed);
     generalCommentText = "";
   }
@@ -670,30 +679,32 @@
 <div class="doc-viewer">
   <div class="toolbar">
     <div class="toolbar-primary">
-      <div class="mode-toggle" role="group" aria-label="View mode">
-        <button
-          type="button"
-          class="mode-btn"
-          class:is-active={mode === "read"}
-          aria-pressed={mode === "read"}
-          onclick={() => onChangeMode("read")}
-        >
-          Read
-        </button>
-        <button
-          type="button"
-          class="mode-btn"
-          class:is-active={mode === "compare"}
-          aria-pressed={mode === "compare"}
-          onclick={() => onChangeMode("compare")}
-        >
-          Compare
-        </button>
-      </div>
+      {#if canCompare}
+        <div class="mode-toggle" role="group" aria-label="View mode">
+          <button
+            type="button"
+            class="mode-btn"
+            class:is-active={effectiveMode === "read"}
+            aria-pressed={effectiveMode === "read"}
+            onclick={() => onChangeMode("read")}
+          >
+            Read
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            class:is-active={effectiveMode === "compare"}
+            aria-pressed={effectiveMode === "compare"}
+            onclick={() => onChangeMode("compare")}
+          >
+            Compare
+          </button>
+        </div>
+      {/if}
 
-      {#if mode === "read"}
+      {#if effectiveMode === "read"}
         <div class="version-picker">
-          {#if isVersionPickerVisible}
+          {#if canCompare && isVersionPickerVisible}
             <select
               class="version-select"
               aria-label="Version to read"
@@ -730,15 +741,17 @@
             <span class="reading-status">
               <strong>{readMeta.label}</strong>
             </span>
-            <button
-              type="button"
-              class="quiet-btn"
-              onclick={() => {
-                showVersionSwitcher = true;
-              }}
-            >
-              Switch version
-            </button>
+            {#if canCompare}
+              <button
+                type="button"
+                class="quiet-btn"
+                onclick={() => {
+                  showVersionSwitcher = true;
+                }}
+              >
+                Switch version
+              </button>
+            {/if}
           {/if}
           {#if hasWorkingDraft}
             <span class="draft-note">
@@ -850,7 +863,7 @@
     </div>
 
     <div class="toolbar-actions">
-      {#if mode === "compare" && !diff.identical && diff.changedBlocks > 0}
+      {#if effectiveMode === "compare" && !diff.identical && diff.changedBlocks > 0}
         <div class="diff-nav">
           <span class="diff-counts" aria-label="Word changes">
             +{diff.addedWords} / -{diff.removedWords}
@@ -931,7 +944,7 @@
     <div class="print-header">
       <div class="print-title">{title}</div>
       <div class="print-subtitle">
-        {#if mode === "read"}
+        {#if effectiveMode === "read"}
           Reading: {readMeta.label}
         {:else}
           Comparing: {fromMeta.label} to {toMeta.label}
@@ -1316,7 +1329,7 @@
       </details>
     {/snippet}
 
-    {#if mode === "read"}
+    {#if effectiveMode === "read"}
       <div class="prose-column" class:has-reference-rail={showReferenceRail}>
         {#if showReferenceRail}
           <div class="ref-rail-header">

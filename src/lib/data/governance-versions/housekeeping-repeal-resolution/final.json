@@ -1,0 +1,169 @@
+{
+  "id": "housekeeping-repeal-resolution",
+  "title": "BOARD RESOLUTION OF FALLS CREEK RANCH ASSOCIATION, INC. RETIRING EXPIRED RESOLUTIONS AND SUPERSEDED BOARD MOTIONS",
+  "effectiveDate": "____________________",
+  "authority": "The Protective Covenants, Articles of Incorporation, Bylaws of the Association, and applicable Colorado law.",
+  "sections": [
+    {
+      "id": "purpose",
+      "heading": "Purpose.",
+      "text": "This Resolution is adopted concurrently with the 2026 governance policy package to formally confirm the expiration of temporary resolutions and repeal legacy Board motions superseded by the Association's current Governing Documents and adopted policies."
+    },
+    {
+      "id": "expired-resolutions",
+      "heading": "Expired Temporary Resolutions Retired.",
+      "text": "The following temporary resolutions have expired by their own terms and are formally retired from the Association's active policies:",
+      "listStyle": "bullet",
+      "children": [
+        {
+          "id": "retired-2018-board-size",
+          "text": "August 1, 2018 Board Resolution temporarily increasing Directors from five to seven (expired August 1, 2019).",
+          "notes": [
+            {
+              "title": "2018 Board-Size Resolution",
+              "body": "Temporary expansion from 5 to 7 Directors for FY 2018–2019; expired automatically on August 1, 2019.",
+              "links": [
+                {
+                  "label": "2018 Board Resolution (PDF)",
+                  "href": "/uploads/2012/05/fcraboardresolution0818.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "retired-2020-annual-meeting",
+          "text": "May 25, 2020 Board Resolution for a temporary change in Annual Meeting structure (expired May 26, 2021).",
+          "notes": [
+            {
+              "title": "2020 Annual Meeting Resolution",
+              "body": "COVID-era temporary Annual Meeting structure resolution; expired on May 26, 2021.",
+              "links": [
+                {
+                  "label": "2020 Annual Meeting Resolution (PDF)",
+                  "href": "/uploads/2012/05/FCR-AM-Resolution.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "superseded-motions",
+      "heading": "Superseded Legacy Rules and Board Motions.",
+      "text": "The following legacy rules and Board motions are repealed and superseded:",
+      "listStyle": "bullet",
+      "children": [
+        {
+          "id": "superseded-2017-rental-rules",
+          "text": "April 17, 2017 Property Rental Rules (replaced by the Residential Lease Submission Rule and the recorded 2024 Third Amendment to the Protective Covenants).",
+          "notes": [
+            {
+              "title": "Superseded 2017 Rental Rules",
+              "body": "Legacy rules cited deleted Covenant #9 and required notarization and two unredacted lease copies; replaced by the Residential Lease Submission Rule.",
+              "links": [
+                {
+                  "label": "2017 Rental Rules (PDF)",
+                  "href": "/uploads/2012/05/FCR-HOA-Rental-Rules-1.pdf"
+                },
+                {
+                  "label": "Covenants 3rd Amendment (PDF)",
+                  "href": "/uploads/documents/covenants/third_amendment_july_2024.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "superseded-2006-promissory-notes",
+          "text": "April 12, 2006 Board restriction barring Directors from purchasing Member Promissory Notes (superseded by the equal-offering and conflict-of-interest provisions of the Bylaws).",
+          "notes": [
+            {
+              "title": "April 12, 2006 Board Minutes",
+              "body": "Adopted during the 2006 road-paving note offering; conflicted with Bylaws Section 4.10's Association-wide offering language.",
+              "citations": [
+                "Bylaws Section 4.10"
+              ],
+              "links": [
+                {
+                  "label": "2006 Archived Minutes (PDF)",
+                  "href": "/uploads/documents/minutes/archive/2006-Minutes-Archived.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "superseded-2007-spending-cap",
+          "text": "September 5, 2007 Board motion capping unbudgeted Chairman expenditures at $500 (superseded by the Spending Authority and Internal Controls provisions of the Accounting, Budgeting, and Financial Reporting Policies).",
+          "notes": [
+            {
+              "title": "September 5, 2007 Board Minutes",
+              "body": "Legacy $500 Chairman unbudgeted spending cap replaced by the flexible Board-set threshold in the updated Accounting, Budgeting, and Financial Reporting Policies.",
+              "links": [
+                {
+                  "label": "Sep 5, 2007 Board Minutes (PDF)",
+                  "href": "/uploads/documents/minutes/archive/September-5-2007-Board-Meeting.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "superseded-2010-chair-ban",
+          "text": "2010 Board rule prohibiting Directors from serving as Committee Chairs (superseded by the Conflict of Interests Policy and Bylaws disclosure and abstention rules, as recorded in the May 26, 2021 Board minutes).",
+          "notes": [
+            {
+              "title": "May 26, 2021 Board Minutes",
+              "body": "Formally records the Board's earlier informal determination that CCIOA conflict-of-interest disclosure and abstention replaced the 2010 committee-chair restriction.",
+              "links": [
+                {
+                  "label": "May 26, 2021 Board Minutes (PDF)",
+                  "href": "/uploads/2021/11/FCR-Board-Minutes-May-26-2021.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "superseded-2013-operating-reserve",
+          "text": "May 20, 2013 Board motion establishing a reserve target of one year of annual operating expenses (superseded by the annual Reserve Funding Plan under the Capital Reserve Fund Governance Policy).",
+          "notes": [
+            {
+              "title": "May 20, 2013 Board Minutes",
+              "body": "Unrepealed 2013 motion calling for one year of annual operating expenses in reserve over five years; superseded by annual component-based reserve planning.",
+              "links": [
+                {
+                  "label": "May 20, 2013 Board Minutes (PDF)",
+                  "href": "/uploads/documents/minutes/archive/May-20-2013-Board-Meeting.pdf"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "superseded-2016-grant-ap",
+          "text": "August 23, 2016 Board motion carrying a $30,000 Operating-to-Grant Fund accounts-payable balance (reconciled and closed upon eliminating the separate Grant bank account under the Accounting, Budgeting, and Financial Reporting Policies).",
+          "notes": [
+            {
+              "title": "August 23, 2016 Board Minutes",
+              "body": "Ratified the 2014–2015 $30,000 Operating-to-Grant transfer as an accounts payable to be returned when reimbursable grants end.",
+              "links": [
+                {
+                  "label": "Aug 23, 2016 Board Minutes (PDF)",
+                  "href": "/uploads/documents/minutes/archive/August-23-2016-Board-Meeting.pdf"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prospective-effect",
+      "heading": "Prospective Effect.",
+      "text": "Retirement and repeal under this Resolution operate prospectively and do not invalidate lawful actions previously taken in reliance on any retired resolution or motion."
+    }
+  ]
+}
