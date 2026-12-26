@@ -25,7 +25,16 @@ To contact the Board of Directors, please email [board@fallscreekranch.org](mail
       </dd>
     </div>
     <div><dt>Secretary</dt><dd>Justin Poehnelt</dd></div>
-    <div><dt>At-Large</dt><dd>James Trammel</dd></div>
+    <div>
+      <dt>At-Large</dt>
+      <dd>
+        Vacant
+        <span class="role-note">
+          If you are interested in serving on the board, please email
+          <a href="mailto:board@fallscreekranch.org">board@fallscreekranch.org</a>.
+        </span>
+      </dd>
+    </div>
   </dl>
 </div>
 
@@ -76,9 +85,19 @@ View the committees and their chairs on the [Committees page](/committees/). To 
     color: var(--fcr-charcoal);
   }
 
-  .role-mail {
+  .role-mail,
+  .role-note {
     display: block;
     font-size: 0.92rem;
+  }
+
+  .role-note {
+    color: var(--fcr-charcoal-soft);
+  }
+
+  .role-note a:hover,
+  .role-mail:hover {
+    text-decoration: underline;
   }
 
   address {
