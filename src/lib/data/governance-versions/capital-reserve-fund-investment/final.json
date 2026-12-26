@@ -42,11 +42,11 @@
         {
           "id": "permitted-instruments",
           "heading": "Permitted Instruments:",
-          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit, insured interest-bearing savings or money market accounts, and direct obligations backed by the U.S. government. Equities and mutual funds are not permitted under this Policy.",
+          "text": "Investments are limited to FDIC-insured accounts, Certificates of Deposit, insured interest-bearing savings or money market accounts, direct obligations backed by the U.S. government, and daily-liquid U.S. Treasury or U.S. Government money market funds. Equities and non-government mutual funds are not permitted under this Policy.",
           "notes": [
             {
               "title": "Stricter Than Bylaws Section 11.6",
-              "body": "Bylaws Section 11.6 permits low-risk stocks or mutual funds if advised, but this Policy restricts Association reserves strictly to FDIC-insured instruments and direct U.S. government obligations.",
+              "body": "Bylaws Section 11.6 permits low-risk stocks or mutual funds if advised, but this Policy restricts Association reserves to FDIC-insured instruments, direct U.S. government obligations, and daily-liquid U.S. Treasury or U.S. Government money market funds (keeping equities and non-government mutual funds prohibited).",
               "citations": [
                 "Bylaws Section 11.6"
               ],
@@ -62,7 +62,7 @@
         {
           "id": "concentration-limit",
           "heading": "Concentration Limit:",
-          "text": "No more than 50% of each separate reserve fund may be placed in term investments at any one time; multiple FDIC-insured institutions may be used to maintain full federal deposit coverage."
+          "text": "No more than 50% of each separate reserve fund may be placed in fixed-term investments (such as Certificates of Deposit and Treasury bills or notes) at any one time; daily-liquid cash accounts and U.S. Treasury or U.S. Government money market funds are excluded from that term-investment cap. Multiple FDIC-insured institutions may be used to maintain full federal deposit coverage."
         }
       ]
     },

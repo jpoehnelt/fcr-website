@@ -204,7 +204,7 @@
     );
     return [
       { id: "required", label: "CCIOA Required", drafts: required },
-      { id: "operational", label: "Operational", drafts: operational },
+      { id: "other", label: "Other Policies & Resolutions", drafts: operational },
     ].filter((group) => group.drafts.length > 0);
   });
 
@@ -762,8 +762,8 @@
           <input
             type="search"
             class="search-input"
-            placeholder="Search all 10 policies..."
-            aria-label="Search all 10 policies"
+            placeholder={`Search all ${PROPOSED_GOVERNANCE_DRAFTS.length} policies...`}
+            aria-label={`Search all ${PROPOSED_GOVERNANCE_DRAFTS.length} policies`}
             bind:value={searchQuery}
           />
           {#if searchQuery}
@@ -852,7 +852,7 @@
         <input
           type="search"
           class="search-input"
-          placeholder="Search all 10 policies..."
+          placeholder={`Search all ${PROPOSED_GOVERNANCE_DRAFTS.length} policies...`}
           aria-label="Search policies"
           bind:value={searchQuery}
         />

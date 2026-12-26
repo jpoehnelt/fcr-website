@@ -24,8 +24,6 @@ The Colorado Common Interest Ownership Act ([CCIOA](https://dre.colorado.gov/cci
 
 ## Other Board Governance Policies
 
-- [Board Resolution for a Temporary Change in the Annual Meeting Structure (May 25, 2020)](/uploads/2012/05/FCR-AM-Resolution.pdf)
-- [Board Resolution for a Temporary Increase in the Number of Directors (August 1, 2018)](/uploads/2012/05/fcraboardresolution0818.pdf)
 - [Equipment Use By Members (November 20, 2025)](/uploads/documents/equipment_use_policy_2025_11_20.pdf)
 - [FCR HOA Rental Rules](/uploads/2012/05/FCR-HOA-Rental-Rules-1.pdf)
 

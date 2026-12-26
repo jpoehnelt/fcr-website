@@ -36,7 +36,7 @@ export interface GoverningDocumentReference {
 
 function makeVersions(
   original: { label: string; date: string } | null,
-  proposed: { label: string; shortLabel: string; date: string },
+  proposed: { label: string; shortLabel: string; date: string } | null,
 ): PolicyVersionMeta[] {
   const list: PolicyVersionMeta[] = [];
   if (original) {
@@ -47,12 +47,14 @@ function makeVersions(
       date: original.date,
     });
   }
-  list.push({
-    key: "proposed",
-    label: proposed.label,
-    shortLabel: proposed.shortLabel,
-    date: proposed.date,
-  });
+  if (proposed) {
+    list.push({
+      key: "proposed",
+      label: proposed.label,
+      shortLabel: proposed.shortLabel,
+      date: proposed.date,
+    });
+  }
   list.push({
     key: "final",
     label: "Board Working Draft",
@@ -128,7 +130,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Mar 2015)",
     currentPolicyHref: "/uploads/2012/05/FCRCollectionPolicy1.pdf",
     summary:
-      "Sets 8% annual interest, 30-day delinquency windows, 18-month repayment plans, payment-first allocation, 60-day multi-channel delinquency notices, owner contact registration, and Board-approved collection and foreclosure referrals.",
+      "Sets 8% annual interest, 30-day delinquency windows, Lot Owner responsibility for water bills, 18-month repayment plans, payment-first allocation, 60-day multi-channel delinquency notices, owner contact registration, and Board-approved collection and foreclosure referrals.",
     reviewFlags: [
       "Confirm with legal counsel that the foreclosure, attorney-fee cap, and delinquency notice terms satisfy current HB24-1337 and HB25-1043 requirements.",
     ],
@@ -142,7 +144,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "18% per annum (1.5%/mo); water balance > $10",
           proposed: "8% per annum (HB22-1137 statutory cap); hardcodes 10th of month",
-          final: "8% per annum under Bylaws; water due on billing statement date",
+          final: "8% per annum under Bylaws; water due on billing statement date; Lot Owners responsible for water bills (2014 resolution)",
         },
       },
       {
@@ -277,7 +279,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jun 2012)",
     currentPolicyHref: "/uploads/2012/05/Covenant-Enforcement-Dispute-Resolution-and-Fine-Policy-June-2012.pdf",
     summary:
-      "Implements two-track violation procedures: 72-hour cure with $50 every-other-day fines (and a $500 Board review checkpoint) for public safety/health threats, and an optional 10-day warning plus two 30-day cure periods capped at $500 for other violations.",
+      "Implements two-track violation procedures: 72-hour cure with $50 every-other-day fines (and a $500 Board review checkpoint) for public safety/health threats, and an optional 10-day warning plus two 30-day cure periods capped at $500 for other violations; allows direct Board/committee initiation.",
     reviewFlags: [
       "Confirm with legal counsel that the $50 every-other-day public safety/health fine and $500 Board review checkpoint align with Bylaws fine limits and C.R.S. 38-33.3-209.5.",
     ],
@@ -328,7 +330,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Dec 2011)",
     currentPolicyHref: "/uploads/2012/05/Inspection-and-Copying-of-Association-Records.pdf",
     summary:
-      "Governs Association record retention, Board-approved disposal, 10-day written inspection requests without a proper-purpose condition under C.R.S. 38-33.3-317, directory opt-in consent, and actual-cost copying charges.",
+      "Governs Association record retention, Association-controlled storage and verified digital backup before Board-approved shredding, 10-day written inspection requests without a proper-purpose condition under C.R.S. 38-33.3-317, directory opt-in consent, and actual-cost copying charges.",
     reviewFlags: [
       "Bylaws Section 7.2 still states a 5-business-day notice and proper-purpose requirement; C.R.S. 38-33.3-317 controls today, and the Board may update Bylaws Section 7.2 later to match.",
     ],
@@ -371,7 +373,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jun 2012)",
     currentPolicyHref: "/uploads/2012/05/Dispute-Resolution-Policy.pdf",
     summary:
-      "Establishes mandatory mediation as a precondition to litigation under the Bylaws (after any required notice and hearing), sets neutral selection tie-breakers and 50/50 cost splitting, and preserves urgent safety, limitations, and statutory collection carveouts.",
+      "Establishes mandatory mediation as a precondition to litigation under the Bylaws (after any required notice and hearing), encourages informal discussion first, excludes purely neighbor-to-neighbor disputes, sets neutral selection tie-breakers and 50/50 cost splitting, and preserves urgent safety, limitations, and statutory collection carveouts.",
     reviewFlags: [
       "Confirm with legal counsel that the mandatory mediation precondition and collection carveouts align with Bylaws Section 10.1 and HB24-1337 pre-foreclosure notices.",
     ],
@@ -414,7 +416,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Investment-Policy-January-30-2023.pdf",
     summary:
-      "Preserves principal and liquidity across separate General Capital and Water System Capital reserve accounts, limiting investments to FDIC-insured accounts/CDs/money markets and U.S. government obligations with up to 50% of each fund in term investments.",
+      "Preserves principal and liquidity across separate General Capital and Water System Capital reserve accounts, limiting investments to FDIC-insured accounts/CDs/money markets, direct U.S. government obligations, and daily-liquid U.S. Treasury/Government money market funds, with up to 50% of each fund in fixed-term investments.",
     reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (Jan 2023)", date: "Jan 30, 2023" },
@@ -426,7 +428,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "FDIC-insured accounts/CDs/MMAs and U.S. Treasury bills",
           proposed: "Same + explicit rule that interest stays in designated capital fund (Paragraph 4(h))",
-          final: "FDIC-insured accounts/CDs/MMAs and U.S. government obligations; interest stays in fund",
+          final: "FDIC-insured accounts/CDs/MMAs, direct U.S. government obligations, and daily-liquid U.S. Treasury/Government money market funds; equities & non-government mutual funds banned",
         },
       },
       {
@@ -434,7 +436,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
         values: {
           original: "Up to 50% or $150,000 of reserves (whichever is less)",
           proposed: "Up to 50% or $150,000 (unchanged wording after fund split)",
-          final: "Up to 50% of each separate reserve fund in term investments",
+          final: "Up to 50% of each separate reserve fund in fixed-term investments (excludes daily-liquid cash & government money market funds)",
         },
       },
     ],
@@ -447,7 +449,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Capital-Reserve-Fund-Policy-January-30-2023.pdf",
     summary:
-      "Maintains separate General Capital and Water System Capital reserve accounts funded through the annual budget and 100% of monthly water base fees, sets component qualification criteria, and documents CCIOA reserve study disclosures.",
+      "Maintains separate General Capital and Water System Capital reserve accounts limited to existing capital components and emergency needs, funded through the annual budget and 100% of monthly water base fees, with component qualification criteria and CCIOA reserve study disclosures.",
     reviewFlags: [],
     versions: makeVersions(
       { label: "Current Policy (Jan 2023)", date: "Jan 30, 2023" },
@@ -495,7 +497,7 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     currentPolicyLabel: "Current PDF (Jan 2023)",
     currentPolicyHref: "/uploads/2023/02/FCR-Accounting-Budgeting-and-Financial-Reporting-Policies-January-30-2023.pdf",
     summary:
-      "Operational financial policy covering external accounting support, accrual accounting, $5,000 capitalization, four-fund tracking (Operating, General Capital Reserve, Water Capital Reserve, Grant Reserve), annual budgeting, and semi-annual website reporting.",
+      "Operational financial policy covering Treasurer-administered software or CPA/bonded bookkeeping with independent CPA review, accrual accounting, $5,000 capitalization, three bank funds plus a Grant accounting class, spending/card/signer controls, statutory budget veto ratification, and semi-annual website reporting.",
     reviewFlags: [
       "Operational Board policy rather than a CCIOA 38-33.3-209.5 required policy; updates and replaces the January 2023 published PDF.",
     ],
@@ -505,11 +507,19 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
     ),
     keyTerms: [
       {
-        label: "Fund accounting structure",
+        label: "Accounting & grant structure",
         values: {
-          original: "3 classes (Operating, Capital Reserve, Grant Reserve)",
-          proposed: "4 classes (splits General & Water Reserve); Reporting still says \"three funds\"",
-          final: "4 classes (Operating, General Capital Reserve, Water Capital Reserve, Grant Reserve)",
+          original: "External CPA firm; 3 classes (Operating, Capital Reserve, Grant Reserve)",
+          proposed: "External CPA firm; 4 classes (splits General & Water Reserve); Reporting still says \"three funds\"",
+          final: "Board-approved software (Treasurer) or CPA/bonded bookkeeper + periodic CPA oversight; Operating, General Reserve, Water Reserve, plus Grant class (no separate bank account required)",
+        },
+      },
+      {
+        label: "Budget ratification & spending controls",
+        values: {
+          original: "Covenant #28 affirmative vote; no card/signer/overrun policy",
+          proposed: "3 inline parenthetical Board questions; no card/signer/overrun policy",
+          final: "Cites C.R.S. 38-33.3-303(4)(a) veto vote; adds prior Board vote + quote over Board-set threshold, approved signers/cards, and independent statement review",
         },
       },
       {
@@ -520,12 +530,60 @@ export const PROPOSED_GOVERNANCE_DRAFTS: ProposedGovernanceDraft[] = [
           final: "100% of monthly water base fees to Water Capital Reserve; water usage fees to Operating",
         },
       },
+    ],
+  },
+  {
+    id: "rental-lease-submission",
+    title: "Residential Lease Submission Rule",
+    category: "companion",
+    ccioaTopic: "Covenant #11 (2024 3rd Amendment)",
+    currentPolicyLabel: "Current Rules (Apr 2017)",
+    currentPolicyHref: "/uploads/2012/05/FCR-HOA-Rental-Rules-1.pdf",
+    summary:
+      "Replaces the conflicting April 2017 Property Rental Rules to match the recorded 2024 Third Amendment to the Protective Covenants: one rent-redacted executed lease submitted to the Secretary at least 7 days prior, no notarization or duplicate copies, and Owner compliance responsibility.",
+    reviewFlags: [],
+    versions: makeVersions(
+      { label: "Current Rules (Apr 2017)", date: "April 17, 2017" },
+      null,
+    ),
+    keyTerms: [
       {
-        label: "Open operational questions",
+        label: "Lease copy delivery",
         values: {
-          original: "Quarterly website report posting; $30k Grant seed; HOA equipment sharing",
-          proposed: "3 inline parenthetical Board questions",
-          final: "Removes $30k Grant seed/sweep; keeps HOA equipment sharing; semi-annual website reporting",
+          original: "2 unredacted executed copies + notarized acknowledgment form",
+          final: "1 rent-redacted executed copy to Secretary >=7 days before lease start; no notarization or duplicates",
+        },
+      },
+      {
+        label: "Occupancy & STR standards",
+        values: {
+          original: "Cites deleted Covenant #9 (single-family occupancy) and deleted 10-day HOA lease termination",
+          final: "Follows 2024 Covenant #11 (30-day minimum, STR ban, owner absence, 1 lease/lot, no sublease, voting stays with Owner)",
+        },
+      },
+    ],
+  },
+  {
+    id: "housekeeping-repeal-resolution",
+    title: "Omnibus Housekeeping Repeal Resolution",
+    category: "operational",
+    currentPolicyLabel: null,
+    currentPolicyHref: null,
+    summary:
+      "One-page Board resolution adopted alongside the 2026 policy package to formally retire the expired 2018 and 2020 temporary resolutions and supersede legacy 2006, 2007, 2010, 2013, 2016, and 2017 Board motions and rules.",
+    reviewFlags: [],
+    versions: makeVersions(null, null),
+    keyTerms: [
+      {
+        label: "Expired resolutions retired",
+        values: {
+          final: "Aug 2018 (7 Directors, expired Aug 2019) and May 2020 (COVID Annual Meeting, expired May 2021)",
+        },
+      },
+      {
+        label: "Legacy motions & rules superseded",
+        values: {
+          final: "2017 Rental Rules plus orphaned 2006 promissory-note, 2007 $500 cap, 2010 committee-chair, 2013 operating-reserve, and 2016 $30k Grant A/P motions",
         },
       },
     ],

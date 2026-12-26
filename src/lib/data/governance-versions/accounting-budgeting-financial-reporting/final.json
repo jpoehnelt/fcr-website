@@ -6,8 +6,24 @@
   "sections": [
     {
       "id": "external-accounting",
-      "heading": "External Accounting Support.",
-      "text": "Routine CPA and bonded bookkeeping services are provided by an independent accounting firm retained by the Association. Any change in CPA firm or bonded bookkeeper requires Board approval, with the Treasurer serving as primary Board liaison; current vendor contact details are maintained in internal Board Operations records."
+      "heading": "Accounting Administration and CPA Oversight.",
+      "text": "Routine bookkeeping, billing, and financial reporting may be performed using Board-approved Association accounting software operated by the Treasurer or by an independent CPA or bonded bookkeeper retained by the Association. Any change in accounting firm or software platform requires Board approval. The Association shall maintain periodic independent CPA review and tax oversight; current vendor and platform details are maintained in internal Board Operations records.",
+      "notes": [
+        {
+          "title": "Software Transition & Independent Tax Oversight",
+          "body": "Reflects FCR's transition from an external accounting firm to Treasurer-administered Buildium software (2024–2026) while keeping independent CPA review and tax oversight in place.",
+          "links": [
+            {
+              "label": "Dec 12, 2024 Board Minutes (PDF)",
+              "href": "/uploads/documents/minutes/minutes_2024-12-12.pdf"
+            },
+            {
+              "label": "Jun 25, 2026 Board Minutes (PDF)",
+              "href": "/uploads/documents/minutes/minutes_2026_06_25.pdf"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "accounting-policies",
@@ -41,8 +57,8 @@
         },
         {
           "id": "four-funds",
-          "heading": "Four Accounting Classes (Funds):",
-          "text": "Financial transactions are classified into four funds:",
+          "heading": "Fund Accounting Structure:",
+          "text": "Financial transactions are classified into the following funds and classes:",
           "listStyle": "bullet",
           "children": [
             {
@@ -59,7 +75,7 @@
             },
             {
               "id": "grant-reserve-fund",
-              "text": "Grant Reserve Fund (tracking restricted grant resources and grant-specific obligations)."
+              "text": "restricted grant resources and obligations tracked in a dedicated Grant accounting class or sub-ledger (no separate Grant bank account is required unless mandated by a grantor)."
             }
           ]
         }
@@ -72,13 +88,14 @@
         {
           "id": "timeline-and-surplus",
           "heading": "Timeline & Surplus Treatment:",
-          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs to prepare the four-fund budget for Board review and distribution prior to the Annual Meeting. Budget distribution and handling of any prior-year Operating surplus follow the Protective Covenants.",
+          "text": "Following the Capital Reserve Fund Governance Policy component updates, the Treasurer works with Committee Chairs to prepare the multi-fund budget for Board review and distribution prior to the Annual Meeting. Budget distribution, ratification (including majority-of-all-owners veto ratification under C.R.S. 38-33.3-303(4)(a)), and handling of any prior-year Operating surplus follow the Protective Covenants and applicable Colorado law.",
           "notes": [
             {
-              "title": "Covenant #28 Budget & Surplus Rule",
-              "body": "Annual budget notice, ratification/distribution, and handling of prior-year operating surpluses are governed by Protective Covenant #28.",
+              "title": "Covenant #28 & Statutory Budget Veto Rule",
+              "body": "Annual budget notice and surplus treatment follow Protective Covenant #28, while HB 18-1342 (C.R.S. 38-33.3-303(4)(a)) governs majority-of-all-owners veto ratification when governing documents have no assessment cap.",
               "citations": [
-                "Covenant #28"
+                "Covenant #28",
+                "C.R.S. 38-33.3-303(4)(a)"
               ],
               "links": [
                 {
@@ -107,9 +124,27 @@
       ]
     },
     {
+      "id": "spending-and-controls",
+      "heading": "Spending Authority and Internal Controls.",
+      "children": [
+        {
+          "id": "unbudgeted-spending",
+          "text": "Unbudgeted expenditures or cost overruns above a threshold set by the Board require a prior Board vote supported by a written quote or estimate; emergency expenditures require ratification at the next Board meeting."
+        },
+        {
+          "id": "signers-and-cards",
+          "text": "Authorized bank signers and Association credit-card holders and limits require recorded Board approval and prompt update upon officer, committee, or staff transitions."
+        },
+        {
+          "id": "statement-review",
+          "text": "Monthly bank statements and reconciliations shall be reviewed by a Director who is not the sole payment initiator."
+        }
+      ]
+    },
+    {
       "id": "financial-reporting",
       "heading": "Financial Reporting and Tax Filings.",
-      "text": "Monthly financial packages from the Association's accounting firm are reviewed by the Board monthly, and summary financial reports are published semi-annually on the Association's website. FCR files federal income taxes under IRC Section 528 by the statutory filing deadline each year.",
+      "text": "Monthly financial statements prepared by the Treasurer or the Association's accounting firm are reviewed by the Board monthly, and summary financial reports are published semi-annually on the Association's website. FCR files federal income taxes under IRC Section 528 by the statutory filing deadline each year.",
       "notes": [
         {
           "title": "Homeowners Association Tax Filing",
